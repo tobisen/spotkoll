@@ -60,7 +60,9 @@ test('all main views can be reached through responsive navigation', async ({ pag
         .getByRole('link', { name, exact: true })
         .click()
     }
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(name))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      new RegExp(name === 'Energilogg' ? 'Historik' : name),
+    )
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)

@@ -29,13 +29,22 @@ export async function saveMeasurements(input: Measurement[], db: SolsmartDatabas
           Date.parse(row.start) === Date.parse(previous.start) &&
           Date.parse(row.end) === Date.parse(previous.end) &&
           row.bought === previous.bought &&
-          row.sold === previous.sold
+          row.sold === previous.sold &&
+          (row.source === 'import' ||
+            (row.solar === previous.solar &&
+              row.consumption === previous.consumption &&
+              row.batteryCharged === previous.batteryCharged &&
+              row.batteryDischarged === previous.batteryDischarged &&
+              row.solarSelfUsed === previous.solarSelfUsed &&
+              row.solarExport === previous.solarExport &&
+              row.notes === previous.notes &&
+              row.strategy === previous.strategy))
         ) {
           duplicates++
           continue
         }
         throw new Error(
-          'Mätvärden överlappar eller skiljer sig från en redan sparad period. Inget har importerats.',
+          'Mätvärden överlappar eller skiljer sig från en redan sparad period. Komplettera det sparade intervallet i tabellen. Inget har sparats.',
         )
       }
       if (entry.incoming) added.push(row)

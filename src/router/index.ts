@@ -32,13 +32,15 @@ export const router = createRouter({
       component: () => import('../features/solar/SolarForecastView.vue'),
       meta: { title: 'Solprognos' },
     },
+    { path: '/energilogg', redirect: '/historik' },
     ...Object.entries(plannedFeatures)
       .filter(
         ([path]) =>
           path !== '/elpriser' &&
           path !== '/batteri' &&
           path !== '/historik' &&
-          path !== '/solprognos',
+          path !== '/solprognos' &&
+          path !== '/energilogg',
       )
       .map(([path, feature]) => ({
         path,

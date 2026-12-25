@@ -82,6 +82,17 @@ export function periodKey(timestamp: string, period: 'day' | 'week' | 'month' | 
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay()
   return addDays(date, -((weekday + 6) % 7))
 }
+export function solarSelfUse(row: Measurement): number | null {
+  if (row.solarSelfUsed !== null) return row.solarSelfUsed
+  if (
+    row.solar === null ||
+    row.solarExport === null ||
+    row.batteryCharged !== 0 ||
+    row.solarExport > row.solar
+  )
+    return null
+  return row.solar - row.solarExport
+}
 export function aggregateHistory(
   rows: readonly PricedMeasurement[],
   period: 'day' | 'week' | 'month' | 'year',
@@ -125,6 +136,11 @@ export function aggregateHistory(
         count: group.length,
         bought: sum(group.map((row) => row.measurement.bought)),
         sold: sum(group.map((row) => row.measurement.sold)),
+        solar: sum(group.map((row) => row.measurement.solar)),
+        consumption: sum(group.map((row) => row.measurement.consumption)),
+        batteryCharged: sum(group.map((row) => row.measurement.batteryCharged)),
+        batteryDischarged: sum(group.map((row) => row.measurement.batteryDischarged)),
+        solarSelfUsed: sum(group.map((row) => solarSelfUse(row.measurement))),
         cost: sum(group.map((row) => row.cost)),
         revenue: sum(group.map((row) => row.revenue)),
         net: sum(group.map((row) => row.net)),
@@ -133,4 +149,14 @@ export function aggregateHistory(
         expectedHours: (dayBounds(through).start - dayBounds(start).start) / 3600000,
       }
     })
+}
+
+/** Comparison describes registered intervals, never a causal estimate of strategy performance. */
+export function compareStrategies(rows: readonly PricedMeasurement[]) {
+  const strategies = ['manual', 'emaldo', 'solsmart'] as const
+  return strategies.map((strategy) => {
+    const selected = rows.filter((row) => row.measurement.strategy === strategy)
+    const days = aggregateHistory(selected, 'day')
+    return { strategy, days, dayCount: days.length }
+  })
 }

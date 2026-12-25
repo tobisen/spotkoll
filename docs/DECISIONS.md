@@ -111,3 +111,7 @@ Rekommendationen söker ett lönsamt par av kommande prisintervall och verifiera
 ## M6
 
 Mätvärden sparas lokalt som 15- eller 60-minutersintervall med UTC-tider, ursprung och användarvald strategi. En import använder en gemensam intervallängd och rubrikrad. Exakta dubbletter hoppas över och motstridiga överlapp avvisar hela importen. Sommartidens tvetydiga eller ogiltiga lokaltider kräver en explicit tidszon. XLSX och CSV läses lokalt efter förhandsgranskning. Rekommendationer sparas separat som simulerade ögonblicksbilder.
+
+## M8 – Energilogg i historiken
+
+M8 återanvänder historikens befintliga lagring, import och prisberäkning. Fristående export och JSON-backup från den tidigare färdplanen ingår inte i denna beställning. Egenanvänd solel kräver separat registrering eller tillräckligt underlag för beräkning enligt CALCULATIONS.md.

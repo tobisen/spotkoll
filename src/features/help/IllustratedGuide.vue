@@ -113,8 +113,16 @@ const battery = installation.home.battery
         </li>
       </ol>
       <p>
-        Skillnader mellan perioder kan bero på väder och förbrukning. Informationen sparas lokalt i
-        din webbläsare.
+        Lägg till producerad solel, husets förbrukning, batteriets laddning och urladdning, strategi
+        och egna anteckningar i historiken. Du kan komplettera ett redan importerat intervall i
+        tabellen. Lämna det du inte vet tomt. Egenanvänd solel visas bara när du har angett den;
+        såld el kan även komma från batteriet.
+      </p>
+      <p>
+        Jämför registrerade dygn för Manuell, Emaldo AI och Solsmart. Kostnader beräknas från priser
+        och registrerad el; sparade simuleringar är tänkta scenarier och inte uppmätt besparing.
+        Skillnader mellan perioder kan bero på väder, priser och förbrukning. Informationen sparas
+        lokalt i din webbläsare.
       </p>
       <RouterLink to="/historik">Till historiken</RouterLink>
     </section>

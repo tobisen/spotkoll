@@ -105,7 +105,7 @@ export function parseTime(value: Cell): number {
   return choices[0]!
 }
 
-function energy(value: Cell): number | null {
+export function energy(value: Cell): number | null {
   if (value === null || String(value).trim() === '') return null
   const text = String(value).trim().replace(/\s/g, '').replace(',', '.')
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) throw new Error('Ogiltigt energivärde.')
@@ -147,12 +147,15 @@ export function importRows(
         throw new Error('Intervallet måste ligga inom ett dygn och börja på en intervallgräns.')
       const startIso = new Date(start).toISOString(),
         endIso = new Date(end).toISOString()
+      const bought = columns.bought < 0 ? null : energy(row[columns.bought] ?? null)
+      const sold = columns.sold < 0 ? null : energy(row[columns.sold] ?? null)
+      if (bought === null && sold === null) throw new Error('Ange köpt eller såld el.')
       return measurementSchema.parse({
         id: startIso,
         start: startIso,
         end: endIso,
-        bought: columns.bought < 0 ? null : energy(row[columns.bought] ?? null),
-        sold: columns.sold < 0 ? null : energy(row[columns.sold] ?? null),
+        bought,
+        sold,
         strategy,
         source,
       })

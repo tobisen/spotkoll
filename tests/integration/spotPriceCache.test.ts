@@ -53,7 +53,7 @@ describe('IndexedDB price cache', () => {
     const current = new SolsmartDatabase(name)
     databases.push(current)
     await current.open()
-    expect(current.verno).toBe(5)
+    expect(current.verno).toBe(6)
     expect((await current.userSettings.get('preferences'))?.value).toHaveProperty(
       'plantName',
       'Befintlig villa',

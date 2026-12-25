@@ -15,12 +15,31 @@ export const measurementSchema = z
     end: time,
     bought: z.number().finite().nonnegative().nullable(),
     sold: z.number().finite().nonnegative().nullable(),
+    solar: z.number().finite().nonnegative().nullable().default(null),
+    consumption: z.number().finite().nonnegative().nullable().default(null),
+    batteryCharged: z.number().finite().nonnegative().nullable().default(null),
+    batteryDischarged: z.number().finite().nonnegative().nullable().default(null),
+    solarSelfUsed: z.number().finite().nonnegative().nullable().default(null),
+    solarExport: z.number().finite().nonnegative().nullable().default(null),
+    notes: z.string().trim().max(2000).default(''),
     strategy: strategySchema,
     source: z.enum(['manual', 'import']),
   })
   .refine(
     (row) =>
-      Date.parse(row.end) > Date.parse(row.start) && (row.bought !== null || row.sold !== null),
+      Date.parse(row.end) > Date.parse(row.start) &&
+      ([
+        row.bought,
+        row.sold,
+        row.solar,
+        row.consumption,
+        row.batteryCharged,
+        row.batteryDischarged,
+        row.solarSelfUsed,
+        row.solarExport,
+      ].some((value) => value !== null) ||
+        row.notes.length > 0 ||
+        row.strategy !== 'unknown'),
   )
 export type Measurement = z.infer<typeof measurementSchema>
 export const recommendationSchema = z.object({
