@@ -20,14 +20,14 @@ Standardprofilerna för E.ON:s säkringsabonnemang täcker oktober–december 20
 
 Kontrollerade med Node 22.23.5 och Chromium på desktop och Pixel 7-profil.
 
-| Kontroll                                 | Resultat                                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Lint, formatering och strikt typkontroll | Godkända                                                                                                                              |
-| Vitest                                   | 72 godkända unit-/integrationstester i 11 filer                                                                                       |
-| Playwright                               | 38 godkända flödestester på desktop och mobil mot produktionsbuild                                                                    |
-| Produktionsbuild                         | Godkänd med base path `/spotkoll/` och offline-precache                                                                               |
-| npm audit                                | 0 kända sårbarheter vid kontroll 25 december 2026                                                                                     |
-| GitHub CI                                | [Körningar för granskningsbranchen](https://github.com/tobisen/spotkoll/actions?query=branch%3Afeat%2Fmilestone-3-settings-economics) |
+| Kontroll                                 | Resultat                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Lint, formatering och strikt typkontroll | Godkända                                                                                                                 |
+| Vitest                                   | 72 godkända unit-/integrationstester i 11 filer                                                                          |
+| Playwright                               | 38 godkända flödestester på desktop och mobil mot produktionsbuild                                                       |
+| Produktionsbuild                         | Godkänd med base path `/spotkoll/` och offline-precache                                                                  |
+| npm audit                                | 0 kända sårbarheter vid kontroll 25 december 2026                                                                        |
+| GitHub CI                                | [Godkänd verifiering i PR #11](https://github.com/tobisen/spotkoll/actions/runs/51808094730) för kodleveransen `34983a6` |
 
 Automatiska tester använder deterministiska prisdata och anropar inga externa API:er. Domäntester täcker moms, okänt och noll, avgiftsbyten, negativa priser, timmodell, kvart, månadspris, fast pris och daglig tidsavgift. Migrationstest verifierar befintliga inställningar, priser och metadata från Dexie v2. Webbläsartesterna omfattar guideframsteg, offlinehjälp, tangentbord, prislinjer, uppdatering och tidigare användarflöden.
 
