@@ -89,6 +89,8 @@ export const help = {
       'Huvudsäkringen beräknas för balanserad trefaslast med 230 V per fas. Hushållets effektbehov minskar utrymmet för nätladdning. Fasobalans, växelriktarens driftläge och reserver för stödtjänster kan ge lägre tillgänglighet.',
       'Egen användning begränsas av hushållets effektbehov. Försäljning av nätladdad batteriel är ett villkorat scenario tills avtalet har bekräftats. Resultaten gäller bara de valda perioderna.',
       'Netto räknas från all energi som laddas in. Om energi från startnivån används behövs dess kostnad per lagrad kWh för ett känt netto. Kvarvarande tillförd energi visas separat och värderas inte i nettot. Jämför också slutnivåerna.',
+      'Simulerad dygnsuppföljning visar samma hushåll med och utan batterianvändning. Angivet effektbehov gäller hela de visade dygnen. Förbrukning, energiflöden och kostnader är simulerade. Uppmätta energivärden saknas. Vid solelsladdning täcker direkt solel först hushållet under laddningsperioden och överskottet lagras eller säljs.',
+      'Välj ett dygn för att följa tid, spotpris, köppris, säljpris, aktivitet, laddningsnivå, energi och ekonomiskt utfall per prisintervall. Dygn med luckor märks som del av dygn. Positiv förbättring betyder lägre kostnad jämfört med referensen. Förbättringen drar också av kostnaden för använd startenergi.',
       'Slitage beräknas per inladdad kWh när en kostnad är angiven i Inställningar. Ett tomt slitagefält ger okänt netto efter slitage. Diagrammet och tabellen visar simulerad laddningsnivå. Reglagen sparar inga nya batteriinställningar.',
     ],
     link: { path: '/batteri', label: 'Till batterisimulatorn' },
@@ -180,6 +182,8 @@ export const glossary = {
   Batterikapacitet: 'Energimängd batteriet kan lagra, i kWh.',
   Urladdningsdjup:
     'Andelen av den nominella kapaciteten som används vid urladdning. Kallas också DoD.',
+  Referensscenario:
+    'Samma förbrukning och soleltillgång utan batterianvändning, som jämförelse i simulatorn.',
   Alternativkostnad:
     'Värdet av det du avstår från, exempelvis intäkten från direkt försäljning av solel.',
   'Break-even': 'Det pris per levererad kWh som täcker scenariots energikostnader.',

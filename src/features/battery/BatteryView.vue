@@ -9,6 +9,7 @@ import { number } from '../../utils/format'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import PriceDayNotice from '../spot-prices/PriceDayNotice.vue'
 import BatteryChart from './BatteryChart.vue'
+import SimulationLedger from './SimulationLedger.vue'
 
 const home = useHomeSettingsStore()
 const prices = useSpotPriceStore()
@@ -69,6 +70,7 @@ const result = computed(() =>
       end: Date.parse(i.endTime),
       buy: economics.value.get(i.id)?.buy.total ?? null,
       sell: economics.value.get(i.id)?.sell.total ?? null,
+      spot: i.priceSekPerKwh,
     })),
     scenario.value,
   ),
@@ -212,9 +214,9 @@ const rows = computed(() =>
         /></label>
       </div>
       <p class="small muted">
-        Effektbehov och solelöverskott antas konstanta under valda perioder. Kostnaden för redan
-        lagrad energi behövs bara om startnivåns energi används. Nivåerna och periodvalen gäller
-        detta besök.
+        Hushållets effektbehov antas konstant hela de visade dygnen. Solelöverskottet antas konstant
+        under laddningsperioden. Kostnaden för redan lagrad energi behövs bara om startnivåns energi
+        används. Nivåerna och periodvalen gäller detta besök.
       </p>
     </fieldset>
   </section>
@@ -292,7 +294,10 @@ const rows = computed(() =>
         Önskad nivå nås inte under vald laddningsperiod.
       </p>
       <label
-        >Visa laddningskurva för<select v-model="destination" aria-label="Visa laddningskurva för">
+        >Visa kurva och uppföljning för<select
+          v-model="destination"
+          aria-label="Visa kurva och uppföljning för"
+        >
           <option value="home">Egen användning</option>
           <option value="sell">Försäljning</option>
         </select></label
@@ -380,6 +385,13 @@ const rows = computed(() =>
         begränsas av angivet effektbehov. Olika slutnivåer innebär att scenarierna levererar olika
         mängd energi. Fasta avgifter, nya effektavgifter och intäkter från stödtjänster ingår inte.
       </p>
+      <SimulationLedger
+        v-if="selected"
+        :rows="selected.rows"
+        :days="selected.days"
+        :destination="destination"
+        :source="scenario.source"
+      />
     </template>
   </section>
 </template>

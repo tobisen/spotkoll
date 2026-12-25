@@ -75,3 +75,7 @@ Batterisimulering, solprognos, utökad historik och energilogg är planerade. I 
 Jämförelsen visar egen användning och försäljning, kostnader i kronor, förluster och slutnivå. Laddningskurvan har även en läsbar tabell. Om startnivåns energi används behövs dess kostnad per lagrad kWh för att beräkna netto. Slitage anges i Inställningar. Resultatet gäller dina valda perioder och antaganden. Försäljning av nätladdad batteriel är villkorad tills avtalet har bekräftats. Hjälp & guide har ett eget avsnitt om simulatorn.
 
 Under Hushållets förbrukning kan du ange uppvärmningsform. Standardprofilen har bergvärme. Värmepumpens övriga egenskaper är ännu okända.
+
+**Simulerad dygnsuppföljning** jämför valt användningssätt med samma hushåll utan batterianvändning. Angivet effektbehov gäller hela de visade dygnen. Tabellen visar förbrukning, laddning, urladdning, nätköp, elkostnad och förbättring före och efter slitage. Positiv förbättring betyder lägre kostnad. Kostnad för använd startenergi visas separat. Referensen säljer solelöverskottet direkt vid solelsladdning. Kontrollera även slutnivån eftersom kvarvarande energi inte får något slutvärde i nettot.
+
+Välj dygn under **Simulerade värden per prisintervall** för att följa spotpris, köp- och säljpris, batteriaktivitet, laddningsnivå, energiflöden och ekonomiskt utfall. Underlaget kan vara kvartsvärden eller timvärden. Uppmätta energivärden saknas i M4. Ett ofullständigt prisdygn märks som del av dygn och summerar bara visade intervall.

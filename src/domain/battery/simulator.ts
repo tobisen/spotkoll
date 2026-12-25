@@ -1,10 +1,71 @@
 import type { HomeSettings } from '../economics/settings'
+import { dayBounds, stockholmDate } from '../spot-prices/time'
 
 export interface SimulationInterval {
   start: number
   end: number
   buy: number | null
   sell: number | null
+  spot?: number | null
+}
+export interface SimulationRow extends SimulationInterval {
+  dataKind: 'simulated'
+  activity: 'charge-grid' | 'charge-solar' | 'discharge-home' | 'discharge-sell' | 'idle'
+  soc: number
+  storedKwh: number
+  input: number
+  output: number
+  consumption: number
+  gridImport: number
+  gridExport: number
+  baselineImport: number
+  baselineExport: number
+  baselineCost: number | null
+  electricityCost: number | null
+  initialValue: number | null
+  beforeWear: number | null
+  afterWear: number | null
+}
+
+const sumKnown = (values: readonly (number | null)[]) =>
+  values.some((value) => value === null)
+    ? null
+    : values.reduce<number>((sum, value) => sum + value!, 0)
+const priced = (energy: number, price: number | null) =>
+  energy === 0 ? 0 : price === null || !Number.isFinite(price) ? null : energy * price
+const difference = (first: number | null, second: number | null) =>
+  first === null || second === null ? null : first - second
+
+export function summarizeSimulationDays(rows: readonly SimulationRow[]) {
+  const grouped = new Map<string, SimulationRow[]>()
+  for (const row of rows) {
+    const date = stockholmDate(row.start)
+    const group = grouped.get(date) ?? []
+    group.push(row)
+    grouped.set(date, group)
+  }
+  return [...grouped].map(([date, group]) => {
+    const bounds = dayBounds(date)
+    const hours = group.reduce((sum, row) => sum + (row.end - row.start) / 3600000, 0)
+    const expectedHours = (bounds.end - bounds.start) / 3600000
+    return {
+      date,
+      hours,
+      expectedHours,
+      complete: Math.abs(hours - expectedHours) < 1e-9,
+      consumption: group.reduce((sum, row) => sum + row.consumption, 0),
+      input: group.reduce((sum, row) => sum + row.input, 0),
+      output: group.reduce((sum, row) => sum + row.output, 0),
+      gridImport: group.reduce((sum, row) => sum + row.gridImport, 0),
+      gridExport: group.reduce((sum, row) => sum + row.gridExport, 0),
+      baselineImport: group.reduce((sum, row) => sum + row.baselineImport, 0),
+      baselineCost: sumKnown(group.map((row) => row.baselineCost)),
+      electricityCost: sumKnown(group.map((row) => row.electricityCost)),
+      initialValue: sumKnown(group.map((row) => row.initialValue)),
+      beforeWear: sumKnown(group.map((row) => row.beforeWear)),
+      afterWear: sumKnown(group.map((row) => row.afterWear)),
+    }
+  })
 }
 export interface Scenario {
   currentSoc: number | null
@@ -92,6 +153,16 @@ export function simulateBattery(
   )
     missing.push('Kontrollera kapacitet, nivåer, effekt och verkningsgrad')
   const ordered = [...intervals].sort((a, b) => a.start - b.start)
+  if (
+    ordered.some(
+      (interval, index) =>
+        !Number.isFinite(interval.start) ||
+        !Number.isFinite(interval.end) ||
+        interval.end <= interval.start ||
+        (index > 0 && interval.start < ordered[index - 1]!.end),
+    )
+  )
+    missing.push('Prisperioderna innehåller ogiltiga tider eller överlapp')
   for (const [start, end] of [
     [scenario.chargeStart, scenario.chargeEnd],
     [scenario.dischargeStart, scenario.dischargeEnd],
@@ -122,6 +193,20 @@ export function simulateBattery(
   )
   const initialEnergy = ((current - min) / 100) * full
   const targetEnergy = ((target - min) / 100) * full
+  // Split at scenario boundaries and local midnight, retaining actual durations and prices.
+  const segments = ordered.flatMap((interval) => {
+    const edges = new Set([interval.start, interval.end])
+    for (const time of times) if (time > interval.start && time < interval.end) edges.add(time)
+    let midnight = dayBounds(stockholmDate(interval.start)).end
+    while (midnight < interval.end) {
+      edges.add(midnight)
+      midnight = dayBounds(stockholmDate(midnight)).end
+    }
+    const sorted = [...edges].sort((a, b) => a - b)
+    return sorted
+      .slice(0, -1)
+      .map((start, index) => ({ ...interval, start, end: sorted[index + 1]! }))
+  })
 
   function run(destination: 'sell' | 'home') {
     let energy = initialEnergy
@@ -134,7 +219,8 @@ export function simulateBattery(
       newEnergy = 0,
       initialUsed = 0
     const points = [{ time: scenario.chargeStart, soc: current }]
-    for (const interval of ordered) {
+    const rows: SimulationRow[] = []
+    for (const interval of segments) {
       const chargingHours =
         Math.max(
           0,
@@ -147,15 +233,17 @@ export function simulateBattery(
           Math.min(interval.end, scenario.dischargeEnd) -
             Math.max(interval.start, scenario.dischargeStart),
         ) / 3600000
-      if (!chargingHours && !dischargingHours) continue
+      let incoming = 0,
+        outgoing = 0,
+        usedInitial = 0
       const activeStart = Math.max(
         interval.start,
         chargingHours ? scenario.chargeStart : scenario.dischargeStart,
       )
-      if (points.at(-1)!.time < activeStart)
+      if ((chargingHours || dischargingHours) && points.at(-1)!.time < activeStart)
         points.push({ time: activeStart, soc: min + (energy / full) * 100 })
       if (chargingHours) {
-        const incoming = Math.max(
+        incoming = Math.max(
           0,
           Math.min(
             availableChargePower * chargingHours,
@@ -168,35 +256,88 @@ export function simulateBattery(
         input += incoming
         losses += incoming - stored
         chargeHours += availableChargePower > 0 ? incoming / availableChargePower : 0
-        const price = scenario.source === 'grid' ? interval.buy : interval.sell
-        cost =
-          incoming === 0
-            ? cost
-            : cost === null || !Number.isFinite(price)
-              ? null
-              : cost + incoming * price!
       }
       if (dischargingHours) {
         const power = Math.min(dischargePower, destination === 'home' ? household : gridPower)
-        const outgoing = Math.min(power * dischargingHours, energy * dischargeEfficiency)
+        outgoing = Math.min(power * dischargingHours, energy * dischargeEfficiency)
         const withdrawn = outgoing / dischargeEfficiency
         const fromNew = Math.min(newEnergy, withdrawn)
         newEnergy -= fromNew
-        initialUsed += withdrawn - fromNew
+        usedInitial = withdrawn - fromNew
+        initialUsed += usedInitial
         energy -= withdrawn
         output += outgoing
         losses += withdrawn - outgoing
-        const price = destination === 'home' ? interval.buy : interval.sell
-        benefit =
-          outgoing === 0
-            ? benefit
-            : benefit === null || !Number.isFinite(price)
-              ? null
-              : benefit + outgoing * price!
       }
-      points.push({
-        time: Math.min(interval.end, dischargingHours ? scenario.dischargeEnd : scenario.chargeEnd),
+      if (chargingHours || dischargingHours)
+        points.push({
+          time: Math.min(
+            interval.end,
+            dischargingHours ? scenario.dischargeEnd : scenario.chargeEnd,
+          ),
+          soc: min + (energy / full) * 100,
+        })
+      const consumption = (household * (interval.end - interval.start)) / 3600000
+      const baselineExport = solar * chargingHours
+      // Solar surplus is available after the household has used its direct solar supply.
+      const baselineImport = Math.max(
+        0,
+        consumption - (scenario.source === 'solar' ? household * chargingHours : 0),
+      )
+      const gridImport = Math.max(
+        0,
+        baselineImport +
+          (scenario.source === 'grid' ? incoming : 0) -
+          (destination === 'home' ? outgoing : 0),
+      )
+      const gridExport = Math.max(
+        0,
+        baselineExport -
+          (scenario.source === 'solar' ? incoming : 0) +
+          (destination === 'sell' ? outgoing : 0),
+      )
+      const baselineCost = difference(
+        priced(baselineImport, interval.buy),
+        priced(baselineExport, interval.sell),
+      )
+      const electricityCost = difference(
+        priced(gridImport, interval.buy),
+        priced(gridExport, interval.sell),
+      )
+      const initialValue = usedInitial < 1e-9 ? 0 : priced(usedInitial, scenario.initialCost)
+      const rowCost = priced(incoming, scenario.source === 'grid' ? interval.buy : interval.sell)
+      const rowBenefit = priced(outgoing, destination === 'home' ? interval.buy : interval.sell)
+      cost = sumKnown([cost, rowCost])
+      benefit = sumKnown([benefit, rowBenefit])
+      const beforeWear = difference(difference(rowBenefit, rowCost), initialValue)
+      const afterWear = difference(beforeWear, battery.wear ? incoming * battery.wear.amount : null)
+      rows.push({
+        ...interval,
+        dataKind: 'simulated',
+        activity:
+          incoming > 1e-9
+            ? scenario.source === 'grid'
+              ? 'charge-grid'
+              : 'charge-solar'
+            : outgoing > 1e-9
+              ? destination === 'home'
+                ? 'discharge-home'
+                : 'discharge-sell'
+              : 'idle',
         soc: min + (energy / full) * 100,
+        storedKwh: energy,
+        input: incoming,
+        output: outgoing,
+        consumption,
+        gridImport,
+        gridExport,
+        baselineImport,
+        baselineExport,
+        baselineCost,
+        electricityCost,
+        initialValue,
+        beforeWear,
+        afterWear,
       })
     }
     const initialValue =
@@ -222,6 +363,8 @@ export function simulateBattery(
       remainingAddedKwh: newEnergy,
       finalSoc: min + (energy / full) * 100,
       points,
+      rows,
+      days: summarizeSimulationDays(rows),
       beforeWear,
       afterWear: beforeWear === null || wear === null ? null : beforeWear - wear,
       wear,

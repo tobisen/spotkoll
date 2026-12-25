@@ -29,3 +29,7 @@ Kompletteringen för Växjö omfattar verifierade avtalsuppgifter från oktober 
 ## Utanför MVP
 
 Flera anläggningar, molnsynk, Home Assistant, fysisk batteristyrning, elbil/värmepump, push, avancerade effektavgifter och investeringskalkyl är framtida beslut. Inför inte dessa automatiskt.
+
+## Förberedd uppföljning efter M4
+
+M6 och M8 ska kunna använda M4:s simulerade intervall som jämförelseunderlag för manuell strategi och Emaldo AI. Verkliga mätserier behöver behålla egen proveniens, strategiidentitet och datatäckning, med jämförbara start- och slutnivåer. M4 levererar intervall- och dygnspresentation. Excelimport hör fortsatt till M8.
