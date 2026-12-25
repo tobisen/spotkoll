@@ -1,0 +1,42 @@
+# Beräkningar och enheter
+
+## Implementerat i 0.1.0
+
+Endast presentation och statistik över **syntetiska demopriser** är implementerat. Ingen köp-/säljpriskalkyl, batterisimulator, verklig prognos eller optimering finns ännu.
+
+Interna enheter är SEK/kWh, kWh, kW och SEK. Tid representeras med ISO 8601 och explicit offset eller UTC; Europe/Stockholm används i presentation. Öre/kWh = SEK/kWh × 100. Avrunda vid presentation, inte i mellanled. TypeScript number används för demostatistik; decimalstrategi och monetär felbudget ska utvärderas innan M3.
+
+För intervall i med pris pᵢ och faktisk varaktighet Δtᵢ:
+
+`tidsviktat medelpris = Σ(pᵢ × Δtᵢ) / ΣΔtᵢ`
+
+Min/max tas över tillgängliga intervall. Tom lista ger inget resultat. Icke-ändliga priser och ogiltig eller icke-positiv varaktighet avvisas. Funktionen fyller inte luckor och hävdar inte full täckning; en verklig provider måste validera överlapp, sortering och täckning i M2. Sommartidsdygn kan omfatta 23 eller 25 timmar. Samma funktion stödjer blandade intervallängder och negativa priser.
+
+Exempel: −1 SEK/kWh under 15 minuter, 0 under 15 minuter och 2 under en timme ger `(−1×0,25 + 0×0,25 + 2×1) / 1,5 = 1,1666… SEK/kWh`.
+
+## Planerade formler för M3–M5, ännu inte implementerade
+
+Köppris är marginalkostnaden för ytterligare importerad kWh. Varje komponent anger om moms ingår. Normalisera till nettobelopp innan tillämplig moms läggs på respektive komponent; komponenter med inkluderad moms ska inte beskattas en gång till. Energiskatt och giltighetsdatum är konfiguration, inga permanenta konstanter.
+
+Säljpris är spot plus avtalsjustering, nätnytta och övriga ersättningar minus försäljningsavgifter, med användarens relevanta momshantering. Negativ nettoersättning tillåts. Fasta månadsavgifter räknas i uppföljning men aldrig som marginalpris. Effektavgift kräver separat tariffmodell och får inte tyst modelleras som ett vanligt kWh-påslag.
+
+Om laddad energi mäts vid batteriets AC-ingång:
+
+```text
+roundTripEfficiency = chargeEfficiency × dischargeEfficiency
+deliveredEnergy = chargedEnergy × roundTripEfficiency
+losses = chargedEnergy − deliveredEnergy
+chargingCost = chargedEnergy × purchasePrice
+avoidedPurchaseCost = deliveredEnergy × futurePurchasePrice
+degradationCost = chargedEnergy × wearCostPerInputKwh
+netSavings = avoidedPurchaseCost − chargingCost − degradationCost
+breakEvenFuturePrice = (purchasePrice + wearCostPerInputKwh) / roundTripEfficiency
+```
+
+Total round-trip-verkningsgrad används alternativt till separata steg, aldrig dubbelt. För försäljning ersätts framtida köppris av framtida nettoförsäljningspris. För lagrad solel är utebliven direktförsäljning en alternativkostnad, tillsammans med värdet av annan alternativ användning. Direkt egenanvändning värderas till undviket marginalköp; direkt export till nettoförsäljningspris. Dessa värden får inte adderas för samma kWh.
+
+Exempel: nätladdning 10 kWh à 0,50 SEK, round-trip 0,90, slitage 0,10 SEK per laddad kWh och framtida köppris 1,50 SEK ger 9 kWh levererat, 1 kWh förlust, 5 SEK inköp, 1 SEK slitage och 7,50 SEK nettobesparing. Break-even är 0,6666… SEK/kWh. Detta är ett teoretiskt scenario, ingen faktisk besparing.
+
+Optimeringen ska minimera importkostnad minus exportintäkt plus slitage och tillämplig effektavgift. En definierad slutnivå eller dokumenterat restvärde måste förhindra att startenergi töms gratis. Effekt × faktisk tid, kapacitet, reserv, in-/utverkningsgrad och hushållets förbrukning begränsar varje åtgärd. Ingen samtidig laddning/urladdning eller skapad energi. Solprognoser är osäkra; heuristiken är en rekommendation, inte ett bevisat globalt optimum.
+
+Referensstrategier och historiska simuleringar ska köras på identiska förutsättningar: samma hushåll utan batteri, med enkel solelanvändning eller med prisoptimering. Daglig totalenergi gånger oviktat dagsmedel får aldrig beskrivas som exakt faktisk kostnad. Registrerade faktiska kostnader hålls åtskilda från uppskattningar och simuleringar.

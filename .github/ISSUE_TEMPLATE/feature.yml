@@ -1,0 +1,23 @@
+name: Feature
+description: En avgränsad förändring enligt roadmapen
+body:
+  - type: input
+    id: milestone
+    attributes:
+      label: Milestone och version
+      placeholder: M2 · 0.2.0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem och önskat beteende
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptanskriterier
+      description: Inkludera datakälla, empty/loading/error, tillgänglighet och relevanta tester.
+    validations:
+      required: true
