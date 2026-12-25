@@ -5,11 +5,13 @@ import {
   ArrowUpRight,
   ArrowRight,
   Clock3,
-  Info,
   Sun,
-  Zap,
   ChartNoAxesCombined,
 } from '@lucide/vue'
+import ContextHelp from '../../components/common/ContextHelp.vue'
+import PriceBreakdown from '../economics/PriceBreakdown.vue'
+import { useEconomics } from '../../composables/useEconomics'
+import { useHomeSettingsStore } from '../../stores/homeSettings'
 import PriceChart from '../../components/charts/PriceChart.vue'
 import PriceControls from '../spot-prices/PriceControls.vue'
 import PriceDayNotice from '../spot-prices/PriceDayNotice.vue'
@@ -25,7 +27,12 @@ const mode = ref<'today' | 'tomorrow' | 'both'>('today')
 const today = computed(() => prices.day(prices.today))
 const tomorrow = computed(() => prices.day(prices.tomorrow))
 const all = computed(() => [...today.value.intervals, ...tomorrow.value.intervals])
+const home = useHomeSettingsStore()
+const results = useEconomics(all)
 const current = computed(() => currentAndNext(all.value, prices.now))
+const economics = computed(() =>
+  current.value.current ? (results.value.get(current.value.current.id) ?? null) : null,
+)
 const stats = computed(() => priceStatistics(today.value.intervals))
 const tomorrowStats = computed(() => priceStatistics(tomorrow.value.intervals))
 const cheap = computed(() => rankedPeriods(today.value.intervals, 1, 'cheap', 1)[0])
@@ -63,18 +70,18 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     <span class="tag">Verkliga spotpriser</span>
   </header>
   <PriceControls />
-  <div class="notice purchase-notice">
-    <Info :size="18" aria-hidden="true" />
-    <p>
-      Spotpriset är en del av ditt elpris. Moms, skatt, nätavgifter och ditt elavtal tillkommer. Det
-      totala köp- och säljpriset tillkommer när du kan lägga in ditt avtal.
-    </p>
-  </div>
-  <section class="metrics-grid live-metrics" aria-label="Aktuella spotpriser">
+  <p v-if="home.ready && !home.settings.guide.complete" class="guide-link">
+    <RouterLink to="/kom-igang">{{
+      home.settings.guide.step
+        ? 'Fortsätt installationsguiden'
+        : 'Kom igång med dina avtalsuppgifter'
+    }}</RouterLink>
+  </p>
+  <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Aktuella priser">
     <article class="metric-card featured-metric">
       <div class="metric-top">
-        <span>Spotpris just nu</span
-        ><span class="metric-icon"><Zap :size="20" aria-hidden="true" /></span>
+        <span>Spotpris just nu</span>
+        <ContextHelp topic="prices" label="spotpris" />
       </div>
       <div class="metric-value">
         {{ price(current.current?.priceSekPerKwh) }}<span>{{ unit }}</span>
@@ -87,46 +94,26 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         }}
       </p>
     </article>
-    <article class="metric-card">
+    <article v-for="side in ['buy', 'sell'] as const" :key="side" class="metric-card">
       <div class="metric-top">
-        <span>Nästa prisintervall</span><Clock3 :size="20" aria-hidden="true" />
+        <span>{{ side === 'buy' ? 'Ditt köppris' : 'Ditt säljpris' }}</span>
+        <ContextHelp topic="buying" :label="side === 'buy' ? 'köppris' : 'säljpris'" />
       </div>
       <div class="metric-value">
-        {{ price(current.next?.priceSekPerKwh) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">
-        {{ current.next ? `Från ${intervalTime(current.next.startTime)}` : 'Nästa pris saknas' }}
-      </p>
-    </article>
-    <article class="metric-card">
-      <div class="metric-top">
-        <span>Dagens medelpris</span><ChartNoAxesCombined :size="20" aria-hidden="true" />
-      </div>
-      <div class="metric-value">
-        {{ price(stats?.average) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">Tidsviktat · tillgängliga intervall</p>
-    </article>
-    <article class="metric-card">
-      <div class="metric-top">
-        <span>Imorgons medelpris</span><Sun :size="20" aria-hidden="true" />
-      </div>
-      <div class="metric-value">
-        {{ price(tomorrowStats?.average) }}<span>{{ unit }}</span>
+        {{ price(economics?.[side].total) }}<span>{{ unit }}</span>
       </div>
       <p class="metric-footer muted">
         {{
-          tomorrowStats
-            ? 'Publicerade priser'
-            : tomorrow.loading
-              ? 'Hämtar morgondagens priser…'
-              : tomorrow.missing
-                ? 'Ännu inte publicerat'
-                : 'Priser saknas'
+          economics?.[side].total == null
+            ? 'Underlag saknas'
+            : economics[side].estimated
+              ? 'Uppskattat pris'
+              : 'Beräknat pris'
         }}
       </p>
     </article>
   </section>
+  <PriceBreakdown :economics="economics" />
   <PriceDayNotice :date="prices.today" />
   <PriceDayNotice :date="prices.tomorrow" />
   <section class="panel live-price-panel" aria-labelledby="price-heading">
@@ -176,6 +163,52 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         >
       </div>
     </div>
+  </section>
+  <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Spotprisstatistik">
+    <article class="metric-card">
+      <div class="metric-top">
+        <span
+          >Nästa prisintervall <ContextHelp topic="prices" label="nästa spotprisintervall" /></span
+        ><Clock3 :size="20" aria-hidden="true" />
+      </div>
+      <div class="metric-value">
+        {{ price(current.next?.priceSekPerKwh) }}<span>{{ unit }}</span>
+      </div>
+      <p class="metric-footer muted">
+        {{ current.next ? `Från ${intervalTime(current.next.startTime)}` : 'Nästa pris saknas' }}
+      </p>
+    </article>
+    <article class="metric-card">
+      <div class="metric-top">
+        <span>Dagens medelpris <ContextHelp topic="overview" label="dagens medelpris" /></span
+        ><ChartNoAxesCombined :size="20" aria-hidden="true" />
+      </div>
+      <div class="metric-value">
+        {{ price(stats?.average) }}<span>{{ unit }}</span>
+      </div>
+      <p class="metric-footer muted">Tidsviktat · tillgängliga intervall</p>
+    </article>
+    <article class="metric-card">
+      <div class="metric-top">
+        <span
+          >Imorgons medelpris <ContextHelp topic="overview" label="morgondagens medelpris" /></span
+        ><Sun :size="20" aria-hidden="true" />
+      </div>
+      <div class="metric-value">
+        {{ price(tomorrowStats?.average) }}<span>{{ unit }}</span>
+      </div>
+      <p class="metric-footer muted">
+        {{
+          tomorrowStats
+            ? 'Publicerade priser'
+            : tomorrow.loading
+              ? 'Hämtar morgondagens priser…'
+              : tomorrow.missing
+                ? 'Ännu inte publicerat'
+                : 'Priser saknas'
+        }}
+      </p>
+    </article>
   </section>
   <section class="panel live-period-panel">
     <div class="panel-heading">

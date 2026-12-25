@@ -3,6 +3,29 @@ import { mockPrices } from './helpers'
 import { fixtureSnapshot, rawDay, TEST_NOW } from '../fixtures/prices'
 test.beforeEach(async ({ page }) => mockPrices(page))
 
+test('today follows Swedish midnight and a manually selected date stays fixed', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-25T22:59:30Z') })
+  await page.goto('./#/elpriser')
+  const date = page.getByLabel('Välj datum')
+  await page.getByRole('button', { name: 'Idag', exact: true }).click()
+  await expect(date).toHaveValue('2026-12-25')
+  await expect(page.getByRole('row')).toHaveCount(97)
+  await page.clock.fastForward(60_000)
+  await expect(date).toHaveValue('2026-12-26')
+  await expect(page.getByRole('button', { name: 'Idag', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await date.fill('2025-03-30')
+  await expect(page.getByRole('row')).toHaveCount(24)
+  await page.clock.fastForward(24 * 60 * 60_000)
+  await expect(date).toHaveValue('2025-03-30')
+  await expect(page.getByRole('row')).toHaveCount(24)
+})
+
 test('historical date, hour lengths, sorting and price units work together', async ({ page }) => {
   await page.goto('./#/elpriser')
   await expect(page.getByRole('row')).toHaveCount(97)

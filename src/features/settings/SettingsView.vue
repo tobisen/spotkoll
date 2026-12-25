@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Check, Info, MapPin, Palette, Save, ShieldCheck } from '@lucide/vue'
+import HomeSettingsPanel from './HomeSettingsPanel.vue'
 import { preferencesSchema, usePreferencesStore } from '../../stores/preferences'
 
 const store = usePreferencesStore()
@@ -39,6 +40,16 @@ async function submit() {
       <p class="page-subtitle">Din anläggning och hur du vill se din energi.</p>
     </div>
   </header>
+  <nav class="help-index settings-index" aria-label="Inställningskategorier">
+    <RouterLink to="/installningar?del=allmant">Allmänt</RouterLink>
+    <RouterLink to="/installningar?del=avtal">Avtalsperiod</RouterLink>
+    <RouterLink to="/installningar?del=elhandel">Elhandel</RouterLink>
+    <RouterLink to="/installningar?del=elnat">Elnät</RouterLink>
+    <RouterLink to="/installningar?del=forsaljning">Försäljning</RouterLink>
+    <RouterLink to="/installningar?del=batteri">Batteri</RouterLink>
+    <RouterLink to="/installningar?del=solpaneler">Solpaneler</RouterLink>
+    <RouterLink to="/installningar?del=forbrukning">Förbrukning</RouterLink>
+  </nav>
   <p v-if="!store.ready" class="notice" role="status">Läser dina lokala inställningar…</p>
   <form class="settings-form" @submit.prevent="submit">
     <fieldset class="panel settings-panel" :disabled="!store.ready || saving">
@@ -46,7 +57,7 @@ async function submit() {
       <div class="settings-section-heading">
         <MapPin :size="21" aria-hidden="true" />
         <div>
-          <h2>Din anläggning</h2>
+          <h2 id="settings-allmant" tabindex="-1">Din anläggning</h2>
           <p class="muted small">Växjö och SE4 är förvalda. Anpassa till ditt hem.</p>
         </div>
       </div>
@@ -118,6 +129,7 @@ async function submit() {
       </button>
     </div>
   </form>
+  <HomeSettingsPanel />
   <aside class="privacy-panel">
     <ShieldCheck :size="24" aria-hidden="true" />
     <div>
@@ -125,10 +137,6 @@ async function submit() {
       <p>
         Inställningar sparas bara i den här webbläsaren. De synkroniseras inte mellan enheter och
         kan försvinna om du rensar webbläsardata. Backup kommer i Milestone 8.
-      </p>
-      <p class="small">
-        Batteri, solpaneler, elavtal och förbrukningsprofiler konfigureras från Milestone 3. Inga
-        skatter eller avtalsvillkor används i den här versionen.
       </p>
     </div>
   </aside>

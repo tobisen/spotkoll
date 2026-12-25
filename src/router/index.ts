@@ -30,6 +30,21 @@ export const router = createRouter({
       component: () => import('../features/settings/SettingsView.vue'),
       meta: { title: 'Inställningar' },
     },
+    {
+      path: '/hjalp',
+      component: () => import('../features/help/HelpView.vue'),
+      meta: { title: 'Hjälp & guide' },
+    },
+    {
+      path: '/kom-igang',
+      component: () => import('../features/settings/SetupView.vue'),
+      meta: { title: 'Kom igång' },
+    },
+    {
+      path: '/ekonomi',
+      component: () => import('../features/economics/EconomicsView.vue'),
+      meta: { title: 'Ekonomi' },
+    },
     { path: '/:pathMatch(.*)*', component: NotFoundView, meta: { title: 'Sidan finns inte' } },
   ],
   scrollBehavior: () => ({ top: 0 }),

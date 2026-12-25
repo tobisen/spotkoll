@@ -18,6 +18,8 @@ import { resolvedTheme } from '../../composables/useTheme'
 import { priceUnitLabel, stockholmTime } from '../../utils/format'
 import { intervalTime, stockholmDate } from '../../domain/spot-prices/time'
 import { levelLabels, priceLevels } from '../../domain/spot-prices/analysis'
+import { useEconomics } from '../../composables/useEconomics'
+import ContextHelp from '../common/ContextHelp.vue'
 import PriceTable from '../../features/spot-prices/PriceTable.vue'
 ChartJS.register(LineElement, PointElement, LinearScale, Tooltip, Filler)
 const props = withDefaults(
@@ -34,6 +36,23 @@ const settings = usePreferencesStore()
 const showTable = ref(props.tableInitiallyOpen)
 const unit = computed(() => settings.preferences.priceUnit)
 const factor = computed(() => (unit.value === 'ore' ? 100 : 1))
+const economics = useEconomics(computed(() => props.intervals))
+const show = ref({ spot: true, buy: true, sell: true })
+const series = [
+  { key: 'buy', label: 'Köppris', color: '#3477aa', dark: '#8ac6f1', dash: [8, 3] },
+  { key: 'sell', label: 'Säljpris', color: '#8c539d', dark: '#d9a8e8', dash: [2, 4] },
+] as const
+const available = computed(() => ({
+  buy: [...economics.value.values()].some((row) => row.buy.total !== null),
+  sell: [...economics.value.values()].some((row) => row.sell.total !== null),
+}))
+const estimates = computed(() =>
+  [...economics.value.values()].some(
+    (row) =>
+      (show.value.buy && row.buy.total !== null && row.buy.estimated) ||
+      (show.value.sell && row.sell.total !== null && row.sell.estimated),
+  ),
+)
 const level = computed(() => priceLevels(props.intervals))
 interface ChartPoint {
   x: number
@@ -65,6 +84,7 @@ const data = computed<ChartData<'line', ChartPoint[]>>(() => {
     datasets: [
       {
         label: 'Spotpris',
+        hidden: !show.value.spot,
         data: points.value,
         parsing: false,
         stepped: 'after',
@@ -77,6 +97,7 @@ const data = computed<ChartData<'line', ChartPoint[]>>(() => {
       },
       ...(['low', 'normal', 'high'] as const).map((kind) => ({
         label: levelLabels[kind],
+        hidden: !show.value.spot,
         data: points.value.map((p) => ({
           ...p,
           y: p.interval && level.value(p.interval.priceSekPerKwh) === kind ? p.y : Number.NaN,
@@ -96,6 +117,22 @@ const data = computed<ChartData<'line', ChartPoint[]>>(() => {
               : ('rect' as const),
         fill: false,
       })),
+      ...series
+        .filter((entry) => available.value[entry.key] && show.value[entry.key])
+        .map((entry) => ({
+          label: entry.label,
+          data: points.value.map((p) => {
+            const value = p.interval ? economics.value.get(p.interval.id)?.[entry.key].total : null
+            return { ...p, y: value == null ? Number.NaN : value * factor.value }
+          }),
+          parsing: false as const,
+          stepped: 'after' as const,
+          spanGaps: false,
+          borderColor: resolvedTheme.value === 'dark' ? entry.dark : entry.color,
+          borderDash: [...entry.dash],
+          borderWidth: 2,
+          pointRadius: 0,
+        })),
     ],
   }
 })
@@ -116,7 +153,17 @@ const options = computed<ChartOptions<'line'>>(() => ({
             : ''
         },
         label: (item) => {
-          const i = (item.raw as ChartPoint).interval
+          const point = item.raw as ChartPoint
+          const i = point.interval
+          const formatted = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 8 }).format(
+            point.y,
+          )
+          if (item.datasetIndex > 3 && i) {
+            const estimated = economics.value.get(i.id)?.[
+              item.dataset.label === 'Köppris' ? 'buy' : 'sell'
+            ].estimated
+            return `${item.dataset.label}: ${formatted} ${priceUnitLabel(unit.value)} · ${estimated ? 'Uppskattat' : 'Beräknat'}`
+          }
           return i
             ? `${new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 8 }).format(i.priceSekPerKwh * factor.value)} ${priceUnitLabel(unit.value)} · ${levelLabels[level.value(i.priceSekPerKwh)]}`
             : ''
@@ -182,13 +229,35 @@ const currentTime: Plugin<'line'> = {
 }
 </script>
 <template>
-  <div class="chart-legend live-legend">
+  <div class="series-controls" aria-label="Prislinjer">
+    <label class="check-field"><input v-model="show.spot" type="checkbox" /> Spotpris</label>
+    <label v-for="entry in series" :key="entry.key" class="check-field">
+      <input
+        :checked="available[entry.key] && show[entry.key]"
+        type="checkbox"
+        :disabled="!available[entry.key]"
+        @change="show[entry.key] = ($event.target as HTMLInputElement).checked"
+      />
+      {{ entry.label }}
+      <i
+        v-if="available[entry.key]"
+        class="series-swatch"
+        :class="entry.key"
+        aria-hidden="true"
+      ></i>
+    </label>
+    <ContextHelp topic="buying" label="prislinjer" />
+  </div>
+  <p v-if="estimates" class="muted small">
+    Ett eller flera beräknade priser bygger på uppskattade uppgifter. Se pristabellen.
+  </p>
+  <div v-if="show.spot" class="chart-legend live-legend">
     <span><i class="legend-dot low"></i>↓ Lågt</span
     ><span><i class="legend-dot medium"></i>– Normalt</span
     ><span><i class="legend-dot high"></i>↑ Högt</span
     ><span class="example-marker">Relativt visade priser</span>
   </div>
-  <div class="chart-unit">{{ priceUnitLabel(unit) }} · utan moms och avgifter</div>
+  <div class="chart-unit">{{ priceUnitLabel(unit) }} · spotpris före moms och avgifter</div>
   <div class="price-chart live-chart">
     <Line
       ref="chartRef"
@@ -196,7 +265,7 @@ const currentTime: Plugin<'line'> = {
       :options="options"
       :plugins="[currentTime]"
       role="img"
-      aria-label="Spotpriser över faktisk tid. En streckad linje markerar nu. Luckor visas som avbrott. Exakta tider och värden finns i pristabellen."
+      aria-label="Valda priser över faktisk tid. En streckad linje markerar nu. Luckor visas som avbrott. Exakta tider och värden finns i pristabellen."
     />
   </div>
   <div class="chart-bottom">
@@ -205,5 +274,12 @@ const currentTime: Plugin<'line'> = {
       {{ showTable ? 'Dölj pristabell' : 'Visa som tabell' }}
     </button>
   </div>
-  <PriceTable v-if="showTable" :intervals="intervals" />
+  <PriceTable
+    v-if="showTable"
+    :intervals="intervals"
+    :economics="economics"
+    :show-spot="show.spot"
+    :show-buy="show.buy && available.buy"
+    :show-sell="show.sell && available.sell"
+  />
 </template>
