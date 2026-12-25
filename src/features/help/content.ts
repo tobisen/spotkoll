@@ -124,7 +124,7 @@ export const help = {
       'Användbar kapacitet är energimängden som ryms mellan lägsta och högsta laddningsnivå. Urladdningsdjupet beskriver hur stor andel av den nominella kapaciteten som samma intervall motsvarar. När användbar kapacitet redan är angiven används den direkt i investeringskalkylen.',
       'Investeringskalkylen delar offertens nettoinvestering med antalet referenscykler gånger användbar kapacitet. Batteriets marginalkostnad vid ytterligare en laddning har ett eget fält. Garantitiden anger garantins omfattning i år och säger inte hur länge batteriet faktiskt håller.',
       'Kalkylantagandena går att ändra under Inställningar. Huvudsäkringen, hushållets samtidiga eluttag och Emaldos egna energilägen eller stödtjänster kan begränsa hur mycket effekt eller energi som finns tillgänglig.',
-      'Modell och tillverkare är frivilliga. Solsmart kan spara uppgifterna lokalt. Simulering och strategiförslag är planerade. Appen ansluter aldrig till ditt batteri.',
+      'Modell och tillverkare är frivilliga. Solsmart sparar uppgifterna lokalt. Batterisimulatorn och dagens strategiförslag bygger på dina inställningar. Appen ansluter inte till batteriet.',
     ],
     link: { path: '/installningar?del=batteri', label: 'Till batteriinställningarna' },
   },
@@ -135,7 +135,7 @@ export const help = {
       'Under Solpaneler kan du redigera uppgifter för hela solcellssystemet från E.ON:s offert. Årsproduktionen på 8 464 kWh i standardprofilen är offertens prognos. Investeringsuppgifterna visar offererade belopp och slutbetalningarna är inte verifierade.',
       'En panelgrupp motsvarar en takyta. Standardprofilen har två grupper och lämnar panelantal, väderstreck och lutning tomma tills uppgifterna är kända. Växelriktarens maximala effekt för gruppen anges i kW och uppskattade systemförluster i procent.',
       'Sungrow står som ursprunglig växelriktare i offerten. Om den fortfarande används är okänt. Du hittar den bekräftade Emaldo-växelriktaren under Batteri.',
-      'Solel som används direkt minskar behovet av köpt el. Överskott kan matas ut. Produktionsprognos är en planerad funktion.',
+      'Solel som används direkt minskar behovet av köpt el. Överskott kan matas ut. Solprognosen visar uppskattad produktion, inte uppmätta värden.',
     ],
     link: { path: '/installningar?del=solpaneler', label: 'Till solpanelerna' },
   },
@@ -170,13 +170,14 @@ export const help = {
     title: 'Integritet och lokal lagring',
     text: [
       'Dina inställningar och sparade priser finns i den aktuella webbläsaren. De synkas inte mellan enheter och kan försvinna om du rensar webbläsardata.',
-      'Backup och återställning är planerade. Solsmart kopplar inte upp sig mot ditt elbolags kundkonto och behöver ingen inloggning.',
+      'Under Inställningar kan du ladda ner en säkerhetskopia och återställa den efter granskning. Förvara filen säkert: den innehåller dina lokala uppgifter. Solsmart kopplar inte upp sig mot ditt elbolags kundkonto och behöver ingen inloggning.',
     ],
   },
 } as const
 
 export type HelpTopic = keyof typeof help
 export const glossary = {
+  Säkerhetskopia: 'En fil med dina lokala uppgifter som kan användas för att återställa dem.',
   kW: 'Kilowatt, ett mått på effekt. Visar hur snabbt energi används eller levereras.',
   kVA: 'Kilovoltampere, enhet för växelriktarens skenbara effekt.',
   kWh: 'Kilowattimme, ett mått på energi. En apparat på 1 kW använder 1 kWh på en timme.',

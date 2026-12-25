@@ -1,6 +1,6 @@
 # Prioriterad roadmap och acceptanskriterier
 
-M1–M3 är publicerade. M4 är publicerad. M5 är publicerad. M6 är publicerad. M6.1 förenklar användargränssnittet och hjälpen. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
+M1–M8 är publicerade. M9 förbereder version 1.0 för granskning. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
 
 Från M3 gäller samtliga milstolpar en villaägares anläggning i Växjö. Översikten är startpunkten. Fokusera på nyttan för den här anläggningen och behåll befintliga inställningar för de uppgifter som behöver ändras. Guiden är frivillig.
 
@@ -16,7 +16,7 @@ Samla bekräftade och publicerbara standardvärden i `src/config/installation.ts
 | P1        | M6 · 0.6.0 Historik                      | Datumfilter, tidsviktad statistik, täckningsgrad, heatmap, profiler, jämförelser och historiska simuleringar. Inga kompletta periodresultat vid luckor utan varning.                                                                                                                                                                               |
 | P1        | M7 · 0.7.0 Solprognos                    | Verifierad väderprovider, instrålningsbaserad panelmodell med orientering, lutning, förluster och växelriktartak. Sju dygn och tydlig prognososäkerhet; batterirekommendationer ändras inte i M7.                                                                                                                                                  |
 | P1        | M8 · 0.8.0 Energilogg                    | Energilogg och strategijämförelse integreras i historiken med lokal lagring, frivilliga fält och separata simuleringar.                                                                                                                                                                                                                            |
-| P0        | M9 · 1.0.0 Release                       | WCAG 2.2 AA-granskning, offline- och uppdateringstest, fysiska mobilenheter, prestanda, säkerhetsgranskning och kompletta användarguider. Granskad deployment och release notes.                                                                                                                                                                   |
+| P1        | M9 · 1.0.0 Solsmart                      | Samlad tillgänglighet, illustrerad hjälp och lokal säkerhetskopiering med validerad återställning.                                                                                                                                                                                                                                                 |
 
 ## M3:s leverans och komplettering
 
@@ -33,3 +33,5 @@ Flera anläggningar, molnsynk, Home Assistant, fysisk batteristyrning, elbil/vä
 ## Förberedd uppföljning efter M4
 
 M6 och M8 ska kunna använda M4:s simulerade intervall som jämförelseunderlag för manuell strategi och Emaldo AI. Verkliga mätserier behöver behålla egen proveniens, strategiidentitet och datatäckning, med jämförbara start- och slutnivåer. M4 levererar intervall- och dygnspresentation. Excelimport hör fortsatt till M8.
+
+Nästa milstolpe: M10 – integration med Emaldo för automatisk hämtning av batteri- och energidata.

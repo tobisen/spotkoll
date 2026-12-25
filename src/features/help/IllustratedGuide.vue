@@ -88,6 +88,15 @@ const battery = installation.home.battery
       </p>
     </section>
     <section class="guide-card">
+      <h2>Prova batterisimulatorn</h2>
+      <p>
+        Välj laddningsnivåer, tider och elkälla i Batteri. Jämför att använda elen hemma med att
+        sälja den. Resultaten är simuleringar med kostnader, förluster och eventuellt slitage, inte
+        uppmätta besparingar.
+      </p>
+      <RouterLink to="/batteri">Till batterisimulatorn</RouterLink>
+    </section>
+    <section class="guide-card">
       <h2>Följ ett förslag i Emaldo</h2>
       <ol>
         <li>Läs av batteriets laddningsnivå och ange den på översikten.</li>
@@ -115,8 +124,8 @@ const battery = installation.home.battery
       <p>
         Lägg till producerad solel, husets förbrukning, batteriets laddning och urladdning, strategi
         och egna anteckningar i historiken. Du kan komplettera ett redan importerat intervall i
-        tabellen. Lämna det du inte vet tomt. Egenanvänd solel visas bara när du har angett den;
-        såld el kan även komma från batteriet.
+        tabellen. Lämna det du inte vet tomt. Egenanvänd solel visas när den är angiven eller kan
+        beräknas från tillräckligt underlag; såld el kan även komma från batteriet.
       </p>
       <p>
         Jämför registrerade dygn för Manuell, Emaldo AI och Solsmart. Kostnader beräknas från priser
@@ -125,6 +134,22 @@ const battery = installation.home.battery
         lokalt i din webbläsare.
       </p>
       <RouterLink to="/historik">Till historiken</RouterLink>
+    </section>
+    <section class="guide-card">
+      <h2>Skydda dina uppgifter</h2>
+      <ol>
+        <li>Öppna Inställningar och välj Säkerhetskopia.</li>
+        <li>Ladda ner filen och förvara den säkert, till exempel på en annan enhet.</li>
+        <li>
+          För att återställa: välj filen, granska innehållet och bekräfta att de nuvarande
+          uppgifterna ersätts.
+        </li>
+      </ol>
+      <p>
+        Filen innehåller lokala inställningar, mätvärden, sparade rekommendationer och cache. Appen
+        laddar inte upp den.
+      </p>
+      <RouterLink to="/installningar">Till Inställningar</RouterLink>
     </section>
     <section class="guide-card">
       <h2>Vad bygger siffrorna på?</h2>

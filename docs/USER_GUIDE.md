@@ -83,3 +83,9 @@ Välj dygn under **Simulerade värden per prisintervall** för att följa spotpr
 ## Översikt och handbok
 
 Översikten visar batteriförslaget, dina köp- och säljpriser samt prisdiagrammet. När det finns ett förslag visas dess laddningstid med grön bakgrund i diagrammet. Den streckade linjen visar aktuell tid. Öppna Hjälp & guide för bilder, exempel och förklaringar. Inställningarnas olika områden öppnas var för sig.
+
+## Säkerhetskopia
+
+Öppna Inställningar och välj **Ladda ner säkerhetskopia**. Filen innehåller alla lokalt sparade inställningar, mätvärden, rekommendationer och pris- och prognoscacher. Förvara den säkert och gärna på en annan enhet.
+
+För att återställa väljer du filen i Inställningar och granskar innehållet. Bekräfta först när du vill ersätta alla nuvarande lokala uppgifter med filens innehåll. Filer större än 100 MB stöds inte. En ogiltig fil eller misslyckad återställning ändrar inte befintliga data.

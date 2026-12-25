@@ -2,21 +2,11 @@
 
 En personlig energi-PWA för en villaägares anläggning med solpaneler och batteri i Växjö. Produktnamnet är **Solsmart**, repositoryt heter **spotkoll** och Pages-bas är **`/spotkoll/`**.
 
-[Den publicerade appen](https://tobisen.github.io/spotkoll/) kör **0.3.0 / Milestone 3**. [M2:s driftsverifiering](docs/RELEASE_0.2.0.md) dokumenterar uppgraderingen, riktiga prisfiler och offline.
+[Den publicerade appen](https://tobisen.github.io/spotkoll/) är Solsmart. Version 1.0 samlar elpriser, batterisimulator och manuella rekommendationer, solprognos, historik och energilogg.
 
-M5 / 0.5.0 är publicerad. M6 / 0.6.0 förbereds för granskning med lokal historik och import.
+Data och inställningar sparas lokalt. Under Inställningar kan du ladda ner en säkerhetskopia och efter granskning återställa den på en annan enhet. Återställning ersätter den enhetens lokala data. Filen innehåller privata uppgifter och bör förvaras säkert.
 
-## Funktioner i 0.3.0
-
-- Spotpris från Elpriset just nu för SE1–SE4, idag, imorgon och historiska datum med tillgängliga priser. Diagram, pristabell, tidsviktad statistik, sammanhängande perioder och källmärkt offline-cache.
-- Beräknade köp- och säljpriser i översikt och elprisvy, med valbara prislinjer, kostnadsuppdelning och periodjämförelser där avtalsuppgifterna räcker.
-- Lokala inställningar för elhandel, elnät, överskottsförsäljning, hushållets uppskattade förbrukning, batteri och panelgrupper. Daterade avtalsuppgifter, moms per post, profiler från officiella källor och manuella åsidosättningar.
-- Frivillig installationsguide i sju steg med lokalt sparade framsteg. **Hjälp & guide** har sökning, ordlista, fakturaexempel och kontextuell hjälp. Hjälpen fungerar offline efter första onlinebesöket.
-- Svenska, prisenhet i öre eller kr per kWh, ljust och mörkt tema, responsivt gränssnitt och installerbart appskal.
-
-Installationsstandarderna ligger i `src/config/installation.ts`. Giltiga lokalt sparade uppgifter har företräde. Obekräftade avtals- och utrustningsuppgifter lämnas tomma.
-
-Beräknade värden beskriver en ytterligare köpt eller såld kWh. Fasta avgifter, effekttariffer och batteriscenarier hanteras separat. Läs mer i [användarguiden](docs/USER_GUIDE.md).
+Solprognoser och batterirekommendationer är uppskattningar och Solsmart styr inte batteriet. Installationsstandarderna finns i `src/config/installation.ts`; lokalt sparade uppgifter har företräde. Hjälp & guide förklarar funktionerna och deras begränsningar.
 
 ## Lokal utveckling
 

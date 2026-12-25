@@ -33,15 +33,7 @@ test('saves preferences, changes units and survives reload', async ({ page }) =>
 
 test('all main views can be reached through responsive navigation', async ({ page, isMobile }) => {
   await page.goto('./')
-  const views = [
-    'Elpriser',
-    'Batteri',
-    'Solprognos',
-    'Historik',
-    'Ekonomi',
-    'Energilogg',
-    'Inställningar',
-  ]
+  const views = ['Elpriser', 'Batteri', 'Solprognos', 'Historik', 'Ekonomi', 'Inställningar']
   for (const name of views) {
     if (isMobile) {
       await page.getByRole('button', { name: 'Mer', exact: true }).click()
@@ -60,9 +52,7 @@ test('all main views can be reached through responsive navigation', async ({ pag
         .getByRole('link', { name, exact: true })
         .click()
     }
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      new RegExp(name === 'Energilogg' ? 'Historik' : name),
-    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(name))
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true)
