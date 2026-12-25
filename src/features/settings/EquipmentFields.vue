@@ -244,6 +244,17 @@ const panelFields = [
     </button>
   </template>
   <div v-if="section === 'household'" class="form-grid">
+    <label
+      >Uppvärmningsform<select v-model="home.household.heating">
+        <option value="unknown">Okänd</option>
+        <option value="groundSource">Bergvärme</option>
+        <option value="other">Annan uppvärmning</option>
+      </select></label
+    >
+    <p class="small muted">
+      Bergvärme är bekräftad för anläggningen. Värmepumpens modell, effekt och förbrukning är
+      okända.
+    </p>
     <MeasureField
       v-model="home.household.yearly"
       label="Uppskattad årsförbrukning"

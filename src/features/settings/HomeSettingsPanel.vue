@@ -214,7 +214,9 @@ async function submit() {
         <ul>
           <li>Uppgifterna för elhandel, elnät och försäljning från dagens datum.</li>
           <li>Förifyllda batteri- och växelriktaruppgifter, garantier och offertbelopp.</li>
-          <li>Uppgifterna och offertvärdena för solcellssystemet som helhet.</li>
+          <li>
+            Uppgifterna och offertvärdena för solcellssystemet som helhet samt uppvärmningsform.
+          </li>
         </ul>
         <p>
           Övriga avtalsperioder, sparade spotpriser, panelgrupper, förbrukning och utseende sparas

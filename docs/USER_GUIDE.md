@@ -67,3 +67,11 @@ I **Hjälp & guide → Uppdatera Solsmart** ser du vilken version den här enhet
 ## Kommande funktioner
 
 Batterisimulering, solprognos, utökad historik och energilogg är planerade. I Ekonomi kan du se aktuella beräkningar och vilka uppgifter du behöver inför framtida batteriberäkningar.
+
+## Batterisimulator
+
+Öppna **Batteri**, ange aktuell och önskad laddningsnivå och välj elnät eller solelöverskott som laddningskälla. Ange hushållets samtidiga effektbehov och, för solel, tillgängligt överskott. Välj laddningens start och slut följt av urladdningens start och slut i de visade priserna.
+
+Jämförelsen visar egen användning och försäljning, kostnader i kronor, förluster och slutnivå. Laddningskurvan har även en läsbar tabell. Om startnivåns energi används behövs dess kostnad per lagrad kWh för att beräkna netto. Slitage anges i Inställningar. Resultatet gäller dina valda perioder och antaganden. Försäljning av nätladdad batteriel är villkorad tills avtalet har bekräftats. Hjälp & guide har ett eget avsnitt om simulatorn.
+
+Under Hushållets förbrukning kan du ange uppvärmningsform. Standardprofilen har bergvärme. Värmepumpens övriga egenskaper är ännu okända.

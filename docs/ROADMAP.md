@@ -1,6 +1,6 @@
 # Prioriterad roadmap och acceptanskriterier
 
-M1–M3 är publicerade. Den ändrade produktinriktningen kompletterar M3. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
+M1–M3 är publicerade. M4:s manuella batterisimulator förbereds för granskning. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
 
 Från M3 gäller samtliga milstolpar en villaägares anläggning i Växjö. Översikten är startpunkten. Fokusera på nyttan för den här anläggningen och behåll befintliga inställningar för de uppgifter som behöver ändras. Guiden är frivillig.
 

@@ -156,6 +156,7 @@ home.solarInstallation = {
   },
 }
 home.panels = [emptyPanel(), emptyPanel()]
+home.household.heating = 'groundSource'
 
 export const installation = {
   location: {
