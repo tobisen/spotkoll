@@ -1855,3 +1855,427 @@ select {
     scroll-behavior: auto !important;
   }
 }
+
+/* M2: readable live prices, source information and responsive controls. */
+.page-subtitle {
+  font-size: 0.9rem;
+}
+.price-controls {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+.control-field select,
+.control-field input {
+  min-width: 190px;
+  font-size: 0.88rem;
+}
+.price-controls .unit-switch {
+  align-self: end;
+}
+.unit-switch button,
+.date-shortcuts button {
+  font-size: 0.8rem;
+  min-height: 37px;
+  min-width: 75px;
+}
+.refresh-prices {
+  margin-left: auto;
+  font-size: 0.85rem;
+  min-height: 45px;
+}
+.purchase-notice {
+  background: var(--green-soft);
+  color: var(--green-text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 0.82rem;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  align-items: flex-start;
+}
+.live-metrics .metric-top {
+  font-size: 0.83rem;
+}
+.live-metrics .metric-value {
+  flex-wrap: wrap;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+}
+.live-metrics .metric-value > span {
+  font-size: 0.76rem;
+}
+.live-metrics .metric-footer {
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+.price-day-notice {
+  margin: 15px 0;
+}
+.data-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-block: 9px;
+}
+.data-message svg {
+  margin-top: 4px;
+}
+.error-data {
+  color: #79531f;
+  background: #fcf4e3;
+  border-color: #eadebf;
+}
+.missing-data {
+  color: var(--muted);
+}
+.source-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  line-height: 1.7;
+}
+.stale-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 550;
+  color: #79531f;
+  background: #fcf4e3;
+  border: 1px solid #eadebf;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.live-price-panel,
+.live-period-panel {
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.live-price-panel .panel-heading h2,
+.live-period-panel .panel-heading h2 {
+  font-size: 1.2rem;
+}
+.live-price-panel .panel-heading p {
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+.live-price-panel .segmented button {
+  font-size: 0.8rem;
+  min-height: 36px;
+}
+.live-chart {
+  height: 300px;
+  margin-top: 12px;
+}
+.live-legend {
+  font-size: 0.75rem;
+}
+.live-legend .example-marker,
+.chart-unit {
+  font-size: 0.7rem;
+}
+.live-price-panel .chart-bottom > span {
+  font-size: 0.72rem;
+}
+.live-price-panel .text-link {
+  font-size: 0.78rem;
+  min-height: 36px;
+}
+.live-price-summary {
+  margin: 20px -24px -24px;
+  padding: 18px 24px;
+}
+.live-price-summary .muted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+.live-price-summary strong {
+  font-size: 1.1rem;
+}
+.live-price-summary small {
+  font-size: 0.72rem;
+}
+.price-empty {
+  padding: 45px 20px;
+  text-align: center;
+}
+.price-empty h3 {
+  font-size: 1.05rem;
+}
+.price-empty p {
+  max-width: 550px;
+  margin: 12px auto 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.live-price-table {
+  margin-bottom: 0;
+}
+.live-price-table table {
+  font-size: 0.82rem;
+  min-width: 580px;
+}
+.live-price-table caption {
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+.live-price-table th,
+.live-price-table td {
+  padding: 13px 10px;
+}
+.live-price-table th button {
+  text-align: left;
+  min-height: 32px;
+}
+.table-date {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.level-label {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.level-label.low {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+.level-label.high {
+  background: #f9eae5;
+  color: #8d4234;
+}
+.negative-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--green-text);
+  margin-top: 5px;
+}
+.date-shortcuts {
+  display: inline-flex;
+  margin-top: 18px;
+}
+.period-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 25px;
+}
+.period-list h3 {
+  font-size: 0.93rem;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+.period-list ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.period-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.83rem;
+  line-height: 1.7;
+}
+.period-list li strong {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.period-list li small {
+  font-size: 0.69rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.period-list > p {
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+.price-disclaimer {
+  font-size: 0.8rem;
+  line-height: 1.9;
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.price-insights {
+  gap: 28px;
+}
+.price-insights .eyebrow {
+  font-size: 0.65rem;
+}
+.price-insights h3 {
+  margin-top: 12px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.price-insights p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+.next-cheaper {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface-soft);
+  border-radius: 8px;
+  margin-top: 25px;
+}
+.next-cheaper strong {
+  font-size: 0.85rem;
+}
+.next-cheaper p {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.attribution {
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.9;
+  margin-top: 18px;
+}
+.attribution a {
+  color: var(--green-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-theme='dark'] .error-data,
+:root[data-theme='dark'] .stale-label {
+  background: #403821;
+  color: #ead292;
+  border-color: #635634;
+}
+:root[data-theme='dark'] .level-label.high {
+  background: #4b3029;
+  color: #edb7a9;
+}
+@media (max-width: 1200px) {
+  .live-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .price-insights {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .period-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .price-controls {
+    gap: 12px;
+  }
+  .price-controls .control-field {
+    flex: 1;
+    min-width: 150px;
+  }
+  .price-controls .control-field select {
+    min-width: 0;
+  }
+  .price-controls .refresh-prices {
+    width: 100%;
+  }
+  .unit-switch button {
+    min-width: 65px;
+    padding-inline: 8px;
+    font-size: 0.75rem;
+  }
+  .live-metrics .metric-top {
+    font-size: 0.75rem;
+  }
+  .live-metrics .metric-value {
+    flex-wrap: wrap;
+    font-size: 2rem;
+  }
+  .live-metrics .metric-value > span {
+    font-size: 0.65rem;
+  }
+  .live-metrics .metric-footer {
+    font-size: 0.67rem;
+  }
+  .live-price-panel,
+  .live-period-panel {
+    padding: 20px 15px;
+  }
+  .live-price-panel .panel-heading {
+    display: block;
+  }
+  .live-price-panel .panel-heading > .segmented {
+    margin-top: 18px;
+    display: inline-flex;
+  }
+  .live-price-panel .control-field {
+    margin-top: 18px;
+  }
+  .live-price-panel .control-field input {
+    min-width: 0;
+    width: 100%;
+  }
+  .live-chart {
+    height: 260px;
+  }
+  .live-legend {
+    gap: 10px;
+    font-size: 0.7rem;
+  }
+  .live-legend .example-marker {
+    font-size: 0.64rem;
+  }
+  .live-price-summary {
+    margin: 20px -15px -20px;
+    padding: 16px 15px;
+  }
+  .live-price-summary .muted {
+    font-size: 0.66rem;
+    line-height: 1.7;
+  }
+  .live-price-summary strong {
+    font-size: 0.95rem;
+  }
+  .source-line {
+    font-size: 0.7rem;
+  }
+  .data-message {
+    font-size: 0.76rem;
+  }
+  .period-list li {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .price-insights .eyebrow {
+    font-size: 0.65rem;
+  }
+  .price-insights h3 {
+    font-size: 1rem;
+  }
+}

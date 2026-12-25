@@ -91,7 +91,7 @@ watch(
             aria-hidden="true"
           />
         </button>
-        <div class="version"><span>Solsmart</span><span>v0.1.0</span></div>
+        <div class="version"><span>Solsmart</span><span>v0.2.0</span></div>
       </div>
     </aside>
 
@@ -136,7 +136,7 @@ watch(
         <span
           ><span class="footer-dot" aria-hidden="true"></span>Din energi. Dina data. Din
           kontroll.</span
-        ><span>Utvecklingsversion · Milestone 1</span>
+        ><span>Utvecklingsversion · Milestone 2</span>
       </footer>
     </div>
   </div>

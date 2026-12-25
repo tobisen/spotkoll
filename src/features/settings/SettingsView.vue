@@ -78,8 +78,8 @@ async function submit() {
         <div class="field-note">
           <Info :size="17" aria-hidden="true" />
           <p>
-            Elområdet sparas inför kommande livepriser. Demodiagrammet visar alltid samma exempel
-            för SE4.
+            Elområdet används direkt när spotpriser hämtas. Kontrollera vilket område ditt elavtal
+            tillhör.
           </p>
         </div>
       </div>
