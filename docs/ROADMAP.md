@@ -1,6 +1,6 @@
 # Prioriterad roadmap och acceptanskriterier
 
-Arbeta i små pull requests. Stanna efter M1 och invänta granskning. Varje steg kräver Definition of Done i AGENTS.md. V1 är målet, inte en beskrivning av nuvarande funktionalitet.
+M1 är godkänd och publicerad som 0.1.0. M2 är nästa leverans för granskning; stanna efter M2 innan M3. Arbeta i små pull requests. Varje steg kräver Definition of Done i AGENTS.md. V1 är målet, inte en beskrivning av nuvarande funktionalitet.
 
 | Prioritet | Milestone                                | Leverans och acceptanskriterier                                                                                                                                                                                                                                                                                                                               |
 | --------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,9 @@ Arbeta i små pull requests. Stanna efter M1 och invänta granskning. Varje steg
 
 ## Nästa pull request
 
-`feat: add validated spot price provider and local cache` (M2). Börja med kontraktsfixtures och DST-tester; lägg därefter till verkliga data och uppdateringsflöde. Skapa separat PR för schemalagd datapublicering, med skydd mot samtidiga deployer och bevarad senast giltig snapshot.
+Efter granskning av M2: `feat: add tariff settings and marginal electricity prices` (M3). Börja med konfigurationsmodeller, giltighetsdatum och moms per kostnadskomponent samt rena beräkningstester innan köp-/säljpris används i UI. Separera fasta kostnader och effektavgifter från marginalpris.
+
+M2:s implementerade dataworkflow måste först driftsverifieras efter godkänd merge och första M2-app-publicering. Det är en leveranskontroll, inte en ny optimeringsfeature.
 
 ## Utanför MVP
 

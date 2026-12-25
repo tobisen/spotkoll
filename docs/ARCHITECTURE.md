@@ -1,31 +1,41 @@
 # Arkitektur
 
-## System
+Solsmart är en statisk Vue-PWA i repositoryt `spotkoll`. Ingen backend, inloggning, telemetri, hårdvaruintegration eller molndatabas används. Personliga inställningar finns bara i webbläsaren. Frontend och publicerade marknadsdata är publika.
 
-Solsmart är en statisk Vue-PWA i repositoryt `spotkoll`. Ingen backend, inloggning, telemetri, databas i molnet eller betald tjänst används. HTML, JavaScript, ikoner och framtida statiska marknadsdata är publika; personliga data stannar i webbläsaren.
+## Modulstruktur och flöde i M2
 
-`src/app` innehåller navigation och appkonfiguration. `src/features` innehåller vyer. `src/components` innehåller delad layout och diagram. `src/stores` hanterar tillstånd. `src/services/database` äger Dexie och schemasversioner. `src/domain` äger enheter och framtida rena beräkningar. `src/services/api` definierar utbytbara providers.
+`src/app` innehåller navigation. `src/features` innehåller dashboard, spotpriser och inställningar. `src/components` innehåller layout och diagram. Domänmodeller och rena funktioner ligger i `src/domain`. API-kontrakt ligger i `src/services/api`, Dexie och cache i `src/services/database` och Pinia-tillstånd i `src/stores`.
 
-Milestone 1 innehåller bara appskal, demodashboard och lokala visningsinställningar. Övriga vyer visar uttryckliga tomlägen och planerad version. Elavtal, batteristyrning och verklig datahämtning ingår inte ännu.
+Flöde: cache → omedelbar visning → direkt API vid behov → Zod och semantisk validering → normaliserade intervall → reaktivt tillstånd → atomär cacheuppdatering. Om API:t inte fungerar provas publicerad JSON, därefter behålls lokal cache. Saknas data visas ett tydligt tomläge. Ingen demo används som fallback.
 
-## Dataflöde
+Providers implementerar `SpotPriceProvider`, som returnerar intervall i SEK/kWh med explicit start/slut, källa och hämtningstid. API-provider, statisk provider och fallback-komposition är utbytbara. Likvärdiga dubbletter normaliseras bort; motstridiga dubbletter, fel datum/område och överlapp avvisas. Luckor accepteras med täckningsinformation. Cachens och den statiska filens ursprungliga hämtningstid bevaras.
 
-Vid start läses validerade visningsinställningar från IndexedDB till Pinia. UI fungerar även om lagring nekas, med synligt fel och tillfälliga inställningar i minnet. Tema följer systemet tills användaren väljer annat. Demopriser är en separat, deterministisk fixture och lagras aldrig som verkliga spotpriser.
+Cache- och requestnyckeln är elområde plus svenskt kalenderdatum. Ett sent svar från ett tidigare elområde påverkar inte den nya vyn. Parallella anrop för samma nyckel dedupliceras. Prisdygn returneras genom Vues reaktiva proxy även vid första skapandet; ett regressionstest skyddar första asynkrona uppdateringen.
 
-Planerat M2-flöde: API → timeout/retry → Zod → provider-domänmodell → Dexie → store → vy. Fallback blir publicerad JSON och därefter lokal cache med käll- och åldersmärkning. Inga påhittade reservpriser.
+## Uppdatering
 
-## PWA
+Appen läser lokala inställningar först och använder därefter rätt elområde. Vid start och områdesbyte laddas idag/imorgon och eventuellt valt historiskt datum. En 30-sekunderstick uppdaterar klockan, aktuell prisperiod och kalenderdatum. Den initierar bara nätverksanrop när föregående försök är minst 15 minuter gammalt och appen är synlig. Återgång till appen kontrollerar åldern direkt. Manuella uppdateringar tillåts med minst tio sekunder mellan försök per dygn/område.
 
-Vite PWA genererar Workbox-service worker och manifest. Appskalet och alla lokala routes precachas för offlinebruk. Uppdatering erbjuds med användarstyrd omladdning; IndexedDB raderas inte. Runtime-cache för spot- och väderdata införs tillsammans med respektive provider så att gamla prognoser inte ges falsk aktualitet.
+Offline läses cache utan nätanrop. Vid nätverksfel behålls tidigare data med tydlig datummärkning och feltext. Äldre hämtningar märks efter 15 minuter; det betyder att ny kontroll behövs, inte att marknadspriset räknas om. Ett gammalt dygns intervall kan aldrig matcha nu om dess faktiska tidsgränser inte innehåller aktuell tid.
 
-Manifestets id, start_url och scope samt Vite base är `/spotkoll/`. Router använder hash. Service workers kräver HTTPS eller localhost och kan inte förväntas hämta schemalagda data när appen är stängd.
+## IndexedDB
 
-## Deployment
+Dexie v1 hade `userSettings`. V2 behåller den tabellen och lägger till `spotPrices` med unik id per område/start, compound index `[area+date]` och startTime-index samt `priceDays` för versionsmärkt metadata. Byte av ett helt dygn görs i en transaktion. Läsning och skrivning valideras. Test verifierar att migration från v1 bevarar inställningar. Lagerningsfel blockerar inte visningen av giltiga hämtade priser.
 
-CI kör lint, formatering, typer, enhetstester, build och Playwright på produktionsbuilden. Deployment återanvänder CI-kontrollerna och officiella Pages Actions; endast main tillåts. Initialt är deployment manuellt aktiverad, så första push inte publicerar en webbplats utan granskning. Se README för aktivering.
+## PWA och routing
 
-Framtida dataworkflow behöver en gemensam publiceringspipeline för att inte skriva över appen med enbart data. Föreslagen lösning: separat databranch utan användardata, validerade snapshots och artifact-återanvändning; designen ska verifieras i M2 innan schemaläggning aktiveras.
+Vite PWA genererar Workbox och manifest med `/spotkoll/` som id/start_url/scope. Hash-routing fungerar utan server-rewrites. Dashboard, elpriser och inställningar är separata lazy chunks; samtliga JS/CSS-resurser precachas för offline-routing. Uppdatering erbjuds med användarstyrd omladdning och raderar inte IndexedDB.
+
+Pris-JSON precachas inte av service worker. Explicit network-first med källmärkt IndexedDB-cache används i applikationslagret. Detta förhindrar att ett service worker-cachat API-svar får en ny, falskt aktuell fetchedAt. Service workers är inte schemalagda jobb när appen är stängd.
+
+## Publicering och datatrafik
+
+CI verifierar lint, formatering, typer, unit/integration, build och Playwright på produktionsbuild. Pages-workflow bygger först efter kontroller och explicit publiceringsaktivering. Det sparar en ren `solsmart-app`-artifact, lägger till senaste validerade `energy-data` och publicerar med officiella Pages Actions.
+
+Dataworkflow återanvänder senast publicerade app-artifact, hämtar och validerar SE1–SE4 för idag/imorgon och lägger bara till `data/prices`. Inga appfiler tas bort. Senast fungerande prisfiler återanvänds vid API-fel. Om dagens fyra områden inte finns som fullständiga giltiga snapshots avbryts publicering; befintlig Pages-site lämnas orörd. Ingen källkodscommit görs, alltså ingen commit-loop. Samma concurrency-grupp som app-deploy serialiserar publiceringarna.
+
+Första M2-publiceringen måste skapa app-artifact innan dataworkflow kan köras. App-artifact lagras 90 dagar och data-artifact sju dagar; när app-artifact löper ut krävs ny app-publicering. En utgången data-artifact kan byggas upp av nästa lyckade hämtning. Schemaläggning är en best effort-tjänst, inte en exakt klocka. Se DATA_SOURCES.md.
 
 ## Begränsningar
 
-Lokal data synkas inte mellan enheter och kan raderas av webbläsaren. Installationsdialoger varierar mellan plattformar. Full WCAG-granskning och fysiska Android/iOS-installationstester återstår till release. API-avtal och tariffregler måste verifieras när respektive feature byggs.
+Lokal data synkas inte och kan raderas. Browser-CORS och API-villkor är verifierade enligt API_VERIFICATION.md men kan förändras. Fysisk PWA-installation, full WCAG-granskning och M2:s dataworkflow på GitHub efter merge återstår. Batteri, verkliga köp-/säljpriser, solprognos och energilogg tillhör senare milestones.

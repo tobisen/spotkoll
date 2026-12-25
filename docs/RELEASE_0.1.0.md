@@ -1,5 +1,7 @@
 # Leverans 0.1.0 · Milestone 1
 
+Uppföljning: M1 är godkänd, mergad via PR #9 och publicerad som v0.1.0. Se [faktisk Pages-verifiering](API_VERIFICATION.md). Nedanstående är den ursprungliga granskningsrapporten.
+
 Datum: 25 december 2026. **Klar för granskning av M1. M2 är inte påbörjad.**
 
 ## Implementerat

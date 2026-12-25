@@ -43,3 +43,29 @@ Deploy-workflow är skyddat bakom manuell publish-input eller explicit repositor
 | Excel-filer är opålitliga indata     | M8: storleksgränser, lokal parsing, Zod, kolumnmappning, dubblettkontroll och skydd mot formula injection.                                               |
 
 Se även DATA_SOURCES.md och ROADMAP.md för återstående verifieringar. Verifieringsresultat dokumenteras i docs/RELEASE_0.1.0.md.
+
+## ADR 006 · M2 och faktisk publicering
+
+M1 godkändes i uppdraget för M2. PR #9 mergades efter godkänd GitHub CI utan bypass. Pages 0.1.0 och release är publicerade och verifierade enligt API_VERIFICATION.md. M2 ligger separat på `feat/milestone-2-spot-prices` för granskning; ingen M2-merge eller Pages-publicering görs innan dess.
+
+## ADR 007 · Prisdata och transparens
+
+Ett generellt provider-interface behålls, med direkt provider, statisk provider och sammansatt fallback. Zod räcker inte ensamt: semantisk validering kontrollerar kalenderdygn, område, positiv varaktighet, dubbletter och överlapp. Luckor visas, inte fylls. Snapshot/cache bevarar fetchedAt. Nya API-anrop kringgår HTTP-cache för att inte ge gamla svar en falsk ny hämtningstid.
+
+Dexie v2 har normaliserade intervall och separat dygnsmetadata. Ett dygn byts atomärt. Migration från v1 testas med befintliga inställningar. Request-nycklar är område/datum för att skydda mot svar från tidigare val. Åldersgränsen 15 minuter är en uppdateringsregel, inte en garanti om ändrat marknadspris. Bara faktiska start/slut avgör om ett pris är aktuellt.
+
+Den tidiga webbläsarverifieringen hittade ett reaktivitetsfel: ett nytt dygn returnerades som rått tilldelningsvärde ur en reaktiv map. Hämtningen lyckades men vissa vyer såg inte uppdateringen. Funktionen läser nu tillbaka genom proxyn; regressionstest och webbläsarflöden verifierar första hämtning, datum- och områdesbyten.
+
+## ADR 008 · Diagram och periodberäkning
+
+Ett stegdiagram med linjär tidsaxel används så blandade intervall och tidsomställningar behåller verklig varaktighet. Luckor bryter linjen. Nu-markören ritas om när appklockan tickar. Tooltip/tabell visar datum och UTC-offset för att skilja återkommande hösttimmar. Relativa prisnivåer är tidsviktade tredjedelar, inte ekonomiska råd. Periodsökningen integrerar styckvis konstanta priser vid samtliga relevanta brytpunkter; flera icke överlappande förslag väljs girigt. Dokumenterade formler finns i CALCULATIONS.md.
+
+Vyer laddas i separata chunks för att hålla varje minifierad fil under Vites varningsgräns. Workbox precachar även de lazy laddade vyerna.
+
+## ADR 009 · Statisk datapublicering utan appbygge
+
+Artifacts väljs framför en separat databranch: inga automatiska commits, inga commit-loopar och inga utökade contents-skrivbehörigheter. App-workflow sparar ren app-artifact och lägger till senast fungerande data. Dataworkflow återanvänder app-artifact och lägger till validerad data. Samma concurrency-lås skyddar båda publiceringsvägarna. Ofullständiga nya prisdygn ersätter inte fullständiga snapshots.
+
+Avvägning: app-artifact löper ut efter 90 dagar och data-artifact efter sju dagar. Prisfiler behålls bara för senaste sju kalenderdygnen och imorgon för att begränsa artifact-storleken. Efter app-artifactens utgång behövs ny app-deployment; en utgången data-artifact kan byggas upp från API:t igen. Första M2-deployment måste ske före första dataworkflow. Schemat kan försenas och GitHub kan stänga av cron efter inaktivitet. Pipeline är implementerad och lokalt testad med faktisk provider och fixtures; första GitHub-körning av M2-workflow återstår efter granskning/merge. Ingen framtida funktion beskrivs som redan publicerad.
+
+Node 22:s inbyggda typborttagning kör fetch-prices.ts direkt. Runtime-importer använder explicita .ts-sökvägar och providerklasserna behöver ingen experimentell parameter-property-transformering. Inga nya paket behövde installeras i M2.

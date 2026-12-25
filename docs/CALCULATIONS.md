@@ -40,3 +40,23 @@ Exempel: nätladdning 10 kWh à 0,50 SEK, round-trip 0,90, slitage 0,10 SEK per 
 Optimeringen ska minimera importkostnad minus exportintäkt plus slitage och tillämplig effektavgift. En definierad slutnivå eller dokumenterat restvärde måste förhindra att startenergi töms gratis. Effekt × faktisk tid, kapacitet, reserv, in-/utverkningsgrad och hushållets förbrukning begränsar varje åtgärd. Ingen samtidig laddning/urladdning eller skapad energi. Solprognoser är osäkra; heuristiken är en rekommendation, inte ett bevisat globalt optimum.
 
 Referensstrategier och historiska simuleringar ska köras på identiska förutsättningar: samma hushåll utan batteri, med enkel solelanvändning eller med prisoptimering. Daglig totalenergi gånger oviktat dagsmedel får aldrig beskrivas som exakt faktisk kostnad. Registrerade faktiska kostnader hålls åtskilda från uppskattningar och simuleringar.
+
+## Implementerat i 0.2.0: verkliga spotpriser och perioder
+
+M1:s statistik används nu på validerade verkliga prisintervall i SEK/kWh. Normaliseringen sorterar och deduplicerar likvärdiga start/slut/priser, men avvisar överlapp och motstridiga dubbletter. Dagtäckning är summan av tillgängliga intervalls faktiska varaktighet dividerad med tiden mellan två på varandra följande svenska midnätter. Resultat vid luckor märks uttryckligen som statistik över tillgängliga intervall.
+
+För en sammanhängande period W = [s, s + D) med D faktiska timmar:
+
+`periodpris = Σ(prisᵢ × längd(intervallᵢ ∩ W)) / D`
+
+Alla kandidatstarter där prisintegralens lutning kan ändras undersöks: varje intervallstart samt varje intervallslut minus D. Detta ger exakta min/max för styckvis konstanta priser inom varje sammanhängande segment, även om en period börjar inne i ett timintervall. D får vara 1, 2, 3 eller 4 timmar i UI. Perioder går aldrig över luckor. Flera förslag väljs girigt i prisordning utan inbördes överlapp och med tidigaste start som tie-breaker. Det är ingen global optimering av en uppsättning laddningsperioder och ingen batteristrategi.
+
+Prisskillnaden är dyraste entimmesperiodens tidsviktade medel minus den billigastes. Nästa lägre spotpris är det första framtida tillgängliga intervallet vars pris är lägre än aktuellt intervall. Aktuellt intervall använder halvöppna gränser: start ≤ nu < slut. Om aktuell tids data saknas visas inget aktuellt pris.
+
+### Relativa prisnivåer
+
+Sortera de visade intervallen efter pris och beräkna tidsviktade kvantiler vid 1/3 och 2/3 av total tillgänglig varaktighet. Lågt: pris ≤ den lägre gränsen och < den högre. Högt: pris ≥ den högre gränsen och > den lägre. Övriga priser är normala. Om gränserna sammanfaller blir lika priser normala; ingen konstgjord prisskillnad visas. Alla lika priser får samma klass och bundna kvantiler behöver inte ge exakt en tredjedel i varje grupp.
+
+Prisnivåerna gäller det som visas i diagrammet: ett eller båda dygnen. Negativa priser har inga särskilda ekonomiska antaganden; de behandlas som andra reella spotpriser. Gränserna är inte tariff-, moms- eller lönsamhetsgränser. Både text/pilar och färger används, med tabell som alternativ.
+
+Pengar avrundas bara vid presentation. Nyckeltal använder en decimal i öre eller tre i kronor; tabell och tooltip visar upp till åtta decimaler utan mellanavrundning. Ingen ekonomisk batteriberäkning, skatt, momsmodell eller avtalslogik har införts i M2.

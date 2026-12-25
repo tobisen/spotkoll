@@ -1,20 +1,18 @@
 # Datakällor
 
-Dokumentationskontroll: 25 december 2026. **Inga verkliga providers är implementerade i 0.1.0.** Appen gör inga pris- eller väderanrop. Kontrollera villkoren på nytt innan integration. Provider-gränser finns i `src/services/api/providers.ts`.
+Kontrollerat 25 december 2026. **Spotprisintegration är implementerad i 0.2.0.** Väder- och solproviders är fortfarande endast gränser. [Faktiska API- och Pages-observationer](API_VERIFICATION.md) skiljs från deterministiska testfixtures.
 
 ## Elpriset just nu
 
-Källa: [officiell API-dokumentation](https://www.elprisetjustnu.se/elpris-api).
+Källa: [officiell API-dokumentation](https://www.elprisetjustnu.se/elpris-api). Endpoint, svarsfält, valuta, momshantering, licensbeskrivning, CORS och historiska exempeldatum är verifierade enligt API_VERIFICATION.md. Browser-CORS fungerade från den faktiska Pages-originen. Inga API-nycklar behövs. Källhänvisning visas som textlänk utan extern spårningsbild.
 
-Dokumentationen beskriver ett öppet, gratis JSON-API och ber om källhänvisning vid offentlig användning. Vi planerar textlänk utan extern spårningsbild. API:t anger pris per kWh utan moms, skatter eller avtalstillägg. Svaren har SEK_per_kWh, EUR_per_kWh, EXR samt ISO 8601-tider med offset. SE1–SE4 stöds. Kvartspriser ersätter timpriser från 1 oktober 2025; tidigare data är timbaserade. Morgondagens data kommer tidigast kl. 13. Dokumentationen anger historik från 1 november 2022, men täckningen behöver provas mot historiska datum.
+API:t normaliseras med Zod och semantisk kontroll: korrekt datum/område, ändliga priser, explicit offset, positiv tidslängd, inga överlapp eller motstridiga dubbletter. Tim-/kvartspriser, negativa priser, nollpriser och luckor stöds. Antal intervall per dygn antas inte; hämtade tidsomställningsdygn har 23/25 timmar eller 92/100 kvartar.
 
-Endpoint-format: `https://www.elprisetjustnu.se/api/v1/prices/YYYY/MM-DD_SE4.json`.
+Varje försök har åtta sekunders timeout inklusive svarsläsning och högst två återförsök med 300/600 ms väntan vid nätfel, timeout eller 5xx. Ingen automatisk retry på 404, 429, andra 4xx eller ogiltig JSON. Maximal JSON-text är 500 000 tecken, högst 400 intervall. Avbrott stöds. Numeriska rate limits hittades inte i dokumentationen; undvik onödiga anrop och ompröva vid ändrade villkor.
 
-**Återstår i M2:** praktisk CORS-kontroll från appens origin, riktiga svar, exakta gränsdatum för historik, DST-dygn, intervalluckor, HTTP-status för ej publicerade morgondagspriser och eventuella rate limits. Dokumentationen utlovar inget SLA. Anta aldrig exakt 24 timmar eller 96 kvartar; använd start/end och tidsviktning.
+Uppdatering sker vid start, område, återgång och tidigast efter 15 minuter per datum/område medan appen är synlig. Manuella anrop begränsas till minst tio sekunders mellanrum, pågående anrop dedupliceras. Svenskt kalenderdatum används; historiska datum stöds när källan har data. Exakt historikgräns och publiceringstid är inte garantier. En saknad morgondag blir ett tydligt tomläge.
 
-Plan: Zod-validering, avbrytbar hämtning med timeout och högst två återförsök vid tillfälliga fel; ingen retry-loop på 404. Återanvänd cache och kontrollera bara när appen är aktiv, vid återgång och manuellt. Konfigurerbar standard 15 minuter. Morgondagens saknade priser visas som saknade, aldrig uppskattade verkliga priser.
-
-Fallbackordning: direkt API → publicerad validerad JSON → lokal IndexedDB → tydligt tomläge. Alltid källnamn, fetchedAt, datadatum, datatäckning och åldersmärkning.
+Fallback: direkt API → validerad statisk JSON → tidigare sparad IndexedDB → tomläge. FetchedAt från statisk/cache bevaras. Källa, giltigt datum, uppdateringstid, datatäckning och åldersmärkning visas. Inga demopriser används.
 
 ## Open-Meteo
 
@@ -34,10 +32,18 @@ Gratisnivåns exakta villkor, licens, attribution, rate limits, CORS och svarsko
 
 ## Schemalagda statiska data
 
-Inte aktiverat i M1. M2 ska lägga till `fetch-energy-data.yml`, valideringsskript och en granskad publiceringsväg. Marknadsdata får vara publika, personliga inställningar/energiloggar får aldrig följa med. Behåll senast fungerande snapshot vid fel. Separera dag-/områdesfiler; validera innan atomär ersättning.
+`fetch-energy-data.yml` hämtar idag/imorgon för SE1–SE4 via samma provider och validering som appen. `scripts/fetch-prices.ts` kan köras direkt på låst Node 22 utan ytterligare transpileringsberoenden. Åtta verkliga filer har verifierats lokalt. Automatiska tester använder bara fixtures.
 
-GitHub cron använder UTC. Kör exempelvis vid båda de relevanta UTC-tiderna runt svensk publicering och gör körningen idempotent. Verifiera publiceringstid praktiskt. Actions är inte en exakt klocka och kan försenas eller utebli. Undvik rekursiva commit-triggers och bygg inte om appen för varje datafil. Samma concurrency/publiceringspipeline måste hantera app och data för att undvika att de skriver över varandra.
+Filer publiceras som `data/prices/YYYY-MM-DD_SE4.json` med schemaVersion, datum, område, källa, fetchedAt och normaliserade intervall. Giltiga filer ersätts atomärt. Ofullständiga nya dygn ersätter inte tidigare fullständiga filer. Vid API-fel återanvänds senast fungerande snapshots; saknas dagens fullständiga priser för något område avbryts ny publicering. Den gamla webbplatsen ligger då kvar.
+
+Dataworkflow återanvänder senast framgångsrikt publicerade `solsmart-app`-artifact från app-deployment, lägger till prisfiler och publicerar hela webbplatsen med Pages Actions. App-deployment gör motsatsen: bygger appen och lägger till senaste `energy-data`. Båda delar concurrency-gruppen `github-pages` och skriver inga källkodscommits. Personliga data ingår aldrig i artifacts.
+
+Första godkända M2-publiceringen måste köras före dataworkflow, eftersom M1-artifact saknar det nya arkivet `solsmart-app`. Därefter körs manuell eller schemalagd datahämtning utan appbygge. App-artifact har 90 dagars retention och data-artifact sju dagar. Prisarkivet begränsas till de senaste sju kalenderdygnen och imorgon. När app-artifact löpt ut behövs en ny app-publicering. Efter lång repo-inaktivitet kan GitHub stänga av cron.
+
+Cron kör 05:17, 11:17, 12:17, 13:17, 16:17 och 20:17 UTC. 11/12 UTC täcker kl. 13 svensk sommar-/vintertid, med ytterligare försök senare. Körningar kan försenas, utebli eller ersätta väntande körningar; schemat är ingen tidsmässig garanti. Direkt browserhämtning och lokal cache fungerar oberoende av cron. Statiska filer är en reservkälla, inte arkiv med garanterad full historik.
+
+M2-workflowt är implementerat men inte körbart på publicerad main förrän M2 granskats och mergats. Den faktiska Pages-kontrollen i API_VERIFICATION.md gäller M1.
 
 ## Demodata
 
-`src/features/dashboard/demo.ts` är ett fast, påhittat sommarexempel från 15–16 juni 2026, aldrig API-data. Solproduktion och batterinivå i dashboarden är också påhittade. Alla sådana värden märks, kan döljas och återanvänds aldrig som fallback för verkliga data. Val av ort/elområde ändrar inte demofilen.
+0.2.0 visar inga demopriser, solproduktionssiffror eller batterinivåer i dashboarden. M1:s gamla demo-fixture finns kvar för historisk referens men används inte av någon produktionsvy. Testfixtures är deterministiska och anropas bara i tester.
