@@ -14,6 +14,7 @@ import {
   Sun,
   X,
 } from '@lucide/vue'
+import { appVersion } from '../../app/version'
 import { mobileNavigation, navigation } from '../../app/navigation'
 import { usePreferencesStore } from '../../stores/preferences'
 import PwaStatus from './PwaStatus.vue'
@@ -93,7 +94,9 @@ watch(
             aria-hidden="true"
           />
         </button>
-        <div class="version"><span>Solsmart</span><span>v0.3.0</span></div>
+        <div class="version">
+          <span>Solsmart</span><span>v{{ appVersion }}</span>
+        </div>
       </div>
     </aside>
 

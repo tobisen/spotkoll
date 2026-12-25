@@ -16,6 +16,8 @@ M1 och M2 är publicerade. M3 förbereds för granskning. Varje ny funktion frå
 
 ## Granskning av M3
 
+M3:s Definition of Done omfattar även versionskontroll vid start och återgång, svensk uppdateringshjälp, aktuell version i Hjälp & guide samt en verifierad övergång mellan produktionsbyggen i Chromium och WebKit. Uppgraderingen ska lämna användarens IndexedDB och prisdata intakta. Resultat för fysisk installation redovisas separat.
+
 M3 levererar prisberäkning, daterade avtalsuppgifter, guidad installation och sökbar offlinehjälp. [Driftsverifieringen för M2](RELEASE_0.2.0.md) visar resultat från Pages och dataworkflowt. [Leveransrapporten för M3](RELEASE_0.3.0.md) visar den konkreta verifieringen och begränsningarna inför granskning.
 
 ## Utanför MVP

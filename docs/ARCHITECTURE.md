@@ -24,7 +24,9 @@ Dexie v1 hade `userSettings`. V2 behåller den tabellen och lägger till `spotPr
 
 ## PWA och routing
 
-Vite PWA genererar Workbox och manifest med `/spotkoll/` som id/start_url/scope. Hash-routing fungerar utan server-rewrites. Dashboard, elpriser och inställningar är separata lazy chunks; samtliga JS/CSS-resurser precachas för offline-routing. Uppdatering erbjuds med användarstyrd omladdning och raderar inte IndexedDB.
+Vite PWA genererar Workbox och manifest med `/spotkoll/` som id/start_url/scope. Hash-routing fungerar utan server-rewrites. Dashboard, elpriser och inställningar är separata lazy chunks; samtliga JS/CSS-resurser precachas för offline-routing. Klienten registrerar samma `/spotkoll/sw.js` med `updateViaCache: 'none'` och begär versionskontroll vid start, återgång till förgrunden och återanslutning. Den läser den väntande workern direkt från registreringen. **Uppdatera nu** skickar Workbox-meddelandet `SKIP_WAITING`. Klienten väntar på att workern blir aktiv eller tar över innan den laddar om. Andra öppna appfönster kan ladda om när användaren är redo. Misslyckad kontroll eller aktivering får ett felmeddelande och kan försökas igen.
+
+Workbox byter appskal och städar föråldrade appresurser efter aktivering. Ingen bred rensning av Cache Storage eller IndexedDB sker. Om en öppen äldre vy försöker läsa en resurs som saknas kan användaren uppdatera eller ladda om. Versionsnumret i hjälpen hör till det faktiskt körda bygget.
 
 Pris-JSON precachas inte av service worker. Explicit network-first med källmärkt IndexedDB-cache används i applikationslagret. Detta förhindrar att ett service worker-cachat API-svar får en ny, falskt aktuell fetchedAt. Service workers är inte schemalagda jobb när appen är stängd.
 

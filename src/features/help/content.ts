@@ -99,7 +99,16 @@ export const help = {
     text: [
       'På iPhone eller iPad, öppna Solsmart i Safari. Tryck på Dela och sedan Lägg till på hemskärmen. Öppna Solsmart från den nya ikonen.',
       'På Android, öppna Solsmart i Chrome. Välj Installera app eller Lägg till på startskärmen i menyn. Öppna sedan appen från startskärmen.',
-      'På dator visar webbläsaren ibland en installationsikon i adressfältet. Du kan också använda appen i en vanlig flik. När Solsmart erbjuder en uppdatering, spara dina ändringar och tryck Uppdatera appen.',
+      'På dator visar webbläsaren ibland en installationsikon i adressfältet. Du kan också använda appen i en vanlig flik. Öppna avsnittet Uppdatera Solsmart för hjälp med den installerade appen.',
+    ],
+  },
+  update: {
+    title: 'Uppdatera Solsmart',
+    text: [
+      'Solsmart letar efter en ny version när du öppnar appen och när du återgår till den. Du behöver internet för att hämta den nya versionen.',
+      'När meddelandet ”En ny version av Solsmart finns tillgänglig” visas, spara det du har ändrat och tryck på Uppdatera nu. Appen laddas om på samma sida. Dina sparade inställningar och priser finns kvar.',
+      'Om uppdateringen misslyckas, kontrollera internetanslutningen och försök igen. Du kan också stänga och öppna Solsmart för en ny kontroll. Du behöver normalt inte avinstallera appen eller rensa webbläsardata.',
+      'Om du har Solsmart installerad på hemskärmen öppnar du den från ikonen även efter uppdateringen. Versionsnumret här visar vilken version som faktiskt körs.',
     ],
   },
   troubleshooting: {
@@ -108,7 +117,7 @@ export const help = {
       'Morgondagens priser kan saknas innan de har publicerats. Kontrollera datumet, välj Uppdatera data och prova igen senare.',
       'Vid avbrott kan du läsa Hjälp & guide och visa tidigare hämtade priser om du öppnat appen online innan. Kontrollera elområde, datum, källa och hämtningstid.',
       'Om köppriset saknas, följ länken till avtalsuppgifter. Kontrollera belopp, moms, avtalsform och datum om värdet verkar oväntat. Uppskattade värden märks särskilt.',
-      'Om appen erbjuder en ny version, spara först och välj Uppdatera appen. Öppna appen med internetanslutning om uppdateringen inte blir klar.',
+      'Om appen erbjuder en ny version, spara först och välj Uppdatera nu. Öppna appen med internetanslutning om uppdateringen inte blir klar.',
     ],
     link: { path: '/elpriser', label: 'Kontrollera elpriserna' },
   },

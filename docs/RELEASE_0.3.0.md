@@ -18,20 +18,20 @@ Standardprofilerna för E.ON:s säkringsabonnemang täcker oktober–december 20
 
 ## Verifiering
 
-Kontrollerade med Node 22.23.5 och Chromium på desktop och Pixel 7-profil.
+Kontrollerade med Node 22.23.5, Chromium på desktop och Pixel 7-profil samt WebKit på iPhone 13-profil.
 
-| Kontroll                                 | Resultat                                                                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Lint, formatering och strikt typkontroll | Godkända                                                                                                                 |
-| Vitest                                   | 72 godkända unit-/integrationstester i 11 filer                                                                          |
-| Playwright                               | 38 godkända flödestester på desktop och mobil mot produktionsbuild                                                       |
-| Produktionsbuild                         | Godkänd med base path `/spotkoll/` och offline-precache                                                                  |
-| npm audit                                | 0 kända sårbarheter vid kontroll 25 december 2026                                                                        |
-| GitHub CI                                | [Godkänd verifiering i PR #11](https://github.com/tobisen/spotkoll/actions/runs/51808094730) för kodleveransen `34983a6` |
+| Kontroll                                 | Resultat                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------- |
+| Lint, formatering och strikt typkontroll | Godkända                                                                     |
+| Vitest                                   | 72 godkända unit-/integrationstester i 11 filer                              |
+| Playwright                               | 66 flödestester mot produktionsbuild i Chromium och WebKit                   |
+| Produktionsbuild                         | Godkänd med base path `/spotkoll/` och offline-precache                      |
+| npm audit                                | 0 kända sårbarheter vid kontroll 25 december 2026                            |
+| GitHub CI                                | [Verifiering för PR #11](https://github.com/tobisen/spotkoll/pull/11/checks) |
 
 Automatiska tester använder deterministiska prisdata och anropar inga externa API:er. Domäntester täcker moms, okänt och noll, avgiftsbyten, negativa priser, timmodell, kvart, månadspris, fast pris och daglig tidsavgift. Migrationstest verifierar befintliga inställningar, priser och metadata från Dexie v2. Webbläsartesterna omfattar guideframsteg, offlinehjälp, tangentbord, prislinjer, uppdatering och tidigare användarflöden.
 
-Uppgraderingen provades även på samma lokala origin med den faktiskt publicerade M2-appens filer och den nya M3-builden. I Chromium bytte service workern via **Uppdatera appen**. Den sparade anläggningsinställningen och flera prisintervall fanns kvar efter offline-omladdning. Hjälpen kunde öppnas offline direkt efter bytet.
+Uppgraderingen provades också separat på samma lokala origin med den faktiskt publicerade M2-appens filer och den nya M3-builden. I både Chromium och WebKit bytte M2:s service worker via den dåvarande knappen **Uppdatera appen** efter en explicit versionskontroll i testet. Anläggningsinställningen och 96 prisintervall för det sparade dygnet fanns kvar efter offline-omladdning. Hjälpen kunde öppnas offline efter bytet. De nya automatiska testerna provar det uppdaterade start- och förgrundsflödet med knappen **Uppdatera nu**.
 
 ## Skärmbilder
 
@@ -40,3 +40,23 @@ Skärmbilder från lokal produktionsbuild med återspelade marknadspriser från 
 - [Desktop – översikt](screenshots/0.3.0-desktop.png)
 - [Mobil – sökbar hjälp](screenshots/0.3.0-mobile.png)
 - [Mörkt läge – elpriser](screenshots/0.3.0-dark.png)
+
+## Tillägg till M3:s Definition of Done – installerade PWA-uppdateringar
+
+- [x] Kontrollera ny version vid start och återgång till förgrunden. Visa meddelandet **En ny version av Solsmart finns tillgänglig.** och knappen **Uppdatera nu**.
+- [x] Ladda om den aktuella vyn efter att den nya workern aktiverats. Gamla appresurser städas av Workbox. Andra cachar, IndexedDB, sparade priser, inställningar och guideframsteg bevaras.
+- [x] Visa svensk hjälp och en väg tillbaka vid kontroll- eller aktiveringsfel. Visa versionen som faktiskt körs under **Hjälp & guide → Uppdatera Solsmart**.
+- [x] Verifiera uppgraderingen automatiskt mot två produktionsbyggen i Chromium och WebKit. Redovisa fysisk installation separat.
+
+### Fynd vid felsökningen
+
+En fysisk mobil rapporterades visa en tom elprisvy efter uppgradering till M2. Webbversionen fungerade och ominstallation återställde den installerade appen. M2 begärde ingen aktiv service worker-kontroll vid återgång till förgrunden. I en lokal återspelning av den publicerade M2-builden gav återgången ingen begäran om den nya `sw.js`. M2:s uppdateringsknapp inväntade inte heller ett kvitto på att en ny worker tog över. Ett öppet appfönster kunde därför ligga kvar på fel appversion.
+
+Den tomma prisvyn på telefonen gick inte att återskapa med telefonens ursprungliga app-, nätverks- och lagringstillstånd. Brister i versionskontroll och aktivering är verifierade. Orsaken till just den tomma prisvyn är fortfarande obekräftad. Pris-JSON ingår inte i service workerns appcache. Prisdata sparas separat i IndexedDB och hämtas via direkt API eller publicerade prisfiler.
+
+Solsmart använder nu service worker-registreringens väntande worker och aktiveringsstatus. Kontroller vid start, återgång och återanslutning frågar efter den aktuella workerfilen. Efter godkänd aktivering avslutas omladdningen på samma adress. Se [MDN om versionskontroll](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/update), [MDN om HTTP-cache vid uppdatering](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache) och [Workbox om cache under installation och aktivering](https://developer.chrome.com/docs/workbox/modules/workbox-precaching).
+
+### Enheter och testmiljöer
+
+- **Fysisk mobil:** användarens observation gäller den tidigare M2-installationen. Ingen fysisk iOS- eller Android-enhet var ansluten för prov av M3. Uppstart, återgång från bakgrunden och offline efter uppdatering behöver därför fortfarande bekräftas i en fysiskt installerad app.
+- **Automatiserade webbläsare:** Chromium i desktop- och Pixel 7-profil samt WebKit i iPhone 13-profil. Testservern växlar mellan två produktionsbyggen på samma lokala origin. Regressionstesterna täcker start, återgång till förgrunden, redan nedladdad version, flera öppna appfönster, misslyckad kontroll, utebliven aktivering, nytt försök, cachestädning och sparade uppgifter efter offline-omladdning.

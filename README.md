@@ -28,17 +28,17 @@ npm run dev
 
 ```sh
 npm run check
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-`check` kör lint, formatering, strict typecheck, unit/integration och build. Playwright testar sedan produktionsbuilden på desktop och Pixel 7-profil. På Linux: `npx playwright install --with-deps chromium`. Automatiska tester använder deterministiska fixtures och inga verkliga API-anrop.
+`check` kör lint, formatering, strict typecheck, unit/integration och build. Playwright testar sedan produktionsbuilden i Chromium (desktop och Pixel 7-profil) och WebKit (iPhone 13-profil). På Linux: `npx playwright install --with-deps chromium webkit`. Automatiska tester använder deterministiska fixtures och inga verkliga API-anrop.
 
 ```sh
 npm run preview
 ```
 
-Öppna `http://localhost:4173/spotkoll/` för att testa service worker/offline. Service worker är avstängd i vanlig Vite-utveckling. Besök online först. `npm run format` formaterar, `npm run icons` genererar PNG från den egna SVG-loggan.
+Öppna `http://localhost:4173/spotkoll/` för att testa service worker/offline. Service worker är avstängd i vanlig Vite-utveckling. Besök online först. Testerna för PWA-uppdateringar växlar mellan två produktionsbyggen på samma lokala origin. `npm run format` formaterar, `npm run icons` genererar PNG från den egna SVG-loggan.
 
 ## Data och publicering
 

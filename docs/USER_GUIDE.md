@@ -48,7 +48,9 @@ Data stannar i den här webbläsaren och synkroniseras inte. Rensad webbläsarda
 
 Välj Installera appen för hjälp. iPhone/iPad: Safari → Dela → Lägg till på hemskärmen. Android: webbläsarens meny → Installera app eller Lägg till på startskärmen. Chrome/Edge på dator: installationsikonen i adressfältet eller menyn. Besök sidan online först; stöd och menytexter varierar.
 
-När en ny appversion finns visas ett meddelande. Spara först ändringar och välj Uppdatera appen eller Senare. Sparad lokal data behålls. Appen hämtar inte själv data i bakgrunden när den är stängd.
+Solsmart söker efter nya versioner när du öppnar appen och när du återgår till den. När **En ny version av Solsmart finns tillgänglig.** visas, spara pågående ändringar och tryck **Uppdatera nu**. Appen laddas om på samma sida och sparade inställningar och priser finns kvar.
+
+I **Hjälp & guide → Uppdatera Solsmart** ser du vilken version den här enheten faktiskt kör. Om uppdateringen misslyckas, kontrollera internetanslutningen och välj **Försök igen**, eller öppna Solsmart på nytt. En normal uppdatering kräver ingen avinstallation eller rensning av webbläsardata.
 
 ## Kommande funktioner
 

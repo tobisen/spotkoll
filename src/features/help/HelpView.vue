@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { appVersion } from '../../app/version'
 import { glossary, help, type HelpTopic } from './content'
 
 const route = useRoute()
@@ -63,6 +64,9 @@ watch(
     </p>
     <section v-for="section in sections" :key="section.key">
       <h2 :id="`help-${section.key}`" tabindex="-1">{{ section.title }}</h2>
+      <p v-if="section.key === 'update'" class="small muted">
+        Aktuell version på den här enheten: <strong>{{ appVersion }}</strong>
+      </p>
       <p v-for="paragraph in section.text" :key="paragraph">{{ paragraph }}</p>
       <p v-if="'link' in section">
         <RouterLink :to="section.link.path">{{ section.link.label }}</RouterLink>

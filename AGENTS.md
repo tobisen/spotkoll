@@ -27,6 +27,12 @@ Kör `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:
 
 En feature är klar när kontroller passerar, dokumentationen är uppdaterad, begränsningar redovisas och UI har tillgängliga fel-, tom- och laddningslägen. Rapportera endast verifierade resultat.
 
+### PWA-uppdateringar
+
+Kontrollera ny version när appen startar och när den återgår till förgrunden. En tillgänglig version visas med **En ny version av Solsmart finns tillgänglig.** och **Uppdatera nu**. Ladda om först när den nya service workern har tagit över. Hantera fel på svenska, med en väg att försöka igen utan avinstallation eller datarensning. Visa den aktiva appversionen och uppdateringshjälp i Hjälp & guide.
+
+Ändringar i appskal eller service worker kräver regressionstest mellan två produktionsbyggen på samma origin i Chromium och WebKit. Verifiera att gamla appresurser städas vid aktivering och att inställningar, IndexedDB och sparade priser bevaras. Använd separata resultat för fysiskt installerade appar och automatiserade webbläsare med emulerad mobilprofil. Dokumentera om en fysisk enhet återstår att prova.
+
 ## Leverans
 
 Conventional Commits, små självständiga ändringar. Base path, manifest och service worker ska alla fungera under `/spotkoll/`. Hash-routing används för Pages.
