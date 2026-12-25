@@ -2,7 +2,7 @@
 
 Solsmart är en statisk Vue-PWA i repositoryt `spotkoll`. Ingen backend, inloggning, telemetri, hårdvaruintegration eller molndatabas används. Personliga inställningar finns bara i webbläsaren. Frontend och publicerade marknadsdata är publika.
 
-## Modulstruktur och flöde i M2
+## Modulstruktur och prisdata
 
 `src/app` innehåller navigation. `src/features` innehåller dashboard, spotpriser och inställningar. `src/components` innehåller layout och diagram. Domänmodeller och rena funktioner ligger i `src/domain`. API-kontrakt ligger i `src/services/api`, Dexie och cache i `src/services/database` och Pinia-tillstånd i `src/stores`.
 
@@ -38,4 +38,12 @@ Första M2-publiceringen måste skapa app-artifact innan dataworkflow kan köras
 
 ## Begränsningar
 
-Lokal data synkas inte och kan raderas. Browser-CORS och API-villkor är verifierade enligt API_VERIFICATION.md men kan förändras. Fysisk PWA-installation, full WCAG-granskning och M2:s dataworkflow på GitHub efter merge återstår. Batteri, verkliga köp-/säljpriser, solprognos och energilogg tillhör senare milestones.
+Lokal data synkas inte och kan raderas. Browser-CORS och API-villkor är verifierade enligt API_VERIFICATION.md men kan förändras. Fysisk PWA-installation och full WCAG-granskning återstår. Batterisimulering, solprognos och energilogg tillhör senare milestones.
+
+## Avtal, ekonomi och hjälp i M3
+
+- Dexie v3 lägger till `homeSettings`, en separat post med egen schemaversion. Den innehåller avtalsperioder, batteri, panelgrupper, uppskattad förbrukning och guideframsteg. Befintliga tabeller och inställningar migreras automatiskt. Zod validerar vid inläsning och före beständig skrivning. Pinia håller den aktuella inställningen och ordnar skrivningar inom sessionen.
+- Avtalsperioder innehåller tre självständiga grupper för elhandel, elnät och försäljning. När en av grupperna ändras kopieras den gällande perioden så övriga villkor kan tas med. Val av period görs i svensk kalendertid. Manuella uppgifter finns alltid skilda från leverantörskatalogen.
+- Publicerade profiler är statiska JSON-filer, validerade i `src/services/profiles` och inbyggda med appen. Domänmotorn får intervall, avtal och profiler som argument. Den gör inga nätverksanrop och kan testas direkt.
+- Diagram, tabell, perioder och Ekonomi använder samma domänberäkning. Underlag som saknas ger en synlig lucka. Tidsseriens befintliga källa, hämtningstid och täckning visas nära diagrammet.
+- Hjälptexter, ordlista och kontextuella förklaringar ligger i appens JavaScript. PWA:n precachar båda vyer och hjälptexter för offlineanvändning. Intilliggande hjälpknappar använder webbläsarens dialog med fokus och Escape.

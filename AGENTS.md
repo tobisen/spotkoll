@@ -17,6 +17,8 @@ Applikationen heter Solsmart. Repository, npm-paket och Pages-bas heter `spotkol
 
 Följ `docs/ROADMAP.md`. Implementera små vertikala steg med empty/loading/error states, mobilstöd och tangentbordsstöd. Dokumentera avvikelser i `docs/DECISIONS.md`.
 
+Varje ny funktion från M3 levereras med begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. Uppdatera Hjälp & guide vid varje milestone från M4 till M9.
+
 Ändrade ekonomiska formler kräver domäntester och uppdaterad `docs/CALCULATIONS.md`. Databasändringar kräver ny Dexie-version och migrationstest med befintliga data; radera inte användardata vid uppdatering.
 
 ## Verifiering och Definition of Done
@@ -29,4 +31,4 @@ En feature är klar när kontroller passerar, dokumentationen är uppdaterad, be
 
 Conventional Commits, små självständiga ändringar. Base path, manifest och service worker ska alla fungera under `/spotkoll/`. Hash-routing används för Pages.
 
-Milestone 1 är godkänd och push/merge/publicering av 0.1.0 är uttryckligen auktoriserad. Aktuell utveckling är M2 på `feat/milestone-2-spot-prices`; stanna efter M2 för granskning före M3. M2 får förberedas som PR men ska inte mergas eller publiceras före granskning. Ändra inte synlighet eller kringgå skyddsregler.
+M1 och M2 är godkända och driftsverifierade. Aktuell utveckling är M3 på `feat/milestone-3-settings-economics`. Förbered M3 för PR-granskning. M3 får bara mergas eller publiceras efter användarens godkännande. Stanna före M4. Ändra inte synlighet eller kringgå skyddsregler.

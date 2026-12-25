@@ -1,6 +1,6 @@
 # Solsmart 0.2.0 · Milestone 2
 
-Datum: 25 december 2026. Branch: `feat/milestone-2-spot-prices`. **Leverans för granskning; M3 är inte påbörjad. M2 är inte publicerad på Pages.**
+Datum: 25 december 2026. Branch: `feat/milestone-2-spot-prices`. **PR #10 är mergad och M2 är publicerad på GitHub Pages.**
 
 ## Milestone 1 slutförd
 
@@ -45,16 +45,16 @@ Produktionsskriptet kördes lokalt och hämtade **åtta fullständiga, validerad
 
 Miljö: Node 22.23.5, npm 10.9.9, macOS ARM64, Chromium via Playwright med desktop- och Pixel 7-profil.
 
-| Kontroll                | Resultat                                                                                            |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| Lint och format:check   | Godkända                                                                                            |
-| Strict typecheck        | Godkänd                                                                                             |
-| Vitest unit/integration | 63 godkända tester i nio filer                                                                      |
-| Playwright              | 30 godkända flödestester på mobil och desktop mot slutlig produktionsbuild                          |
-| Produktionsbuild        | Godkänd; separata route-/diagramchunks, ingen 500 kB-varning, 21 Workbox-precacheposter             |
-| npm audit               | 0 kända sårbarheter vid kontroll 25 december 2026; inga nya beroenden                               |
-| Verklig API-hämtning    | Åtta validerade områdes-/dygnsfiler, samt historik/DST och browser-CORS                             |
-| GitHub CI för M2        | Körs i PR före merge; se PR:ens Verify application för head-committens status. M1:s CI har passerat |
+| Kontroll                | Resultat                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| Lint och format:check   | Godkända                                                                                |
+| Strict typecheck        | Godkänd                                                                                 |
+| Vitest unit/integration | 63 godkända tester i nio filer                                                          |
+| Playwright              | 30 godkända flödestester på mobil och desktop mot slutlig produktionsbuild              |
+| Produktionsbuild        | Godkänd; separata route-/diagramchunks, ingen 500 kB-varning, 21 Workbox-precacheposter |
+| npm audit               | 0 kända sårbarheter vid kontroll 25 december 2026; inga nya beroenden                   |
+| Verklig API-hämtning    | Åtta validerade områdes-/dygnsfiler, samt historik/DST och browser-CORS                 |
+| GitHub CI för M2        | Godkänd på main (körning 51804654456)                                                   |
 
 Automatiska tester gör inga externa API-anrop. Fixtureklockan är låst så att kontrollen av framtida hämtningstider är oberoende av kördatum. De täcker API-schema, normalisering, tim-/kvartsdata, noll/negativa priser, tidsviktning, sammanhängande perioder inklusive start inne i timintervall, DST, luckor, överlapp, dubbletter, cache, migration, timeout/retry, nätfel, statisk fallback, offline med/utan cache, områdesbyten, enheter, synlighet, uppdatering och gammal data.
 
@@ -75,10 +75,15 @@ Providergränser och explicit IndexedDB-cache väljs framför service worker-cac
 
 Data-artifact hålls sju dagar och snapshots begränsas till senaste sju kalenderdygnen plus imorgon. App-artifact hålls 90 dagar; efter utgång krävs ny app-deployment. Första godkända M2-app-publiceringen måste skapa app-artifact innan dataworkflow kan köras. Inga personliga data publiceras, inga automatiska commits görs och inga appresurser tas bort vid datapublicering.
 
-**Det nya dataworkflowt och M2-Pages-publicering är ännu inte driftsverifierade på main.** De kan genomföras efter godkänd M2-granskning/merge, först app-deploy och sedan manuell datahämtning. Cron är best effort och kan försenas eller stängas av vid inaktivitet. Direkt API och lokal cache fungerar oberoende av detta workflow.
+Ingen garanterad historiktäckning, exakt publiceringstid, API-kapacitet eller fysisk PWA-installation påstås verifierad. Full WCAG 2.2 AA-, iOS-/Android- och övriga browsermotorgranskningar återstår enligt releaseplan. Lokal lagring synkas inte och kan raderas. Se driftsverifieringen nedan för datumfelet som upptäcktes efter granskningen.
 
-Ingen garanterad historiktäckning, exakt publiceringstid, API-kapacitet eller fysisk PWA-installation påstås verifierad. Full WCAG 2.2 AA-, iOS-/Android- och övriga browsermotorgranskningar återstår enligt releaseplan. Lokal lagring synkas inte och kan raderas. Inga blockerare är kända för att granska M2; driftsättningskontrollerna ovan återstår efter godkännande.
+## Driftsverifiering efter merge
 
-## Rekommenderad nästa PR
-
-**`feat: add tariff settings and marginal electricity prices`** – M3:s konfigurationsflöde, batteri/paneler/avtal, tidsversionerade tariffer och rena köp-/säljprisberäkningar. Moms per komponent, negativa priser, fasta avgifter och effektavgifter ska testas separat innan resultaten används i UI. M3 påbörjas inte i denna leverans.
+- [PR #10](https://github.com/tobisen/spotkoll/pull/10) mergades till `main` som `2972bb3d11d0e5a0120e25be77b2107ca5aa8ed0` den 25 december 2026. [CI på main](https://github.com/tobisen/spotkoll/actions/runs/51804654456) passerade.
+- Den automatiska publiceringen hoppades över. Efter uttryckligt godkännande lyckades [den manuella Pages-publiceringen](https://github.com/tobisen/spotkoll/actions/runs/51805095370) av 0.2.0 från samma commit.
+- I Chromium öppnades den publicerade 0.1.0, ort och mörkt tema sparades i en tillfällig profil, och appen uppdaterades via knappen **Uppdatera appen**. Ort och tema fanns kvar efter att 0.2.0 tagit över. Elprisvyn hämtade priser efter uppdateringen.
+- Regressionstest med svensk midnatt reproducerade ett fel i den publicerade versionens källkod. **Idag** bytte inte datum när dygnet växlade. Den lokala rättningen följer dagens datum medan ett manuellt valt historiskt datum ligger kvar. Testet passerade på både desktop och mobil. Rättningen ingår i granskningsarbetet efter den publicerade 0.2.0.
+- [Fetch public energy data](https://github.com/tobisen/spotkoll/actions/runs/51805430033) kördes manuellt efter app-publiceringen. Åtta publicerade JSON-filer för 25–26 december validerades mot produktionsschemat. Varje dygn hade 96 kvartar och full täckning i SE1–SE4.
+- HTML, manifest, service worker och övriga resurser som appskalet refererade till (17 filer) hämtades före och efter datapubliceringen. Bytejämförelsen gav inga skillnader.
+- Från den publicerade adressen verifierades direkt API, publicerad prisfil när direktanropet blockerades i webbläsaren samt offline-omladdning med samma dygn i IndexedDB. Reservkällan och cacheläget märktes i prisvyn.
+- Den lokala datumrättningen har passerat lint, formatering, typkontroll, 63 unit-/integrationstester, produktionsbuild och 32 Playwright-flöden på desktop och mobil.
