@@ -80,6 +80,15 @@ export const help = {
     ],
     link: { path: '/installningar', label: 'Till inställningarna' },
   },
+  strategy: {
+    title: 'Batterirekommendation',
+    text: [
+      'Ange aktuell laddningsnivå och uppskattad dygnsförbrukning. Förslaget använder återstående sammanhängande prisintervall idag och imorgon när de finns. Årsförbrukning omräknas till dygnsgenomsnitt och förbrukningen antas jämn över dygnet.',
+      'Solsmart jämför en nätladdning med ett senare uttag och kontrollerar förslaget i batterisimulatorn. Båda strategierna börjar och slutar på samma laddningsnivå. Förluster, huvudsäkring, effektgränser och angivet slitage ingår. Saknat slitage innebär att lönsamheten visas före slitage.',
+      'Försäljning av nätladdad el är ett separat villkorat alternativ tills avtalsvillkoren är bekräftade. Lägg själv in tiderna i Emaldo-appen efter kontroll av laddningsnivå och faktisk tillgänglighet. Solsmart styr inte batteriet.',
+    ],
+    link: { path: '/', label: 'Till översikten' },
+  },
   simulation: {
     title: 'Batterisimulator',
     text: [

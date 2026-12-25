@@ -78,6 +78,7 @@ export interface Scenario {
   householdPower: number | null
   solarPower: number | null
   initialCost: number | null
+  dischargeFloorSoc?: number
 }
 
 export function simulateBattery(
@@ -140,6 +141,10 @@ export function simulateBattery(
     current > max ||
     target < current ||
     target > max ||
+    (scenario.dischargeFloorSoc != null &&
+      (!Number.isFinite(scenario.dischargeFloorSoc) ||
+        scenario.dischargeFloorSoc < min ||
+        scenario.dischargeFloorSoc > current)) ||
     chargeEfficiency <= 0 ||
     chargeEfficiency > 1 ||
     dischargeEfficiency <= 0 ||
@@ -193,6 +198,7 @@ export function simulateBattery(
   )
   const initialEnergy = ((current - min) / 100) * full
   const targetEnergy = ((target - min) / 100) * full
+  const dischargeFloor = (((scenario.dischargeFloorSoc ?? min) - min) / 100) * full
   // Split at scenario boundaries and local midnight, retaining actual durations and prices.
   const segments = ordered.flatMap((interval) => {
     const edges = new Set([interval.start, interval.end])
@@ -259,7 +265,10 @@ export function simulateBattery(
       }
       if (dischargingHours) {
         const power = Math.min(dischargePower, destination === 'home' ? household : gridPower)
-        outgoing = Math.min(power * dischargingHours, energy * dischargeEfficiency)
+        outgoing = Math.min(
+          power * dischargingHours,
+          Math.max(0, energy - dischargeFloor) * dischargeEfficiency,
+        )
         const withdrawn = outgoing / dischargeEfficiency
         const fromNew = Math.min(newEnergy, withdrawn)
         newEnergy -= fromNew

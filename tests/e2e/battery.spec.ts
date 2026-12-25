@@ -54,4 +54,20 @@ test('@critical battery simulation compares household use and conditional export
   )
   await page.getByText('Laddningsnivå i tabell', { exact: true }).click()
   await expect(page.getByText(/Vid solelsladdning räknas den uteblivna/)).toBeVisible()
+  await page.goto('./')
+  const recommendation = page.getByRole('region', { name: 'Dagens batterirekommendation' })
+  await expect(recommendation.getByText(/aktuell laddningsnivå/)).toBeVisible()
+  await recommendation.getByLabel('Aktuell laddningsnivå, %').fill('20')
+  await recommendation.getByLabel('Uppskattad dygnsförbrukning, kWh').fill('48')
+  await expect(recommendation.getByText(/Beräknad besparing för hela perioden/)).toBeVisible()
+  await expect(recommendation.getByText(/Start och slut är 20,0 %/)).toBeVisible()
+  await recommendation.getByText('Visa schema för kommande intervall').click()
+  await expect(
+    recommendation.getByRole('table', { name: 'Simulerat schema för idag och imorgon' }),
+  ).toBeVisible()
+  await expect(recommendation.getByRole('cell', { name: 'Ladda från elnätet' })).toBeVisible()
+  await recommendation.getByLabel('Visa rekommendationsalternativ').selectOption('sell')
+  await expect(
+    recommendation.getByText(/Försäljning av nätladdad batteriel är ett villkorat alternativ/),
+  ).toBeVisible()
 })
