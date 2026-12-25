@@ -27,6 +27,7 @@ test('@critical battery simulation compares household use and conditional export
   await page.getByLabel('Tillgängligt solelöverskott, kW').fill('3')
   await expect(page.getByRole('table', { name: 'Ekonomisk jämförelse i kronor' })).toBeVisible()
   await page.getByLabel('Visa kurva och uppföljning för').selectOption('sell')
+  await page.getByText('Visa detaljerad dygnsuppföljning').click()
   const daily = page.getByRole('table', { name: 'Simulerade dygn · jämförelse utan batteri' })
   await expect(daily).toBeVisible()
   await expect(
@@ -66,6 +67,7 @@ test('@critical battery simulation compares household use and conditional export
     recommendation.getByRole('table', { name: 'Simulerat schema för idag och imorgon' }),
   ).toBeVisible()
   await expect(recommendation.getByRole('cell', { name: 'Ladda från elnätet' })).toBeVisible()
+  await recommendation.getByText('Jämför med försäljning').click()
   await recommendation.getByLabel('Visa rekommendationsalternativ').selectOption('sell')
   await expect(
     recommendation.getByText(/Försäljning av nätladdad batteriel är ett villkorat alternativ/),

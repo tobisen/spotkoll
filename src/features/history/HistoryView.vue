@@ -224,60 +224,30 @@ async function changeDate() {
   <p v-if="error" class="warning-notice" role="alert">{{ error }}</p>
   <p v-if="message" role="status">{{ message }}</p>
   <section class="panel settings-panel">
-    <h2>Historiska elpriser <ContextHelp topic="history" label="historik" /></h2>
-    <label
-      >Prisdatum<input v-model="date" type="date" :max="prices.tomorrow" @change="changeDate"
-    /></label>
-    <PriceDayNotice v-if="validDate(date)" :date="date" />
-    <PriceChart v-if="priceDay.length" :intervals="priceDay" table-initially-open />
-    <p v-else-if="validDate(date) && !prices.day(date).loading">
-      Inga priser tillgängliga för datumet.
-    </p>
-    <details v-if="priceDay.length">
-      <summary>Visa spot-, köp- och säljpris per intervall</summary>
-      <div class="history-scroll">
-        <table>
-          <caption>
-            Historiska priser, kr/kWh
-          </caption>
-          <thead>
-            <tr>
-              <th>Tid</th>
-              <th>Spotpris</th>
-              <th>Köppris</th>
-              <th>Säljpris</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in priceDay" :key="p.id">
-              <td>{{ time(p.startTime) }}–{{ time(p.endTime) }}</td>
-              <td>{{ number(p.priceSekPerKwh, 3) }}</td>
-              <td>
-                {{
-                  dailyEconomics.get(p.id)?.buy.total == null
-                    ? 'Okänt'
-                    : number(dailyEconomics.get(p.id)!.buy.total!, 3)
-                }}
-              </td>
-              <td>
-                {{
-                  dailyEconomics.get(p.id)?.sell.total == null
-                    ? 'Okänt'
-                    : number(dailyEconomics.get(p.id)!.sell.total!, 3)
-                }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </details>
-    <p class="small muted">
-      Priser hämtas för valt elområde. Köp- och säljpris beräknas med dina daterade avtal och kan
-      vara uppskattade.
-    </p>
-  </section>
-  <section class="panel settings-panel">
     <h2>Sammanställning</h2>
+    <p v-if="!summary.length">Inga sparade mätvärden i urvalet.</p>
+    <dl v-else class="history-metrics" aria-label="Nyckeltal för sparade intervall">
+      <div>
+        <dt>Köpt el</dt>
+        <dd>{{ money(totals.bought) }} kWh</dd>
+      </div>
+      <div>
+        <dt>Såld el</dt>
+        <dd>{{ money(totals.sold) }} kWh</dd>
+      </div>
+      <div>
+        <dt>Beräknad elkostnad</dt>
+        <dd>{{ money(totals.cost) }} kr</dd>
+      </div>
+      <div>
+        <dt>Beräknad försäljningsintäkt</dt>
+        <dd>{{ money(totals.revenue) }} kr</dd>
+      </div>
+      <div>
+        <dt>Beräknad nettokostnad</dt>
+        <dd>{{ money(totals.net) }} kr</dd>
+      </div>
+    </dl>
     <div class="form-grid">
       <label>Från<input v-model="start" type="date" /></label
       ><label>Till och med<input v-model="end" type="date" /></label>
@@ -306,59 +276,39 @@ async function changeDate() {
       Välj period och strategi för att jämföra. Skillnader kan bero på väder, förbrukning och andra
       faktorer.
     </p>
-    <p v-if="!summary.length">Inga sparade mätvärden i urvalet.</p>
-    <dl v-else class="history-metrics" aria-label="Nyckeltal för sparade intervall">
-      <div>
-        <dt>Köpt el</dt>
-        <dd>{{ money(totals.bought) }} kWh</dd>
+    <details v-if="summary.length" class="history-details">
+      <summary>Visa sammanställning i tabell</summary>
+      <div class="history-scroll">
+        <table>
+          <caption>
+            Uppmätt energi och beräknad ekonomi
+          </caption>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Täckning</th>
+              <th>Köpt, kWh</th>
+              <th>Sålt, kWh</th>
+              <th>Elkostnad, kr</th>
+              <th>Intäkt, kr</th>
+              <th>Netto, kr</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in summary" :key="row.key">
+              <th>{{ row.key }}</th>
+              <td>{{ number(row.coveredHours, 1) }} / {{ number(row.expectedHours, 0) }} h</td>
+              <td>{{ money(row.bought) }}</td>
+              <td>{{ money(row.sold) }}</td>
+              <td>{{ money(row.cost) }}</td>
+              <td>{{ money(row.revenue) }}</td>
+              <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div>
-        <dt>Såld el</dt>
-        <dd>{{ money(totals.sold) }} kWh</dd>
-      </div>
-      <div>
-        <dt>Beräknad elkostnad</dt>
-        <dd>{{ money(totals.cost) }} kr</dd>
-      </div>
-      <div>
-        <dt>Beräknad försäljningsintäkt</dt>
-        <dd>{{ money(totals.revenue) }} kr</dd>
-      </div>
-      <div>
-        <dt>Beräknad nettokostnad</dt>
-        <dd>{{ money(totals.net) }} kr</dd>
-      </div>
-    </dl>
-    <div v-if="summary.length" class="history-scroll">
-      <table>
-        <caption>
-          Uppmätt energi och beräknad ekonomi
-        </caption>
-        <thead>
-          <tr>
-            <th>Period</th>
-            <th>Täckning</th>
-            <th>Köpt, kWh</th>
-            <th>Sålt, kWh</th>
-            <th>Elkostnad, kr</th>
-            <th>Intäkt, kr</th>
-            <th>Netto, kr</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in summary" :key="row.key">
-            <th>{{ row.key }}</th>
-            <td>{{ number(row.coveredHours, 1) }} / {{ number(row.expectedHours, 0) }} h</td>
-            <td>{{ money(row.bought) }}</td>
-            <td>{{ money(row.sold) }}</td>
-            <td>{{ money(row.cost) }}</td>
-            <td>{{ money(row.revenue) }}</td>
-            <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <details v-if="summary.length">
+    </details>
+    <details v-if="summary.length" open>
       <summary>Visa diagram över köpt och såld el</summary>
       <p class="small muted">
         Uppmätta och lokalt registrerade kWh per vald period. Tabellen visar okända värden.
@@ -381,93 +331,156 @@ async function changeDate() {
       mätintervallet. Fasta avgifter och effektavgifter ingår inte.
     </p>
   </section>
-  <section class="panel settings-panel">
-    <h2>Registrera mätvärde</h2>
-    <div class="form-grid">
-      <label>Intervallstart, svensk tid<input v-model="manual.time" type="datetime-local" /></label
-      ><label
-        >Intervallängd<select v-model.number="manual.minutes">
-          <option :value="15">15 minuter</option>
-          <option :value="60">60 minuter</option>
-        </select></label
-      >
+  <details class="advanced-panel history-details">
+    <summary>Visa historiska elpriser</summary>
+    <section class="panel settings-panel">
+      <h2>Historiska elpriser <ContextHelp topic="history" label="historik" /></h2>
       <label
-        >Köpt el, kWh<input
-          v-model="manual.bought"
-          inputmode="decimal"
-          placeholder="Okänt" /></label
-      ><label
-        >Såld el, kWh<input v-model="manual.sold" inputmode="decimal" placeholder="Okänt"
+        >Prisdatum<input v-model="date" type="date" :max="prices.tomorrow" @change="changeDate"
       /></label>
-      <label
-        >Strategi<select v-model="manual.strategy">
-          <option v-for="(label, value) in strategyLabels" :key="value" :value="value">
-            {{ label }}
-          </option>
-        </select></label
-      >
-    </div>
-    <button type="button" class="button primary" @click="saveManual">Spara mätvärde</button>
-    <p class="small muted">
-      Ange bara värden som du känner till. Tvetydiga klockslag vid vintertid kan importeras med
-      tidszon i CSV eller XLSX.
-    </p>
-  </section>
+      <PriceDayNotice v-if="validDate(date)" :date="date" />
+      <PriceChart v-if="priceDay.length" :intervals="priceDay" table-initially-open />
+      <p v-else-if="validDate(date) && !prices.day(date).loading">
+        Inga priser tillgängliga för datumet.
+      </p>
+      <details v-if="priceDay.length">
+        <summary>Visa spot-, köp- och säljpris per intervall</summary>
+        <div class="history-scroll">
+          <table>
+            <caption>
+              Historiska priser, kr/kWh
+            </caption>
+            <thead>
+              <tr>
+                <th>Tid</th>
+                <th>Spotpris</th>
+                <th>Köppris</th>
+                <th>Säljpris</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in priceDay" :key="p.id">
+                <td>{{ time(p.startTime) }}–{{ time(p.endTime) }}</td>
+                <td>{{ number(p.priceSekPerKwh, 3) }}</td>
+                <td>
+                  {{
+                    dailyEconomics.get(p.id)?.buy.total == null
+                      ? 'Okänt'
+                      : number(dailyEconomics.get(p.id)!.buy.total!, 3)
+                  }}
+                </td>
+                <td>
+                  {{
+                    dailyEconomics.get(p.id)?.sell.total == null
+                      ? 'Okänt'
+                      : number(dailyEconomics.get(p.id)!.sell.total!, 3)
+                  }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="small muted">
+        Priser hämtas för valt elområde. Köp- och säljpris beräknas med dina daterade avtal och kan
+        vara uppskattade.
+      </p>
+    </section>
+  </details>
+  <details class="advanced-panel history-details">
+    <summary>Registrera ett mätvärde själv</summary>
+    <section class="panel settings-panel">
+      <h2>Registrera mätvärde</h2>
+      <div class="form-grid">
+        <label
+          >Intervallstart, svensk tid<input v-model="manual.time" type="datetime-local" /></label
+        ><label
+          >Intervallängd<select v-model.number="manual.minutes">
+            <option :value="15">15 minuter</option>
+            <option :value="60">60 minuter</option>
+          </select></label
+        >
+        <label
+          >Köpt el, kWh<input
+            v-model="manual.bought"
+            inputmode="decimal"
+            placeholder="Okänt" /></label
+        ><label
+          >Såld el, kWh<input v-model="manual.sold" inputmode="decimal" placeholder="Okänt"
+        /></label>
+        <label
+          >Strategi<select v-model="manual.strategy">
+            <option v-for="(label, value) in strategyLabels" :key="value" :value="value">
+              {{ label }}
+            </option>
+          </select></label
+        >
+      </div>
+      <button type="button" class="button primary" @click="saveManual">Spara mätvärde</button>
+      <p class="small muted">
+        Ange bara värden som du känner till. Tvetydiga klockslag vid vintertid kan importeras med
+        tidszon i CSV eller XLSX.
+      </p>
+    </section>
+  </details>
   <HistoryImport @saved="load" />
   <section class="panel settings-panel">
     <h2>Sparade mätvärden</h2>
     <p v-if="!priced.length">Inga mätvärden i vald period.</p>
-    <div v-else class="history-scroll">
-      <table>
-        <caption>
-          Uppmätta intervall och beräknat utfall
-        </caption>
-        <thead>
-          <tr>
-            <th>Intervall</th>
-            <th>Köpt, kWh</th>
-            <th>Sålt, kWh</th>
-            <th>Strategi</th>
-            <th>Källa</th>
-            <th>Kostnad, kr</th>
-            <th>Intäkt, kr</th>
-            <th>Netto, kr</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in priced" :key="row.measurement.id">
-            <td>{{ time(row.measurement.start) }}–{{ time(row.measurement.end) }}</td>
-            <td>{{ money(row.measurement.bought) }}</td>
-            <td>{{ money(row.measurement.sold) }}</td>
-            <td>
-              <select
-                :aria-label="'Strategi för ' + time(row.measurement.start)"
-                :value="row.measurement.strategy"
-                @change="changeStrategy(row.measurement, $event)"
-              >
-                <option v-for="(label, value) in strategyLabels" :key="value" :value="value">
-                  {{ label }}
-                </option>
-              </select>
-            </td>
-            <td>{{ row.measurement.source === 'import' ? 'Importerad' : 'Manuell' }}</td>
-            <td>{{ money(row.cost) }}</td>
-            <td>{{ money(row.revenue) }}</td>
-            <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
-            <td>
-              <button
-                type="button"
-                class="button subtle"
-                @click="removeMeasurement(row.measurement)"
-              >
-                Ta bort
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <details v-else class="history-details">
+      <summary>Visa mätvärden i tabell</summary>
+      <div class="history-scroll">
+        <table>
+          <caption>
+            Uppmätta intervall och beräknat utfall
+          </caption>
+          <thead>
+            <tr>
+              <th>Intervall</th>
+              <th>Köpt, kWh</th>
+              <th>Sålt, kWh</th>
+              <th>Strategi</th>
+              <th>Källa</th>
+              <th>Kostnad, kr</th>
+              <th>Intäkt, kr</th>
+              <th>Netto, kr</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in priced" :key="row.measurement.id">
+              <td>{{ time(row.measurement.start) }}–{{ time(row.measurement.end) }}</td>
+              <td>{{ money(row.measurement.bought) }}</td>
+              <td>{{ money(row.measurement.sold) }}</td>
+              <td>
+                <select
+                  :aria-label="'Strategi för ' + time(row.measurement.start)"
+                  :value="row.measurement.strategy"
+                  @change="changeStrategy(row.measurement, $event)"
+                >
+                  <option v-for="(label, value) in strategyLabels" :key="value" :value="value">
+                    {{ label }}
+                  </option>
+                </select>
+              </td>
+              <td>{{ row.measurement.source === 'import' ? 'Importerad' : 'Manuell' }}</td>
+              <td>{{ money(row.cost) }}</td>
+              <td>{{ money(row.revenue) }}</td>
+              <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="button subtle"
+                  @click="removeMeasurement(row.measurement)"
+                >
+                  Ta bort
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </section>
   <section class="panel settings-panel">
     <h2>Sparade batterirekommendationer</h2>

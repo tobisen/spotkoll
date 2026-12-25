@@ -4,6 +4,7 @@ import { importRows, readSheets, type Sheet } from '../../services/history/impor
 import { saveMeasurements } from '../../services/history/storage'
 import { strategyLabels, type Measurement } from '../../domain/history/models'
 const emit = defineEmits<{ saved: [] }>()
+const step = ref<1 | 2 | 3>(1)
 const sheets = ref<Sheet[]>([])
 const selected = ref(0)
 const columns = ref({ time: 0, bought: 1, sold: 2 })
@@ -27,6 +28,7 @@ async function readFile(event: Event) {
     sheets.value = await readSheets(file)
     selected.value = 0
     if (!sheets.value.length) throw Error('Filen innehåller inga blad.')
+    step.value = 2
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Filen kunde inte läsas.'
   } finally {
@@ -59,12 +61,14 @@ async function submit() {
       Välj CSV eller XLSX med rubrikrad. Filen behandlas lokalt. En rad motsvarar ett tidsintervall.
       Tomma energivärden förblir okända.
     </p>
+    <p v-if="step === 1" class="step-label">Steg 1 av 3 · välj fil</p>
     <label
       >Välj fil<input type="file" accept=".csv,.xlsx" :disabled="busy" @change="readFile"
     /></label>
     <p v-if="busy" role="status">Bearbetar filen…</p>
     <template v-if="sheet">
-      <div class="form-grid">
+      <p class="step-label">Steg {{ step }} av 3</p>
+      <div v-if="step === 2" class="form-grid">
         <label
           >Arbetsblad<select v-model.number="selected" aria-label="Arbetsblad">
             <option v-for="(item, index) in sheets" :key="index" :value="index">
@@ -101,11 +105,11 @@ async function submit() {
           </select></label
         >
       </div>
-      <p class="small muted">
+      <p v-if="step === 2" class="small muted">
         Tiden är intervallets början i svensk tid. Ange tidszon, till exempel +01:00, vid tvetydiga
         klockslag. Första raden är kolumnrubriker.
       </p>
-      <div class="history-scroll">
+      <div v-if="step === 3" class="history-scroll">
         <table>
           <caption>
             Förhandsgranskning av de första fem raderna
@@ -128,9 +132,23 @@ async function submit() {
           </tbody>
         </table>
       </div>
-      <button type="button" class="button primary" :disabled="busy" @click="submit">
-        Importera och spara
-      </button>
+      <div class="button-row">
+        <button v-if="step === 2" type="button" class="button primary" @click="step = 3">
+          Nästa: granska
+        </button>
+        <button v-if="step === 3" type="button" class="button subtle" @click="step = 2">
+          Tillbaka
+        </button>
+        <button
+          v-if="step === 3"
+          type="button"
+          class="button primary"
+          :disabled="busy"
+          @click="submit"
+        >
+          Importera och spara
+        </button>
+      </div>
     </template>
     <p v-if="error" class="warning-notice" role="alert">{{ error }}</p>
     <p v-if="message" role="status">{{ message }}</p>

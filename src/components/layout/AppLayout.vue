@@ -75,7 +75,7 @@ watch(
       <p class="nav-caption">DIN ÖVERBLICK</p>
       <nav class="desktop-nav" aria-label="Huvudnavigation">
         <RouterLink
-          v-for="item in navigation"
+          v-for="item in mobileNavigation"
           :key="item.path"
           :to="item.path"
           :exact-active-class="'active'"
@@ -83,6 +83,18 @@ watch(
           ><span v-if="item.path === '/'" class="nav-dot" aria-hidden="true"></span
         ></RouterLink>
       </nav>
+      <details class="more-navigation">
+        <summary>Fler sidor</summary>
+        <nav class="desktop-nav" aria-label="Fler sidor">
+          <RouterLink
+            v-for="item in navigation.filter((item) => !mobileNavigation.includes(item))"
+            :key="item.path"
+            :to="item.path"
+            exact-active-class="active"
+            ><component :is="item.icon" :size="20" aria-hidden="true" />{{ item.label }}</RouterLink
+          >
+        </nav>
+      </details>
       <div class="sidebar-bottom">
         <div class="local-note">
           <ShieldCheck :size="21" aria-hidden="true" /><strong>Bara din energi.</strong>
@@ -141,7 +153,7 @@ watch(
         <span
           ><span class="footer-dot" aria-hidden="true"></span>Din energi. Dina data. Din
           kontroll.</span
-        ><span>Utvecklingsversion · Milestone 3</span>
+        ><span>Solsmart {{ appVersion }}</span>
       </footer>
     </div>
   </div>

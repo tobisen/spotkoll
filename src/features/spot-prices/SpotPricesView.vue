@@ -96,46 +96,49 @@ onUnmounted(() => {
       </p>
     </div>
   </section>
-  <section class="panel live-period-panel">
-    <div class="panel-heading">
-      <div>
-        <p class="eyebrow">PRISBASERADE FÖRSLAG</p>
-        <h2>Jämför sammanhängande perioder</h2>
+  <details class="advanced-panel">
+    <summary>Jämför billigare och dyrare perioder</summary>
+    <section class="panel live-period-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">PRISBASERADE FÖRSLAG</p>
+          <h2>Jämför sammanhängande perioder</h2>
+        </div>
+        <label class="control-field"
+          >Periodlängd<select v-model.number="hours">
+            <option v-for="n in [1, 2, 3, 4]" :key="n" :value="n">
+              {{ n }} {{ n === 1 ? 'timme' : 'timmar' }}
+            </option>
+          </select></label
+        >
       </div>
       <label class="control-field"
-        >Periodlängd<select v-model.number="hours">
-          <option v-for="n in [1, 2, 3, 4]" :key="n" :value="n">
-            {{ n }} {{ n === 1 ? 'timme' : 'timmar' }}
-          </option>
+        >Jämför pris<select v-model="periodSeries">
+          <option value="spot">Spotpris</option>
+          <option value="buy" :disabled="!completePurchase">Beräknat köppris</option>
         </select></label
       >
-    </div>
-    <label class="control-field"
-      >Jämför pris<select v-model="periodSeries">
-        <option value="spot">Spotpris</option>
-        <option value="buy" :disabled="!completePurchase">Beräknat köppris</option>
-      </select></label
-    >
-    <p v-if="!completePurchase && state.intervals.length" class="muted small">
-      <RouterLink to="/installningar?del=elhandel">Komplettera avtalsuppgifterna</RouterLink> för
-      att jämföra köppris för hela underlaget.
-    </p>
-    <p
-      v-if="comparison === 'buy' && [...economics.values()].some((value) => value.buy.estimated)"
-      class="muted small"
-    >
-      Perioderna bygger delvis på uppskattade uppgifter.
-    </p>
-    <PricePeriods
-      :intervals="comparison === 'buy' ? purchaseIntervals : state.intervals"
-      :hours="hours"
-    />
-    <p class="muted price-disclaimer">
-      Förslagen jämför tidsviktat {{ comparison === 'buy' ? 'beräknat köppris' : 'spotpris' }}. Din
-      lönsamhet beror även på avgifter, batteriförluster, slitage och förbrukning. Appen styr inget
-      batteri.
-    </p>
-  </section>
+      <p v-if="!completePurchase && state.intervals.length" class="muted small">
+        <RouterLink to="/installningar?del=elhandel">Komplettera avtalsuppgifterna</RouterLink> för
+        att jämföra köppris för hela underlaget.
+      </p>
+      <p
+        v-if="comparison === 'buy' && [...economics.values()].some((value) => value.buy.estimated)"
+        class="muted small"
+      >
+        Perioderna bygger delvis på uppskattade uppgifter.
+      </p>
+      <PricePeriods
+        :intervals="comparison === 'buy' ? purchaseIntervals : state.intervals"
+        :hours="hours"
+      />
+      <p class="muted price-disclaimer">
+        Förslagen jämför tidsviktat {{ comparison === 'buy' ? 'beräknat köppris' : 'spotpris' }}.
+        Din lönsamhet beror även på avgifter, batteriförluster, slitage och förbrukning. Appen styr
+        inget batteri.
+      </p>
+    </section>
+  </details>
   <p class="attribution">
     Elpriser tillhandahålls av
     <a href="https://www.elprisetjustnu.se/elpris-api" target="_blank" rel="noopener noreferrer"

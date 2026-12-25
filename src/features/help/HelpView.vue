@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import IllustratedGuide from './IllustratedGuide.vue'
 import { appVersion } from '../../app/version'
 import { glossary, help, type HelpTopic } from './content'
 
@@ -50,6 +51,8 @@ watch(
     <label class="control-field"
       >Sök i hjälpen <input v-model="search" type="search" placeholder="Till exempel nätnytta"
     /></label>
+    <IllustratedGuide v-if="!needle && !route.query.avsnitt" />
+    <h2>Fler frågor och ordlista</h2>
     <nav aria-label="Innehållsförteckning" class="help-index">
       <RouterLink
         v-for="section in sections"
@@ -62,29 +65,32 @@ watch(
     <p v-if="needle" role="status">
       {{ sections.length }} avsnitt och {{ terms.length }} ord hittades.
     </p>
-    <section v-for="section in sections" :key="section.key">
-      <h2 :id="`help-${section.key}`" tabindex="-1">{{ section.title }}</h2>
-      <p v-if="section.key === 'update'" class="small muted">
-        Aktuell version på den här enheten: <strong>{{ appVersion }}</strong>
-      </p>
-      <p v-for="paragraph in section.text" :key="paragraph">{{ paragraph }}</p>
-      <p v-if="'link' in section">
-        <RouterLink :to="section.link.path">{{ section.link.label }}</RouterLink>
-      </p>
-      <ul v-if="'sources' in section">
-        <li v-for="source in section.sources" :key="source.url">
-          <a :href="source.url">{{ source.label }}</a>
-        </li>
-      </ul>
-    </section>
-    <section v-if="terms.length">
-      <h2 id="help-glossary" tabindex="-1">Ordlista</h2>
-      <dl>
-        <template v-for="[term, description] in terms" :key="term"
-          ><dt>{{ term }}</dt>
-          <dd>{{ description }}</dd></template
-        >
-      </dl>
-    </section>
+    <details :open="Boolean(route.query.avsnitt) || Boolean(needle)" class="help-details">
+      <summary>Visa alla hjälpavsnitt och ord</summary>
+      <section v-for="section in sections" :key="section.key">
+        <h2 :id="`help-${section.key}`" tabindex="-1">{{ section.title }}</h2>
+        <p v-if="section.key === 'update'" class="small muted">
+          Aktuell version på den här enheten: <strong>{{ appVersion }}</strong>
+        </p>
+        <p v-for="paragraph in section.text" :key="paragraph">{{ paragraph }}</p>
+        <p v-if="'link' in section">
+          <RouterLink :to="section.link.path">{{ section.link.label }}</RouterLink>
+        </p>
+        <ul v-if="'sources' in section">
+          <li v-for="source in section.sources" :key="source.url">
+            <a :href="source.url">{{ source.label }}</a>
+          </li>
+        </ul>
+      </section>
+      <section v-if="terms.length">
+        <h2 id="help-glossary" tabindex="-1">Ordlista</h2>
+        <dl>
+          <template v-for="[term, description] in terms" :key="term"
+            ><dt>{{ term }}</dt>
+            <dd>{{ description }}</dd></template
+          >
+        </dl>
+      </section>
+    </details>
   </div>
 </template>

@@ -204,14 +204,17 @@ const rows = computed(() =>
             placeholder="Okänt"
             @input="scenario.solarPower = numeric($event)"
         /></label>
-        <label
-          >Kostnad för redan lagrad energi, kr/lagrad kWh<input
-            :value="scenario.initialCost ?? ''"
-            type="number"
-            step="any"
-            placeholder="Okänt"
-            @input="scenario.initialCost = numeric($event)"
-        /></label>
+        <details class="advanced-panel">
+          <summary>Mer om energi som redan finns i batteriet</summary>
+          <label
+            >Kostnad för redan lagrad energi, kr/lagrad kWh<input
+              :value="scenario.initialCost ?? ''"
+              type="number"
+              step="any"
+              placeholder="Okänt"
+              @input="scenario.initialCost = numeric($event)"
+          /></label>
+        </details>
       </div>
       <p class="small muted">
         Hushållets effektbehov antas konstant hela de visade dygnen. Solelöverskottet antas konstant
@@ -385,13 +388,16 @@ const rows = computed(() =>
         begränsas av angivet effektbehov. Olika slutnivåer innebär att scenarierna levererar olika
         mängd energi. Fasta avgifter, nya effektavgifter och intäkter från stödtjänster ingår inte.
       </p>
-      <SimulationLedger
-        v-if="selected"
-        :rows="selected.rows"
-        :days="selected.days"
-        :destination="destination"
-        :source="scenario.source"
-      />
+      <details class="advanced-panel">
+        <summary>Visa detaljerad dygnsuppföljning</summary>
+        <SimulationLedger
+          v-if="selected"
+          :rows="selected.rows"
+          :days="selected.days"
+          :destination="destination"
+          :source="scenario.source"
+        />
+      </details>
     </template>
   </section>
 </template>
