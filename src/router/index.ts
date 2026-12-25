@@ -22,8 +22,13 @@ export const router = createRouter({
       component: () => import('../features/battery/BatteryView.vue'),
       meta: { title: 'Batteri' },
     },
+    {
+      path: '/historik',
+      component: () => import('../features/history/HistoryView.vue'),
+      meta: { title: 'Historik' },
+    },
     ...Object.entries(plannedFeatures)
-      .filter(([path]) => path !== '/elpriser' && path !== '/batteri')
+      .filter(([path]) => path !== '/elpriser' && path !== '/batteri' && path !== '/historik')
       .map(([path, feature]) => ({
         path,
         component: PlannedFeatureView,

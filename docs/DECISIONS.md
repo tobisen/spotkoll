@@ -107,3 +107,7 @@ För M6 och M8 planeras jämförelse mellan manuella strategier och Emaldo AI p�
 ## M5
 
 Rekommendationen söker ett lönsamt par av kommande prisintervall och verifierar det med M4-simulatorn mot vila med samma slutnivå. Förbrukning uppskattas jämnt över dygnet. Försäljning av nätladdad el är ett separat villkorat alternativ. Ingen automatisk styrning eller solprognos används.
+
+## M6
+
+Mätvärden sparas lokalt som 15- eller 60-minutersintervall med UTC-tider, ursprung och användarvald strategi. En import använder en gemensam intervallängd och rubrikrad. Exakta dubbletter hoppas över och motstridiga överlapp avvisar hela importen. Sommartidens tvetydiga eller ogiltiga lokaltider kräver en explicit tidszon. XLSX och CSV läses lokalt efter förhandsgranskning. Rekommendationer sparas separat som simulerade ögonblicksbilder.

@@ -27,7 +27,7 @@ describe('schema v3 and local settings', () => {
     legacy.close()
     const upgraded = new SolsmartDatabase(name)
     await upgraded.open()
-    expect(upgraded.verno).toBe(3)
+    expect(upgraded.verno).toBe(4)
     expect(await upgraded.userSettings.get('preferences')).toEqual({
       id: 'preferences',
       value: defaultPreferences,
