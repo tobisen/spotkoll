@@ -39,10 +39,12 @@ export function solarGroups(home: HomeSettings): SolarGroup[] {
     return total
       ? [{ capacity: total, tilt: 35, azimuth: 0, losses: 20, inverter: null, assumed: true }]
       : []
-  const capacities = panels.map(
-    (p) =>
-      p.capacity?.amount ?? (p.count && p.watts ? (p.count.amount * p.watts.amount) / 1000 : null),
-  )
+  const capacities = panels.map((p) => {
+    const watts = p.watts?.amount ?? home.solarInstallation.panelWatts
+    return (
+      p.capacity?.amount ?? (p.count && watts !== null ? (p.count.amount * watts) / 1000 : null)
+    )
+  })
   const missing = capacities.filter((x) => x === null).length
   const remaining =
     total === null ? null : total - capacities.reduce<number>((s, x) => s + (x ?? 0), 0)

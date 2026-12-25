@@ -11,6 +11,13 @@ describe('solprognos', () => {
     expect(groups.every((group) => group.assumed)).toBe(true)
     expect(groups.reduce((sum, group) => sum + production(1000, group), 0)).toBeCloseTo(9.48)
   })
+  it('uses the known panel rating with each group’s panel count', () => {
+    const home = structuredClone(installation.home)
+    home.panels[0]!.count = { amount: 10, quality: 'manual' }
+    const groups = solarGroups(home)
+    expect(groups[0]?.capacity).toBeCloseTo(3.95)
+    expect(groups[1]?.capacity).toBeCloseTo(7.9)
+  })
   it('uses actual Stockholm day length at daylight saving and refuses incomplete days', () => {
     const bounds = dayBounds('2026-03-29')
     const hours = Array.from({ length: 23 }, (_, i) => ({
