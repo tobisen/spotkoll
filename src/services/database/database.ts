@@ -1,4 +1,6 @@
 import Dexie, { type Table } from 'dexie'
+import type { SpotPriceInterval } from '../../domain/models/energy'
+import type { PriceSnapshot } from '../api/spotPriceValidation'
 
 export interface StoredSettings {
   id: 'preferences'
@@ -7,10 +9,17 @@ export interface StoredSettings {
 
 export class SolsmartDatabase extends Dexie {
   userSettings!: Table<StoredSettings, string>
+  spotPrices!: Table<SpotPriceInterval & { date: string }, string>
+  priceDays!: Table<Omit<PriceSnapshot, 'intervals'> & { id: string }, string>
 
   constructor(name = 'spotkoll') {
     super(name)
     this.version(1).stores({ userSettings: '&id' })
+    this.version(2).stores({
+      userSettings: '&id',
+      spotPrices: '&id,[area+date],startTime',
+      priceDays: '&id,[area+date]',
+    })
   }
 }
 
