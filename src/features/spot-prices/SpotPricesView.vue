@@ -3,16 +3,42 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useSpotPriceStore } from '../../stores/spotPrices'
 import { usePreferencesStore } from '../../stores/preferences'
 import { addDays, displayDate, validDate } from '../../domain/spot-prices/time'
+import { useEconomics } from '../../composables/useEconomics'
+import type { SpotPriceInterval } from '../../domain/models/energy'
 import PriceChart from '../../components/charts/PriceChart.vue'
 import PriceDayNotice from './PriceDayNotice.vue'
 import PriceControls from './PriceControls.vue'
 import PricePeriods from './PricePeriods.vue'
 const prices = useSpotPriceStore()
 const settings = usePreferencesStore()
-const selected = ref(prices.today)
+const selected = ref<string | null>(null)
 const hours = ref(1)
-const date = computed(() => (validDate(selected.value) ? selected.value : prices.today))
+const date = computed(() =>
+  selected.value && validDate(selected.value) ? selected.value : prices.today,
+)
+const dateInput = computed({
+  get: () => selected.value ?? prices.today,
+  set: (value: string) => {
+    selected.value = value
+  },
+})
 const state = computed(() => prices.day(date.value))
+const intervals = computed(() => state.value.intervals)
+const economics = useEconomics(intervals)
+const periodSeries = ref<'spot' | 'buy'>('spot')
+const purchaseIntervals = computed(() =>
+  intervals.value.flatMap((interval): SpotPriceInterval[] => {
+    const value = economics.value.get(interval.id)?.buy.total
+    return value == null ? [] : [{ ...interval, priceSekPerKwh: value }]
+  }),
+)
+const completePurchase = computed(
+  () => intervals.value.length > 0 && purchaseIntervals.value.length === intervals.value.length,
+)
+const comparison = computed(() =>
+  completePurchase.value && periodSeries.value === 'buy' ? 'buy' : 'spot',
+)
+
 watch(
   [date, () => settings.ready, () => settings.preferences.area],
   () => {
@@ -41,7 +67,7 @@ onUnmounted(() => {
         <p class="muted">Spotpris utan moms, skatt, nätavgifter eller elhandelspåslag.</p>
       </div>
       <label class="control-field"
-        >Välj datum<input v-model="selected" type="date" :max="prices.tomorrow" required
+        >Välj datum<input v-model="dateInput" type="date" :max="prices.tomorrow" required
       /></label>
     </div>
     <div class="date-shortcuts segmented" aria-label="Snabbval för datum">
@@ -50,7 +76,7 @@ onUnmounted(() => {
         @click="selected = addDays(prices.today, -1)"
       >
         Igår</button
-      ><button :aria-pressed="date === prices.today" @click="selected = prices.today">Idag</button
+      ><button :aria-pressed="selected === null" @click="selected = null">Idag</button
       ><button :aria-pressed="date === prices.tomorrow" @click="selected = prices.tomorrow">
         Imorgon
       </button>
@@ -84,10 +110,30 @@ onUnmounted(() => {
         </select></label
       >
     </div>
-    <PricePeriods :intervals="state.intervals" :hours="hours" />
+    <label class="control-field"
+      >Jämför pris<select v-model="periodSeries">
+        <option value="spot">Spotpris</option>
+        <option value="buy" :disabled="!completePurchase">Beräknat köppris</option>
+      </select></label
+    >
+    <p v-if="!completePurchase && state.intervals.length" class="muted small">
+      <RouterLink to="/installningar?del=elhandel">Komplettera avtalsuppgifterna</RouterLink> för
+      att jämföra köppris för hela underlaget.
+    </p>
+    <p
+      v-if="comparison === 'buy' && [...economics.values()].some((value) => value.buy.estimated)"
+      class="muted small"
+    >
+      Perioderna bygger delvis på uppskattade uppgifter.
+    </p>
+    <PricePeriods
+      :intervals="comparison === 'buy' ? purchaseIntervals : state.intervals"
+      :hours="hours"
+    />
     <p class="muted price-disclaimer">
-      Förslagen jämför enbart tidsviktade spotpriser. Din verkliga lönsamhet beror på elavtal,
-      avgifter, batteriförluster, slitage och förbrukning. Appen styr inget batteri.
+      Förslagen jämför tidsviktat {{ comparison === 'buy' ? 'beräknat köppris' : 'spotpris' }}. Din
+      lönsamhet beror även på avgifter, batteriförluster, slitage och förbrukning. Appen styr inget
+      batteri.
     </p>
   </section>
   <p class="attribution">

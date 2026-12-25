@@ -1,24 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { Download, WifiOff } from '@lucide/vue'
+import { useAppUpdate } from '../../composables/useAppUpdate'
 import { useConnectivity } from '../../composables/useConnectivity'
 
 const { online } = useConnectivity()
-const registrationFailed = ref(false)
-const updateFailed = ref(false)
-const { needRefresh, updateServiceWorker } = useRegisterSW({
-  onRegisterError() {
-    registrationFailed.value = true
-  },
-})
-async function update() {
-  try {
-    await updateServiceWorker(true)
-  } catch {
-    updateFailed.value = true
-  }
-}
+const { hasUpdate, dismissed, updating, error, assetError, check, applyUpdate, reload } =
+  useAppUpdate()
 </script>
 
 <template>
@@ -28,20 +15,31 @@ async function update() {
       hämtade datum om de har sparats på enheten.</span
     >
   </div>
-  <div v-if="registrationFailed" class="notice warning-notice" role="status">
-    Offlinefunktionen kunde inte aktiveras. Prova att ladda om när du har internetanslutning.
+  <div v-if="assetError && !hasUpdate" class="notice warning-notice">
+    <p role="status">
+      En del av appen gick inte att läsa in. Anslut till internet och ladda om appen. Dina sparade
+      uppgifter finns kvar.
+    </p>
+    <button class="button subtle" @click="reload">Ladda om appen</button>
   </div>
-  <aside v-if="needRefresh" class="update-toast panel" aria-label="Appuppdatering" role="status">
+  <div v-if="error && !hasUpdate" class="notice warning-notice">
+    <p role="status">{{ error }}</p>
+    <button class="button subtle" @click="check(true)">Försök igen</button>
+  </div>
+  <aside v-if="hasUpdate" class="update-toast panel" aria-label="Appuppdatering">
     <Download :size="21" aria-hidden="true" />
     <div>
-      <strong>En ny version finns</strong>
+      <strong role="status">En ny version av Solsmart finns tillgänglig.</strong>
       <p class="small muted">
-        Spara eventuella ändringar innan du laddar om. Sparad lokal data behålls.
+        Spara eventuella ändringar först. Appen laddas om och dina sparade uppgifter finns kvar.
       </p>
-      <p v-if="updateFailed" role="alert">Uppdateringen misslyckades. Försök igen.</p>
+      <p v-if="updating" role="status">Uppdaterar Solsmart…</p>
+      <p v-if="error" role="alert">{{ error }}</p>
       <div class="button-row">
-        <button class="button primary" @click="update">Uppdatera appen</button
-        ><button class="button subtle" @click="needRefresh = false">Senare</button>
+        <button class="button primary" :disabled="updating" @click="applyUpdate">
+          Uppdatera nu
+        </button>
+        <button class="button subtle" :disabled="updating" @click="dismissed = true">Senare</button>
       </div>
     </div>
   </aside>

@@ -1,12 +1,16 @@
-# Använd Solsmart 0.2.0
+# Använd Solsmart 0.3.0
 
-Solsmart visar spotpriser för ditt elområde. **Spotpris är inte hela ditt elpris.** Moms, skatt, elhandelspåslag och nätavgifter tillkommer. Appen styr ingen utrustning och ger ännu inga optimerade batteristrategier.
+Solsmart visar spotpris samt beräknat köp- och säljpris när dina avtalsuppgifter räcker. Öppna **Hjälp & guide** i menyn för fakturaexempel, ordlista och felsökning. Hjälpen fungerar även offline efter att appen laddats online.
+
+## Kom igång
+
+Välj **Kom igång med dina avtalsuppgifter** på översikten eller **Öppna installationsguiden** i Inställningar. Guiden går igenom ort, elområde, elhandel, elnät, faktura, solpaneler och batteri. Tryck **Spara och fortsätt** eller **Hoppa över**. Nästa gång fortsätter du på sparat steg.
 
 ## Översikt
 
-Välj ditt elområde högst upp. SE4 är förvalt. Nyckeltalen visar aktuellt spotpris, nästa tillgängliga intervall, dagens tidsviktade medelpris och morgondagens medelpris om det är publicerat.
+Välj ditt elområde högst upp. SE4 är förvalt. De tre första värdena visar spotpris samt beräknat köp- och säljpris. Öppna prisuppdelningen för att se ingående kostnader, uppskattningar och uppgifter som saknas. Övriga nyckeltal visar spotprisstatistik.
 
-Diagrammet kan visa Idag, Imorgon eller Båda. En streckad linje markerar nu. Tiderna är svenska. För muspekaren över diagrammet för exakt pris och tidsintervall. Välj Visa som tabell för samma värden i text med datum, tidszonens offset och intervallängd. Mobilens tabell kan rullas i sidled.
+Diagrammet kan visa Idag, Imorgon eller Båda. Kryssa i prislinjerna som du vill visa. En streckad linje markerar nu. Tiderna är svenska. För muspekaren över diagrammet för exakt pris och tidsintervall. Välj Visa som tabell för samma värden i text med datum, tidszonens offset och intervallängd. Mobilens tabell kan rullas i sidled.
 
 Grönt/↓ betyder lägre pris relativt de visade priserna, orange/– normalt och rött/↑ högre. Det är ingen garanti om låg faktisk elkostnad. Negativa spotpriser stöds men innebär inte automatiskt att du får betalt för hela ditt elköp.
 
@@ -16,7 +20,7 @@ Dagens billigaste och dyraste sammanhängande timme visas längre ned, tillsamma
 
 Öppna Elpriser. Välj datum eller använd Igår, Idag och Imorgon. Förflutna datum hämtas från samma källa när de finns tillgängliga. Historisk täckning är inte garanterad för varje dag.
 
-Pristabellen är öppen från början. Tryck på Tid eller Pris för att sortera, och tryck igen för motsatt ordning. Välj en, två, tre eller fyra timmar under Periodlängd för att jämföra sammanhängande perioder. En period går aldrig över ett hål i prisdata. Tidslängden är verklig förfluten tid även när klockan ställs om.
+Pristabellen är öppen från början. Tryck på Tid eller Pris för att sortera, och tryck igen för motsatt ordning. Välj en, två, tre eller fyra timmar under Periodlängd för att jämföra sammanhängande perioder. När avtalsuppgifterna räcker kan du växla till beräknat köppris. En period går aldrig över ett hål i prisdata. Tidslängden är verklig förfluten tid även när klockan ställs om.
 
 ## Uppdatering och saknade priser
 
@@ -34,14 +38,20 @@ Efter ett lyckat onlinebesök fungerar appskalet offline. Tidigare sparade spotp
 
 Inställningar innehåller anläggningsnamn, ort, elområde, färgtema och prisenhet. Välj Spara inställningar. Elområdet och prisenheten kan också ändras direkt i prisvyerna. Ort hämtar inga koordinater och ändrar inte elområdet automatiskt.
 
+Fyll i belopp i kronor per enhet enligt fältets märkning. Skriv till exempel 0,323 kr/kWh för 32,30 öre/kWh. Ange moms per belopp. Lämna det du inte vet tomt. Skriv 0 när du vet att avgiften saknas. Välj Uppskattat om du inte har en verifierad fakturauppgift.
+
+Sätt periodens giltighet enligt avtalen. Kopiera till en ny period när villkoren ändras. Du kan fylla i E.ON:s nätområde, abonnemang och säkring för att använda prislistan. Egna avgifter har företräde. Välj **Spara avtal och utrustning** när du är klar.
+
 Data stannar i den här webbläsaren och synkroniseras inte. Rensad webbläsardata kan ta bort allt. Backup tillkommer i M8. Om lagring blockeras varnar appen och använder giltiga priser i minnet.
 
 ## Installera och uppdatera appen
 
 Välj Installera appen för hjälp. iPhone/iPad: Safari → Dela → Lägg till på hemskärmen. Android: webbläsarens meny → Installera app eller Lägg till på startskärmen. Chrome/Edge på dator: installationsikonen i adressfältet eller menyn. Besök sidan online först; stöd och menytexter varierar.
 
-När en ny appversion finns visas ett meddelande. Spara först ändringar och välj Uppdatera appen eller Senare. Sparad lokal data behålls. Appen hämtar inte själv data i bakgrunden när den är stängd.
+Solsmart söker efter nya versioner när du öppnar appen och när du återgår till den. När **En ny version av Solsmart finns tillgänglig.** visas, spara pågående ändringar och tryck **Uppdatera nu**. Appen laddas om på samma sida och sparade inställningar och priser finns kvar.
+
+I **Hjälp & guide → Uppdatera Solsmart** ser du vilken version den här enheten faktiskt kör. Om uppdateringen misslyckas, kontrollera internetanslutningen och välj **Försök igen**, eller öppna Solsmart på nytt. En normal uppdatering kräver ingen avinstallation eller rensning av webbläsardata.
 
 ## Kommande funktioner
 
-Batteri, Solprognos, Historik, Ekonomi och Energilogg visar tills vidare tydliga informationsvyer. Nästa milestone lägger till konfiguration och ekonomiska beräkningar från ditt avtal.
+Batterisimulering, solprognos, utökad historik och energilogg är planerade. I Ekonomi kan du se aktuella beräkningar och vilka uppgifter du behöver inför framtida batteriberäkningar.

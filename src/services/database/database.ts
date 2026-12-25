@@ -9,6 +9,7 @@ export interface StoredSettings {
 
 export class SolsmartDatabase extends Dexie {
   userSettings!: Table<StoredSettings, string>
+  homeSettings!: Table<{ id: 'home'; value: unknown }, string>
   spotPrices!: Table<SpotPriceInterval & { date: string }, string>
   priceDays!: Table<Omit<PriceSnapshot, 'intervals'> & { id: string }, string>
 
@@ -20,6 +21,7 @@ export class SolsmartDatabase extends Dexie {
       spotPrices: '&id,[area+date],startTime',
       priceDays: '&id,[area+date]',
     })
+    this.version(3).stores({ homeSettings: '&id' })
   }
 }
 

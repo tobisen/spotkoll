@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest'
+import { datedContract, intervalEconomics, profileCosts } from '../../src/domain/economics/prices'
+import {
+  emptyHome,
+  homeSettingsSchema,
+  type Charge,
+  type Vat,
+} from '../../src/domain/economics/settings'
+import { networkProfiles, taxProfiles } from '../../src/services/profiles/profiles'
+import { fixtureDay } from '../fixtures/prices'
+
+const profiles = { network: networkProfiles, tax: taxProfiles }
+const inclusive = { mode: 'included', percent: 25 } as const
+const exclusive = { mode: 'excluded', percent: 25 } as const
+const exempt = { mode: 'none', percent: 0 } as const
+function charge(
+  amount: number,
+  vat: Vat | null = exempt,
+  quality: Charge['quality'] = 'manual',
+): Charge {
+  return { amount, vat, quality }
+}
+function setup() {
+  const home = emptyHome()
+  const contract = home.contracts[0]!
+  contract.from = '2025-01-01'
+  Object.assign(contract.retail, {
+    model: 'quarter',
+    marketVat: exclusive,
+    markup: charge(0.1, exclusive),
+    other: charge(0, null),
+    monthlyFee: charge(30),
+  })
+  Object.assign(contract.network, {
+    timeModel: 'flat',
+    transfer: charge(0.3, inclusive),
+    tax: charge(0.36, exclusive),
+    monthlyFee: charge(300),
+    demandFee: charge(50),
+  })
+  Object.assign(contract.export, {
+    model: 'quarter',
+    spotPercent: { amount: 100, quality: 'manual' },
+    marketVat: exempt,
+    markup: charge(0.125, inclusive),
+    deduction: charge(0.04, exclusive),
+    gridBenefitModel: 'fixed',
+    gridBenefit: charge(0.03),
+    fees: charge(0, null),
+  })
+  return { home, contract }
+}
+function evaluate(home: ReturnType<typeof emptyHome>, day = fixtureDay()) {
+  return [...intervalEconomics(day, homeSettingsSchema.parse(home), profiles).values()]
+}
+
+describe('marginal electricity prices', () => {
+  it('handles component VAT, negative/zero/positive spot, and separate monthly and demand fees', () => {
+    const { home } = setup()
+    const [negative, zero, positive] = evaluate(home)
+    expect(negative?.buy.total).toBeCloseTo(0.75)
+    expect(zero?.buy.total).toBeCloseTo(0.875)
+    expect(positive?.buy.total).toBeCloseTo(1.25)
+    expect(negative?.sell.total).toBeCloseTo(-0.02)
+    expect(positive?.sell.total).toBeCloseTo(0.38)
+    expect(positive?.difference).toBeCloseTo(0.87)
+    expect(positive?.separateFees.map((c) => c.amount)).toEqual([30, 300, 50])
+  })
+
+  it('keeps unknowns distinct from explicit zero and carries estimation flags', () => {
+    const { home, contract } = setup()
+    contract.retail.other = null
+    expect(evaluate(home)[0]?.buy).toMatchObject({
+      total: null,
+      missing: ['Övriga rörliga elhandelskostnader'],
+    })
+    contract.retail.other = charge(0, null, 'estimated')
+    expect(evaluate(home)[0]?.buy.estimated).toBe(true)
+    contract.retail.other = charge(0.01, null)
+    expect(evaluate(home)[0]?.buy.total).toBeNull()
+  })
+
+  it('only uses stored monthly energy prices for their matching calendar month', () => {
+    const { home, contract } = setup()
+    Object.assign(contract.retail, {
+      model: 'monthly',
+      monthlyPrice: charge(0.4),
+      monthlyMonth: '2026-12',
+    })
+    const calculated = evaluate(home)
+    expect(calculated[0]?.buy.total).toBeCloseTo(1.275)
+    expect(calculated[1]?.buy.total).toBe(calculated[0]?.buy.total)
+    expect(evaluate(home, fixtureDay('2027-01-01'))[0]?.buy.total).toBeNull()
+    contract.retail.model = 'fixed'
+    contract.retail.fixedPrice = charge(0.5)
+    expect(evaluate(home, fixtureDay('2027-01-01'))[0]?.buy.total).toBeCloseTo(1.375)
+  })
+
+  it('uses the contracted hour basis and refuses to average a missing quarter', () => {
+    const { home, contract } = setup()
+    contract.retail.model = 'hour'
+    contract.retail.hourlyModel = 'published'
+    expect(evaluate(home)[0]?.buy.total).toBeNull()
+    expect(evaluate(home, fixtureDay('2025-03-30', 'SE4', 60))[0]?.buy.total).toBeCloseTo(0.75)
+    contract.retail.hourlyModel = 'average'
+    const day = fixtureDay('2026-10-25')
+    const values = evaluate(home, day)
+    expect(values).toHaveLength(100)
+    expect(values.slice(0, 4).map((value) => value.buy.total)).toEqual(
+      Array(4).fill(values[0]?.buy.total),
+    )
+    expect(values[0]?.buy.total).toBeCloseTo(1.1875)
+    expect(evaluate(home, day.slice(1))[0]?.buy.total).toBeNull()
+    contract.retail.model = 'quarter'
+    expect(evaluate(home, fixtureDay('2025-03-30', 'SE4', 60))[0]?.buy.total).toBeNull()
+  })
+
+  it('uses the dated E.ON network fee and energy tax, with explicit manual overrides', () => {
+    const { home, contract } = setup()
+    Object.assign(contract.network, {
+      provider: 'E.ON Energidistribution',
+      region: 'Syd',
+      subscription: 'standard',
+      fuse: { amount: 20, quality: 'manual' },
+      profile: true,
+      transfer: null,
+      monthlyFee: null,
+      tax: null,
+      taxProfile: 'standard',
+    })
+    expect(profileCosts(contract.network, '2026-12-31', profiles).monthlyFee?.amount).toBe(835)
+    expect(profileCosts(contract.network, '2027-01-01', profiles).monthlyFee?.amount).toBe(823.75)
+    expect(evaluate(home, fixtureDay('2026-12-31'))[0]?.buy.total).toBeCloseTo(0.773)
+    expect(evaluate(home, fixtureDay('2027-01-01'))[0]?.buy.total).toBeCloseTo(0.7755)
+    expect(evaluate(home, fixtureDay('2026-01-01'))[0]?.buy.total).toBeNull()
+    contract.network.transfer = charge(0)
+    expect(evaluate(home)[0]?.buy.total).toBeCloseTo(0.45)
+    expect(profileCosts(contract.network, '2027-01-01', profiles).transfer?.amount).toBe(0.323)
+  })
+
+  it('preserves historical manual contracts and leaves gaps and unknown prior dates incomplete', () => {
+    const { home, contract } = setup()
+    const newer = structuredClone(contract)
+    newer.from = '2027-01-01'
+    newer.through = '2027-01-31'
+    newer.retail.markup = charge(1)
+    home.contracts.unshift(newer)
+    expect(datedContract(home.contracts, '2026-12-31')).toBe(contract)
+    expect(evaluate(home, fixtureDay('2027-01-01'))[0]?.buy.total).toBeCloseTo(1.625)
+    expect(evaluate(home, fixtureDay('2027-02-01'))[0]?.buy.total).toBeNull()
+    contract.from = null
+    contract.observedFrom = '2026-12-25'
+    expect(evaluate(home, fixtureDay('2026-12-24'))[0]?.buy.total).toBeNull()
+    expect(evaluate(home)[0]?.buy.estimated).toBe(true)
+  })
+
+  it('applies a daily tariff crossing midnight and spot-related network compensation', () => {
+    const { home, contract } = setup()
+    Object.assign(contract.network, {
+      timeModel: 'daily',
+      timeStart: 22,
+      timeEnd: 6,
+      timeTransfer: charge(0.1),
+    })
+    Object.assign(contract.export, {
+      gridBenefitModel: 'spot',
+      gridBenefitPercent: { amount: 10, quality: 'manual' },
+    })
+    const values = evaluate(home)
+    expect(values[0]?.buy.total).toBeCloseTo(0.55)
+    expect(values[24]?.buy.total).toBeCloseTo(0.75)
+    expect(values[2]?.sell.total).toBeCloseTo(0.41)
+    contract.network.timeModel = 'other'
+    expect(evaluate(home)[0]?.buy.total).toBeNull()
+  })
+})

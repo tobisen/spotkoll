@@ -69,3 +69,12 @@ Artifacts väljs framför en separat databranch: inga automatiska commits, inga 
 Avvägning: app-artifact löper ut efter 90 dagar och data-artifact efter sju dagar. Prisfiler behålls bara för senaste sju kalenderdygnen och imorgon för att begränsa artifact-storleken. Efter app-artifactens utgång behövs ny app-deployment; en utgången data-artifact kan byggas upp från API:t igen. Första M2-deployment måste ske före första dataworkflow. Schemat kan försenas och GitHub kan stänga av cron efter inaktivitet. Pipeline är implementerad och lokalt testad med faktisk provider och fixtures; första GitHub-körning av M2-workflow återstår efter granskning/merge. Ingen framtida funktion beskrivs som redan publicerad.
 
 Node 22:s inbyggda typborttagning kör fetch-prices.ts direkt. Runtime-importer använder explicita .ts-sökvägar och providerklasserna behöver ingen experimentell parameter-property-transformering. Inga nya paket behövde installeras i M2.
+
+## M3 – avtalsperioder och lokal hjälp
+
+- En avtalsperiod grupperar elhandel, elnät och försäljning så att beräkningar använder samma datum. När ett avtal ändras kan användaren kopiera aktuell period och ändra en del. För rörligt månadspris krävs en separat angiven månad. Period utan känt startdatum används från första sparade datum, med uppskattningsmärkning.
+- Verifierade nätprofiler för E.ON täcker vanliga säkringsabonnemang upp till 63 A från oktober 2026 och under 2027. Belopp för tidigare datum, individuella villkor och nätnyttoersättning kräver fakturaunderlag. Villkorade erbjudanden aktiveras inte för kunden automatiskt.
+- En daglig nätregel med samma klockslag alla dagar kan beräknas. Andra tidsregler gör köppriset ofullständigt. Effektavgiftens pris visas separat från köppriset. M3 behöver varken mätinsamling eller en modell av effekttoppar.
+- Årsbaserade skatteförmåner ingår inte i säljpriset. Historisk skattereduktion beskrivs i hjälpen.
+- Personliga avtals- och utrustningsuppgifter får en separat versionsmärkt post i Dexie. Den befintliga preferensposten och priscachen behålls. Guideframsteg sparas vid stegnavigering.
+- Hjälp & guide är en permanent vy med statiskt innehåll, sökning, ordlista och direktlänkar. Kontextuell hjälp öppnas i en inbyggd dialog som fungerar med pekskärm och tangentbord. Kommande features uppdaterar samma hjälp.

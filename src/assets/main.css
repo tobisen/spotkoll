@@ -1742,7 +1742,7 @@ select {
     bottom: 0;
     inset-inline: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     border-top: 1px solid var(--border);
     padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
     background: var(--surface);
@@ -2278,4 +2278,159 @@ select {
   .price-insights h3 {
     font-size: 1rem;
   }
+}
+
+/* Avtal, prisjämförelse och hjälp */
+.settings-panel > h2,
+.settings-panel > h3 {
+  margin-bottom: 0.75rem;
+}
+.settings-panel > p,
+.settings-panel > fieldset,
+.settings-panel > .form-grid,
+.settings-panel > .button,
+.settings-panel > .text-link,
+.guide-fields > p,
+.guide-fields > h3,
+.guide-fields > .form-grid {
+  margin-block: 0.75rem;
+}
+.field-pair,
+.advanced-field,
+.guide-fields,
+.economics-breakdown,
+.help-panel {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.field-with-help,
+.field-action,
+.series-controls,
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.field-with-help > label {
+  flex: 1;
+  min-width: 0;
+}
+.field-action {
+  align-items: end;
+}
+.series-controls {
+  flex-wrap: wrap;
+  margin-block: 0.6rem;
+}
+.check-field {
+  min-height: 44px;
+}
+.check-field input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--green-text);
+}
+.context-help {
+  display: inline-flex;
+  vertical-align: middle;
+  flex: none;
+}
+.context-help .icon-button {
+  width: 44px;
+  min-height: 44px;
+  color: inherit;
+}
+.context-dialog p {
+  margin-block: 0.8rem;
+}
+.context-dialog h2 {
+  text-transform: capitalize;
+}
+.price-breakdown > div {
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--border);
+}
+.price-breakdown dt,
+.help-panel dt {
+  font-weight: 650;
+}
+.price-breakdown dd {
+  margin: 0;
+}
+.price-breakdown small {
+  margin-inline-start: 0.4rem;
+}
+.help-panel {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.help-panel section {
+  max-width: 70ch;
+}
+.help-panel :is(p, dl, ul) {
+  margin-block: 0.65rem;
+}
+.help-panel dd {
+  margin: 0 0 0.7rem;
+}
+.help-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.help-index a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+:is(.help-panel, .settings-panel, .economics-breakdown, .guide-link, .live-period-panel) a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.primary-price-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.equipment-group {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  min-width: 0;
+}
+.guide-fields {
+  padding: 0;
+  border: 0;
+}
+.guide-link {
+  margin-top: 0.75rem;
+}
+@media (max-width: 720px) {
+  .primary-price-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .primary-price-metrics > .featured-metric {
+    grid-column: 1 / -1;
+  }
+}
+.settings-index {
+  margin-bottom: 1rem;
+}
+.settings-index a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guide-link {
+  margin-bottom: 0.65rem;
+}
+.series-swatch {
+  width: 1.1rem;
+  border-bottom: 2px dashed #3477aa;
+}
+.series-swatch.sell {
+  border-bottom: 2px dotted #8c539d;
+}
+:root[data-theme='dark'] .series-swatch.buy {
+  border-bottom-color: #8ac6f1;
+}
+:root[data-theme='dark'] .series-swatch.sell {
+  border-bottom-color: #d9a8e8;
 }

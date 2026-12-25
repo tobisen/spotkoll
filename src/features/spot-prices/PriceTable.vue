@@ -1,11 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { SpotPriceInterval } from '../../domain/models/energy'
+import type { IntervalEconomics } from '../../domain/economics/prices'
 import { intervalTime, stockholmDate } from '../../domain/spot-prices/time'
 import { levelLabels, priceLevels } from '../../domain/spot-prices/analysis'
 import { usePreferencesStore } from '../../stores/preferences'
 import { priceUnitLabel } from '../../utils/format'
-const props = defineProps<{ intervals: SpotPriceInterval[] }>()
+const props = defineProps<{
+  intervals: SpotPriceInterval[]
+  economics: ReadonlyMap<string, IntervalEconomics>
+  showSpot: boolean
+  showBuy: boolean
+  showSell: boolean
+}>()
+const results = computed(() => [
+  ...(props.showBuy ? [{ label: 'Köppris', key: 'buy' as const }] : []),
+  ...(props.showSell ? [{ label: 'Säljpris', key: 'sell' as const }] : []),
+])
 const settings = usePreferencesStore()
 const sort = ref<'time' | 'price'>('time')
 const descending = ref(false)
@@ -35,7 +46,8 @@ const exactPrice = (value: number) =>
   <div class="table-scroll live-price-table">
     <table>
       <caption>
-        Spotpriser utan moms, skatt eller avgifter. Tider anges i Europe/Stockholm med UTC-offset.
+        Spotpriser före moms och avgifter. Köp- och säljpris beräknas från sparade avtalsuppgifter.
+        Tider anges i Europe/Stockholm med UTC-offset.
       </caption>
       <thead>
         <tr>
@@ -48,6 +60,7 @@ const exactPrice = (value: number) =>
             </button>
           </th>
           <th
+            v-if="showSpot"
             scope="col"
             :aria-sort="sort === 'price' ? (descending ? 'descending' : 'ascending') : 'none'"
           >
@@ -56,8 +69,11 @@ const exactPrice = (value: number) =>
               {{ sort === 'price' ? (descending ? '↓' : '↑') : '↕' }}
             </button>
           </th>
+          <th v-for="result in results" :key="result.key" scope="col">
+            {{ result.label }} ({{ priceUnitLabel(settings.preferences.priceUnit) }})
+          </th>
           <th scope="col">Längd</th>
-          <th scope="col">Prisnivå</th>
+          <th v-if="showSpot" scope="col">Prisnivå</th>
         </tr>
       </thead>
       <tbody>
@@ -67,9 +83,23 @@ const exactPrice = (value: number) =>
               intervalTime(i.startTime)
             }}–{{ intervalTime(i.endTime) }}
           </th>
-          <td>{{ exactPrice(i.priceSekPerKwh) }}</td>
+          <td v-if="showSpot">{{ exactPrice(i.priceSekPerKwh) }}</td>
+          <td v-for="result in results" :key="result.key">
+            {{
+              economics.get(i.id)?.[result.key].total == null
+                ? 'Saknas'
+                : exactPrice(economics.get(i.id)![result.key].total!)
+            }}
+            <small
+              v-if="
+                economics.get(i.id)?.[result.key].estimated &&
+                economics.get(i.id)?.[result.key].total != null
+              "
+              >Uppskattat</small
+            >
+          </td>
           <td>{{ (Date.parse(i.endTime) - Date.parse(i.startTime)) / 60_000 }} min</td>
-          <td>
+          <td v-if="showSpot">
             <span class="level-label" :class="levels(i.priceSekPerKwh)"
               >{{
                 levels(i.priceSekPerKwh) === 'low'

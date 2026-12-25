@@ -14,11 +14,7 @@ Min/max tas över tillgängliga intervall. Tom lista ger inget resultat. Icke-ä
 
 Exempel: −1 SEK/kWh under 15 minuter, 0 under 15 minuter och 2 under en timme ger `(−1×0,25 + 0×0,25 + 2×1) / 1,5 = 1,1666… SEK/kWh`.
 
-## Planerade formler för M3–M5, ännu inte implementerade
-
-Köppris är marginalkostnaden för ytterligare importerad kWh. Varje komponent anger om moms ingår. Normalisera till nettobelopp innan tillämplig moms läggs på respektive komponent; komponenter med inkluderad moms ska inte beskattas en gång till. Energiskatt och giltighetsdatum är konfiguration, inga permanenta konstanter.
-
-Säljpris är spot plus avtalsjustering, nätnytta och övriga ersättningar minus försäljningsavgifter, med användarens relevanta momshantering. Negativ nettoersättning tillåts. Fasta månadsavgifter räknas i uppföljning men aldrig som marginalpris. Effektavgift kräver separat tariffmodell och får inte tyst modelleras som ett vanligt kWh-påslag.
+## Planerade batteriformler för M4–M5
 
 Om laddad energi mäts vid batteriets AC-ingång:
 
@@ -60,3 +56,14 @@ Sortera de visade intervallen efter pris och beräkna tidsviktade kvantiler vid 
 Prisnivåerna gäller det som visas i diagrammet: ett eller båda dygnen. Negativa priser har inga särskilda ekonomiska antaganden; de behandlas som andra reella spotpriser. Gränserna är inte tariff-, moms- eller lönsamhetsgränser. Både text/pilar och färger används, med tabell som alternativ.
 
 Pengar avrundas bara vid presentation. Nyckeltal använder en decimal i öre eller tre i kronor; tabell och tooltip visar upp till åtta decimaler utan mellanavrundning. Ingen ekonomisk batteriberäkning, skatt, momsmodell eller avtalslogik har införts i M2.
+
+## Implementerat i 0.3.0
+
+Alla komponenter anges i SEK/kWh, utom abonnemang (SEK/månad) och effektpris (SEK/kW). Beräkningen använder TypeScript `number` och avrundar vid visning.
+
+- **Köppris** = elhandelns energipris + påslag + övriga rörliga kostnader + rörlig överföring + energiskatt. Mervärdesskatt läggs på respektive kostnad bara när den är angiven exklusive moms. En tidsdifferentierad nätavgift kan ersätta ordinarie överföringspris inom ett dagligt fönster med hela timmar.
+- **Säljpris** = ersättning enligt försäljningsavtal + påslag + nätnytta − avdrag − försäljningsavgifter. För spotavtal multipliceras avtalets spotpris med angiven andel. Nätnyttan kan vara fast eller en fast del plus en andel av kvartspriset. Inklusive utgående moms delas ersättningen med `1 + momssats/100` för nettoersättning. Exklusive moms är det angivna beloppet redan netto. För avdrag och avgifter räknas den angivna betalbara momsen med.
+- **Prisskillnad** = beräknat köppris − beräknat säljpris. Fasta avgifter och effektpris redovisas vid sidan om. Skattereduktion, årlig beskattning och faktisk fakturering ligger utanför marginalpriset.
+- **Kvartspris** kräver ett kvartsvärde för respektive kvart. **Timpris** kräver antingen ett publicerat timvärde eller, om avtalet säger det, medelvärdet av fyra fullständiga kvartar i samma verkliga timme. Timmar över höstens klockomställning hålls isär. **Rörligt månadspris** kräver belopp för den valda månaden. **Fast pris** använder det belopp som avtalats. Om avgifter redan ingår i det angivna elhandelspriset anger användaren uttryckligt noll för motsvarande tillägg.
+- **Datum och underlag.** Den senaste avtalsperiod som börjat vid intervallets start gäller fram till sitt slutdatum eller nästa period. Period utan avtalat startdatum får beräknas preliminärt från första sparade datum. Verifierade nät- och skattevärden kräver matchande profilperiod. Manuella värden har företräde. Okända nödvändiga komponenter gör totalsumman ofullständig. Ett explicit 0 är giltigt även när momssatsen för nollbeloppet är okänd.
+- **Jämförelser.** Köppris kan användas för sammanhängande perioder när varje visat spotintervall har beräkningsunderlag. Den vanliga täckningskontrollen fortsätter gälla. Luckor fylls aldrig i och uppskattade priser märks.

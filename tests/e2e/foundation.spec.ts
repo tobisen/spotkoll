@@ -92,9 +92,9 @@ test('cached app shell and all routes work after an offline reload', async ({ pa
   await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Växjö')
 })
 
-test('keyboard skip link and install help work', async ({ page }) => {
+test('keyboard skip link and install help work', async ({ page, browserName }) => {
   await page.goto('./')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
   await expect(page.getByRole('link', { name: 'Hoppa till innehållet' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('#main-content')).toBeFocused()

@@ -3,6 +3,7 @@ import {
   ChartNoAxesCombined,
   CircleDollarSign,
   House,
+  BookOpen,
   NotebookPen,
   Settings2,
   Sun,
@@ -18,7 +19,12 @@ export const navigation = [
   { path: '/ekonomi', label: 'Ekonomi', icon: CircleDollarSign },
   { path: '/energilogg', label: 'Energilogg', icon: NotebookPen },
   { path: '/installningar', label: 'Inställningar', icon: Settings2 },
+  { path: '/hjalp', label: 'Hjälp & guide', icon: BookOpen },
 ] as const
+
+export const mobileNavigation = navigation.filter(({ path }) =>
+  ['/', '/elpriser', '/batteri', '/hjalp'].includes(path),
+)
 
 export const plannedFeatures = {
   '/elpriser': {
@@ -71,19 +77,6 @@ export const plannedFeatures = {
       'Dag, vecka, månad och egna datumintervall',
       'Tidsviktad statistik med datatäckning',
       'Heatmap och historiska simuleringar',
-    ],
-  },
-  '/ekonomi': {
-    title: 'Ekonomi',
-    eyebrow: 'Hela bilden av din el',
-    description:
-      'Följ registrerade kostnader och intäkter med en tydlig skillnad mellan verkliga och simulerade resultat.',
-    milestone: 'Milestone 3 och 8',
-    version: '0.3.0 / 0.8.0',
-    details: [
-      'Köp- och säljpris från ditt elavtal',
-      'Fasta och rörliga kostnader var för sig',
-      'Uppföljning utan dubbelräknade besparingar',
     ],
   },
   '/energilogg': {

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-25",
+  "source": "https://www.skatteverket.se/elskatt",
+  "vatPercent": 25,
+  "profiles": [
+    { "from": "2026-01-01", "through": "2026-12-31", "standard": 0.36, "reduced": 0.264 },
+    { "from": "2027-01-01", "through": "2027-12-31", "standard": 0.362, "reduced": 0.266 }
+  ]
+}

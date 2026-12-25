@@ -1,0 +1,226 @@
+import { z } from 'zod'
+import { validDate } from '../spot-prices/time'
+
+const date = z.string().refine(validDate)
+const text = z.string().trim().max(100)
+const quality = z.enum(['manual', 'estimated'])
+const measure = (value: z.ZodNumber) => z.object({ amount: value, quality }).nullable()
+const positive = measure(z.number().nonnegative())
+const percent = measure(z.number().min(0).max(100))
+export const vatSchema = z.object({
+  mode: z.enum(['included', 'excluded', 'none']),
+  percent: z.number().min(0).max(100),
+})
+export const chargeSchema = z.object({ amount: z.number(), quality, vat: vatSchema.nullable() })
+const charge = chargeSchema.nullable()
+const nonnegativeCharge = charge.refine((value) => !value || value.amount >= 0)
+export type Charge = z.infer<typeof chargeSchema>
+export type Vat = z.infer<typeof vatSchema>
+export type Measure = NonNullable<z.infer<typeof positive>>
+
+export const retailSchema = z.object({
+  provider: text,
+  model: z.enum(['unknown', 'quarter', 'hour', 'monthly', 'fixed', 'other']),
+  hourlyModel: z.enum(['unknown', 'published', 'average']),
+  marketVat: vatSchema.nullable(),
+  markup: nonnegativeCharge,
+  other: nonnegativeCharge,
+  monthlyFee: nonnegativeCharge,
+  fixedPrice: charge,
+  monthlyPrice: charge,
+  monthlyMonth: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .nullable(),
+})
+
+export const networkSchema = z.object({
+  provider: text,
+  region: text,
+  subscription: text,
+  fuse: measure(z.number().int().positive()),
+  profile: z.boolean(),
+  transfer: nonnegativeCharge,
+  monthlyFee: nonnegativeCharge,
+  tax: nonnegativeCharge,
+  taxProfile: z.enum(['manual', 'standard', 'reduced']),
+  timeModel: z.enum(['unknown', 'flat', 'daily', 'other']),
+  timeStart: z.number().int().min(0).max(23).nullable(),
+  timeEnd: z.number().int().min(0).max(23).nullable(),
+  timeTransfer: nonnegativeCharge,
+  demandFee: nonnegativeCharge,
+  demandTerms: text,
+})
+
+export const exportSchema = z.object({
+  buyer: text,
+  model: z.enum(['unknown', 'quarter', 'hour', 'fixed', 'other']),
+  hourlyModel: z.enum(['unknown', 'published', 'average']),
+  spotPercent: positive,
+  marketVat: vatSchema.nullable(),
+  markup: nonnegativeCharge,
+  deduction: nonnegativeCharge,
+  fixedPrice: charge,
+  gridBenefitModel: z.enum(['unknown', 'fixed', 'spot']),
+  gridBenefit: charge,
+  gridBenefitPercent: positive,
+  fees: nonnegativeCharge,
+  taxNotes: text,
+})
+
+const periodSchema = z
+  .object({
+    from: date.nullable(),
+    observedFrom: date.nullable(),
+    through: date.nullable(),
+    retail: retailSchema,
+    network: networkSchema,
+    export: exportSchema,
+  })
+  .refine((value) => !value.from || !value.through || value.from <= value.through)
+export type Contract = z.infer<typeof periodSchema>
+
+const batterySchema = z
+  .object({
+    manufacturer: text,
+    model: text,
+    nominal: positive,
+    usable: positive,
+    chargePower: positive,
+    dischargePower: positive,
+    minSoc: percent,
+    maxSoc: percent,
+    efficiencyModel: z.enum(['roundTrip', 'separate']),
+    chargeEfficiency: measure(z.number().positive().max(100)),
+    dischargeEfficiency: measure(z.number().positive().max(100)),
+    roundTrip: measure(z.number().positive().max(100)),
+    wear: positive,
+    currentSoc: percent,
+  })
+  .refine(
+    (value) =>
+      (!value.minSoc || !value.maxSoc || value.minSoc.amount <= value.maxSoc.amount) &&
+      (!value.nominal || !value.usable || value.usable.amount <= value.nominal.amount),
+  )
+
+const panelSchema = z.object({
+  capacity: positive,
+  count: measure(z.number().int().positive()),
+  watts: positive,
+  orientation: text,
+  tilt: measure(z.number().min(0).max(90)),
+  inverter: positive,
+  losses: percent,
+})
+const householdSchema = z.object({
+  yearly: positive,
+  daily: positive,
+  pattern: z.enum(['unknown', 'even', 'morningEvening', 'daytime']),
+})
+
+export const homeSettingsSchema = z.object({
+  schemaVersion: z.literal(1),
+  contracts: z
+    .array(periodSchema)
+    .min(1)
+    .refine((values) => {
+      const dates = values.map(({ from }) => from)
+      return new Set(dates).size === dates.length
+    }),
+  battery: batterySchema,
+  panels: z.array(panelSchema).max(30),
+  household: householdSchema,
+  guide: z.object({ step: z.number().int().min(0).max(6), complete: z.boolean() }),
+})
+export type HomeSettings = z.infer<typeof homeSettingsSchema>
+export type Panel = z.infer<typeof panelSchema>
+
+export function emptyPanel(): Panel {
+  return {
+    capacity: null,
+    count: null,
+    watts: null,
+    orientation: '',
+    tilt: null,
+    inverter: null,
+    losses: null,
+  }
+}
+
+export function emptyContract(): Contract {
+  return {
+    from: null,
+    observedFrom: null,
+    through: null,
+    retail: {
+      provider: '',
+      model: 'unknown',
+      hourlyModel: 'unknown',
+      marketVat: null,
+      markup: null,
+      other: null,
+      monthlyFee: null,
+      fixedPrice: null,
+      monthlyPrice: null,
+      monthlyMonth: null,
+    },
+    network: {
+      provider: '',
+      region: '',
+      subscription: '',
+      fuse: null,
+      profile: false,
+      transfer: null,
+      monthlyFee: null,
+      tax: null,
+      taxProfile: 'manual',
+      timeModel: 'unknown',
+      timeStart: null,
+      timeEnd: null,
+      timeTransfer: null,
+      demandFee: null,
+      demandTerms: '',
+    },
+    export: {
+      buyer: '',
+      model: 'unknown',
+      hourlyModel: 'unknown',
+      spotPercent: null,
+      marketVat: null,
+      markup: null,
+      deduction: null,
+      fixedPrice: null,
+      gridBenefitModel: 'unknown',
+      gridBenefit: null,
+      gridBenefitPercent: null,
+      fees: null,
+      taxNotes: '',
+    },
+  }
+}
+
+export function emptyHome(): HomeSettings {
+  return {
+    schemaVersion: 1,
+    contracts: [emptyContract()],
+    battery: {
+      manufacturer: '',
+      model: '',
+      nominal: null,
+      usable: null,
+      chargePower: null,
+      dischargePower: null,
+      minSoc: null,
+      maxSoc: null,
+      efficiencyModel: 'roundTrip',
+      chargeEfficiency: null,
+      dischargeEfficiency: null,
+      roundTrip: null,
+      wear: null,
+      currentSoc: null,
+    },
+    panels: [],
+    household: { yearly: null, daily: null, pattern: 'unknown' },
+    guide: { step: 0, complete: false },
+  }
+}

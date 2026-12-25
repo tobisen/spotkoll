@@ -14,7 +14,8 @@ import {
   Sun,
   X,
 } from '@lucide/vue'
-import { navigation } from '../../app/navigation'
+import { appVersion } from '../../app/version'
+import { mobileNavigation, navigation } from '../../app/navigation'
 import { usePreferencesStore } from '../../stores/preferences'
 import PwaStatus from './PwaStatus.vue'
 
@@ -29,7 +30,9 @@ const themes = {
   dark: { label: 'Mörkt', icon: Moon },
 }
 const theme = computed(() => themes[store.preferences.theme])
-const moreActive = computed(() => navigation.slice(3).some((item) => item.path === route.path))
+const moreActive = computed(() =>
+  navigation.some((item) => item.path === route.path && !mobileNavigation.includes(item)),
+)
 function cycleTheme() {
   const next = { system: 'light', light: 'dark', dark: 'system' } as const
   void store.save({ ...store.preferences, theme: next[store.preferences.theme] })
@@ -91,7 +94,9 @@ watch(
             aria-hidden="true"
           />
         </button>
-        <div class="version"><span>Solsmart</span><span>v0.2.0</span></div>
+        <div class="version">
+          <span>Solsmart</span><span>v{{ appVersion }}</span>
+        </div>
       </div>
     </aside>
 
@@ -136,14 +141,14 @@ watch(
         <span
           ><span class="footer-dot" aria-hidden="true"></span>Din energi. Dina data. Din
           kontroll.</span
-        ><span>Utvecklingsversion · Milestone 2</span>
+        ><span>Utvecklingsversion · Milestone 3</span>
       </footer>
     </div>
   </div>
 
   <nav class="mobile-nav" aria-label="Mobilnavigation">
     <RouterLink
-      v-for="item in navigation.slice(0, 3)"
+      v-for="item in mobileNavigation"
       :key="item.path"
       :to="item.path"
       exact-active-class="active"
