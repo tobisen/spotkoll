@@ -1,140 +1,209 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { Bar } from 'vue-chartjs'
+import { computed, ref, watch } from 'vue'
+import { Line } from 'vue-chartjs'
 import {
-  BarElement,
-  CategoryScale,
   Chart as ChartJS,
+  LineElement,
+  PointElement,
   LinearScale,
   Tooltip,
+  Filler,
   type ChartOptions,
+  type Plugin,
+  type ChartData,
 } from 'chart.js'
 import type { SpotPriceInterval } from '../../domain/models/energy'
-import { formatPrice, priceUnitLabel, stockholmTime } from '../../utils/format'
 import { usePreferencesStore } from '../../stores/preferences'
 import { resolvedTheme } from '../../composables/useTheme'
-
-ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip)
-const props = defineProps<{ intervals: SpotPriceInterval[]; exampleTime?: string }>()
-const store = usePreferencesStore()
-const showTable = ref(false)
-const unit = computed(() => store.preferences.priceUnit)
-const price = (value: number) => value * (unit.value === 'ore' ? 100 : 1)
-const data = computed(() => ({
-  labels: props.intervals.map((i) => stockholmTime(i.startTime)),
-  datasets: [
-    {
-      label: `Demopris (${priceUnitLabel(unit.value)})`,
-      data: props.intervals.map((i) => price(i.priceSekPerKwh)),
-      backgroundColor: props.intervals.map((i) =>
-        i.startTime === props.exampleTime
-          ? '#176044'
-          : i.priceSekPerKwh < 0
-            ? '#3d8d85'
-            : i.priceSekPerKwh < 0.35
-              ? '#8bb79c'
-              : i.priceSekPerKwh < 0.65
-                ? '#d9b866'
-                : '#c88770',
-      ),
-      borderRadius: 4,
-      maxBarThickness: 26,
-      barPercentage: 0.75,
-      categoryPercentage: 0.95,
-    },
-  ],
-}))
-const options = computed<ChartOptions<'bar'>>(() => {
-  const dark = resolvedTheme.value === 'dark'
-  const text = dark ? '#b1c2b9' : '#63756b'
+import { priceUnitLabel, stockholmTime } from '../../utils/format'
+import { intervalTime, stockholmDate } from '../../domain/spot-prices/time'
+import { levelLabels, priceLevels } from '../../domain/spot-prices/analysis'
+import PriceTable from '../../features/spot-prices/PriceTable.vue'
+ChartJS.register(LineElement, PointElement, LinearScale, Tooltip, Filler)
+const props = withDefaults(
+  defineProps<{ intervals: SpotPriceInterval[]; now?: number; tableInitiallyOpen?: boolean }>(),
+  { now: 0, tableInitiallyOpen: false },
+)
+const chartRef = ref<{ chart: ChartJS<'line'> | null } | null>(null)
+watch(
+  () => props.now,
+  () => chartRef.value?.chart?.draw(),
+  { flush: 'post' },
+)
+const settings = usePreferencesStore()
+const showTable = ref(props.tableInitiallyOpen)
+const unit = computed(() => settings.preferences.priceUnit)
+const factor = computed(() => (unit.value === 'ore' ? 100 : 1))
+const level = computed(() => priceLevels(props.intervals))
+interface ChartPoint {
+  x: number
+  y: number
+  interval?: SpotPriceInterval
+}
+const points = computed<ChartPoint[]>(() => {
+  const result: ChartPoint[] = []
+  for (const i of [...props.intervals].sort(
+    (a, b) => Date.parse(a.startTime) - Date.parse(b.startTime),
+  )) {
+    const start = Date.parse(i.startTime),
+      end = Date.parse(i.endTime)
+    if (result.length && result.at(-1)!.x < start)
+      result.push({ x: result.at(-1)!.x + 1, y: Number.NaN })
+    result.push(
+      { x: start, y: i.priceSekPerKwh * factor.value, interval: i },
+      { x: end, y: i.priceSekPerKwh * factor.value, interval: i },
+    )
+  }
+  return result
+})
+const data = computed<ChartData<'line', ChartPoint[]>>(() => {
+  const palette =
+    resolvedTheme.value === 'dark'
+      ? { low: '#69b693', normal: '#d5af5d', high: '#df9b86' }
+      : { low: '#398268', normal: '#a37b27', high: '#ba624d' }
   return {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: (item) =>
-            `${formatPrice(Number(item.raw) / (unit.value === 'ore' ? 100 : 1), unit.value)} ${priceUnitLabel(unit.value)} · demo`,
-        },
+    datasets: [
+      {
+        label: 'Spotpris',
+        data: points.value,
+        parsing: false,
+        stepped: 'after',
+        spanGaps: false,
+        fill: 'origin',
+        backgroundColor: '#78978810',
+        borderColor: '#8a998e',
+        borderWidth: 1,
+        pointRadius: 0,
       },
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        border: { display: false },
-        ticks: {
-          color: text,
-          autoSkip: true,
-          maxTicksLimit: 9,
-          maxRotation: 0,
-          font: { size: 11 },
-        },
-      },
-      y: {
-        beginAtZero: true,
-        border: { display: false },
-        grid: { color: dark ? '#2b3c33' : '#edf1ee' },
-        ticks: { color: text, maxTicksLimit: 5, padding: 10, font: { size: 11 } },
-      },
-    },
+      ...(['low', 'normal', 'high'] as const).map((kind) => ({
+        label: levelLabels[kind],
+        data: points.value.map((p) => ({
+          ...p,
+          y: p.interval && level.value(p.interval.priceSekPerKwh) === kind ? p.y : Number.NaN,
+        })),
+        parsing: false as const,
+        stepped: 'after' as const,
+        spanGaps: false,
+        borderColor: palette[kind],
+        backgroundColor: palette[kind],
+        borderWidth: 2,
+        pointRadius: kind === 'high' ? 2 : 1,
+        pointStyle:
+          kind === 'high'
+            ? ('triangle' as const)
+            : kind === 'low'
+              ? ('circle' as const)
+              : ('rect' as const),
+        fill: false,
+      })),
+    ],
   }
 })
+const options = computed<ChartOptions<'line'>>(() => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  interaction: { intersect: false, mode: 'index', axis: 'x' },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      filter: (item) => item.datasetIndex > 0 && Number.isFinite((item.raw as ChartPoint).y),
+      callbacks: {
+        title: (items) => {
+          const i = (items[0]?.raw as ChartPoint | undefined)?.interval
+          return i
+            ? `${stockholmDate(Date.parse(i.startTime))} · ${intervalTime(i.startTime)}–${intervalTime(i.endTime)}`
+            : ''
+        },
+        label: (item) => {
+          const i = (item.raw as ChartPoint).interval
+          return i
+            ? `${new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 8 }).format(i.priceSekPerKwh * factor.value)} ${priceUnitLabel(unit.value)} · ${levelLabels[level.value(i.priceSekPerKwh)]}`
+            : ''
+        },
+      },
+    },
+  },
+  scales: {
+    x: {
+      type: 'linear',
+      grid: { display: false },
+      border: { display: false },
+      afterBuildTicks: (scale) => {
+        const step = (scale.max - scale.min > 25 * 3_600_000 ? 6 : 3) * 3_600_000
+        const ticks = []
+        for (let value = scale.min; value <= scale.max; value += step) ticks.push({ value })
+        if (ticks.at(-1)?.value !== scale.max) ticks.push({ value: scale.max })
+        scale.ticks = ticks
+      },
+      ticks: {
+        color: resolvedTheme.value === 'dark' ? '#b1c2b9' : '#63756b',
+        maxTicksLimit: 7,
+        maxRotation: 0,
+        callback: (value) => {
+          const iso = new Date(Number(value)).toISOString()
+          return points.value.at(-1)!.x - points.value[0]!.x > 25 * 3_600_000
+            ? `${stockholmDate(Number(value)).slice(5)} ${stockholmTime(iso)}`
+            : stockholmTime(iso)
+        },
+      },
+      min: points.value[0]?.x,
+      max: points.value.at(-1)?.x,
+    },
+    y: {
+      border: { display: false },
+      grid: { color: resolvedTheme.value === 'dark' ? '#32473a' : '#e5ece6' },
+      ticks: { color: resolvedTheme.value === 'dark' ? '#b1c2b9' : '#63756b', maxTicksLimit: 6 },
+    },
+  },
+}))
+const currentTime: Plugin<'line'> = {
+  id: 'current-time',
+  afterDraw(chart) {
+    const x = chart.scales.x
+    if (!x || props.now < x.min || props.now > x.max) return
+    const pixel = x.getPixelForValue(props.now)
+    const { ctx, chartArea } = chart
+    ctx.save()
+    ctx.strokeStyle = resolvedTheme.value === 'dark' ? '#c1e0ca' : '#244f38'
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([4, 4])
+    ctx.beginPath()
+    ctx.moveTo(pixel, chartArea.top)
+    ctx.lineTo(pixel, chartArea.bottom)
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = ctx.strokeStyle
+    ctx.font = '12px sans-serif'
+    ctx.textAlign = pixel > chartArea.right - 30 ? 'right' : 'left'
+    ctx.fillText('Nu', pixel + (pixel > chartArea.right - 30 ? -5 : 5), chartArea.top + 13)
+    ctx.restore()
+  },
+}
 </script>
-
 <template>
-  <div class="chart-unit">{{ priceUnitLabel(unit) }} · demodata</div>
-  <div class="price-chart">
-    <Bar
+  <div class="chart-legend live-legend">
+    <span><i class="legend-dot low"></i>↓ Lågt</span
+    ><span><i class="legend-dot medium"></i>– Normalt</span
+    ><span><i class="legend-dot high"></i>↑ Högt</span
+    ><span class="example-marker">Relativt visade priser</span>
+  </div>
+  <div class="chart-unit">{{ priceUnitLabel(unit) }} · utan moms och avgifter</div>
+  <div class="price-chart live-chart">
+    <Line
+      ref="chartRef"
       :data="data"
       :options="options"
+      :plugins="[currentTime]"
       role="img"
-      aria-label="Stapeldiagram med syntetiska spotpriser. Alla värden finns även i pristabellen."
+      aria-label="Spotpriser över faktisk tid. En streckad linje markerar nu. Luckor visas som avbrott. Exakta tider och värden finns i pristabellen."
     />
   </div>
   <div class="chart-bottom">
-    <span class="small muted">Timintervall · Europe/Stockholm</span
-    ><button
-      class="text-link"
-      :aria-expanded="showTable"
-      aria-controls="price-table"
-      @click="showTable = !showTable"
-    >
+    <span class="small muted">Svensk tid · streckad linje = nu</span
+    ><button class="text-link" :aria-expanded="showTable" @click="showTable = !showTable">
       {{ showTable ? 'Dölj pristabell' : 'Visa som tabell' }}
     </button>
   </div>
-  <div v-if="showTable" id="price-table" class="table-scroll">
-    <table>
-      <caption>
-        Exempelpriser – syntetiska demodata, inte verkliga spotpriser
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Intervall</th>
-          <th scope="col">{{ priceUnitLabel(unit) }}</th>
-          <th scope="col">Prisnivå i exemplet</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="interval in intervals" :key="interval.id">
-          <th scope="row">
-            {{ stockholmTime(interval.startTime) }}–{{ stockholmTime(interval.endTime) }}
-          </th>
-          <td>{{ formatPrice(interval.priceSekPerKwh, unit) }}</td>
-          <td>
-            {{
-              interval.priceSekPerKwh < 0
-                ? 'Negativt'
-                : interval.priceSekPerKwh < 0.35
-                  ? 'Lågt'
-                  : interval.priceSekPerKwh < 0.65
-                    ? 'Mellan'
-                    : 'Högt'
-            }}{{ interval.startTime === exampleTime ? ' · exempeltid' : '' }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <PriceTable v-if="showTable" :intervals="intervals" />
 </template>

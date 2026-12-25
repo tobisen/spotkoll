@@ -24,7 +24,8 @@ async function update() {
 <template>
   <div v-if="!online" class="notice offline-notice" role="status">
     <WifiOff :size="17" aria-hidden="true" /><span
-      >Du är offline. Det sparade appskalet och dina lokala inställningar är tillgängliga.</span
+      >Du är offline. Appskalet och lokala inställningar finns kvar. Priser visas för tidigare
+      hämtade datum om de har sparats på enheten.</span
     >
   </div>
   <div v-if="registrationFailed" class="notice warning-notice" role="status">

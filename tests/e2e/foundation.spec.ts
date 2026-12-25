@@ -1,19 +1,17 @@
 import { expect, test } from '@playwright/test'
+import { mockPrices } from './helpers'
+test.beforeEach(async ({ page }) => mockPrices(page))
 
-test('first visit shows an explicitly labelled demo with an accessible price table', async ({
-  page,
-}) => {
+test('first visit shows real-source prices with an accessible price table', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
-  await expect(
-    page.getByText('Alla priser och energivärden nedan är påhittade demodata.'),
-  ).toBeVisible()
+  await expect(page.getByText('Verkliga spotpriser', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Visa som tabell' }).click()
   await expect(page.getByRole('table')).toBeVisible()
-  await page.getByRole('button', { name: '16 juni', exact: true }).click()
-  await expect(page.getByRole('cell', { name: 'Negativt', exact: true }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Dölj demodata' }).click()
-  await expect(page.getByRole('heading', { name: 'Redo för verkliga data' })).toBeVisible()
+  await expect(page.getByRole('row')).toHaveCount(97)
+  await page.getByRole('button', { name: 'Imorgon', exact: true }).click()
+  await expect(page.getByText('Negativt', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('table')).toContainText('2026-12-26')
 })
 
 test('saves preferences, changes units and survives reload', async ({ page }) => {
@@ -89,7 +87,7 @@ test('cached app shell and all routes work after an offline reload', async ({ pa
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Du är offline')
+  await expect(page.getByRole('status').filter({ hasText: 'Du är offline' })).toBeVisible()
   await page.goto('./#/installningar')
   await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Växjö')
 })

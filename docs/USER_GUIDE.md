@@ -1,35 +1,47 @@
-# Kom igång med Solsmart
+# Använd Solsmart 0.2.0
 
-Solsmart hjälper dig att få en överblick över din energi. Version 0.1.0 är en förhandsvisning: **alla priser och energivärden i översikten är påhittade exempel**. Använd dem inte för att besluta när du ska ladda eller sälja el.
+Solsmart visar spotpriser för ditt elområde. **Spotpris är inte hela ditt elpris.** Moms, skatt, elhandelspåslag och nätavgifter tillkommer. Appen styr ingen utrustning och ger ännu inga optimerade batteristrategier.
 
-## Hitta i appen
+## Översikt
 
-På dator finns menyn till vänster. På mobil finns Översikt, Elpriser och Batteri längst ned. Välj Mer för Solprognos, Historik, Ekonomi, Energilogg och Inställningar. De planerade funktionerna beskriver vad som kommer och innehåller ännu inga verkliga data.
+Välj ditt elområde högst upp. SE4 är förvalt. Nyckeltalen visar aktuellt spotpris, nästa tillgängliga intervall, dagens tidsviktade medelpris och morgondagens medelpris om det är publicerat.
 
-## Utforska översikten
+Diagrammet kan visa Idag, Imorgon eller Båda. En streckad linje markerar nu. Tiderna är svenska. För muspekaren över diagrammet för exakt pris och tidsintervall. Välj Visa som tabell för samma värden i text med datum, tidszonens offset och intervallängd. Mobilens tabell kan rullas i sidled.
 
-Översikten visar ett exempel med spotpris, tidsviktat medelpris, solproduktion och batterinivå. Växla mellan två exempeldygn i diagrammet. Välj Visa som tabell om du vill läsa varje intervall i text. Text beskriver prisnivån så att du inte behöver tolka färgerna. Dölj demodata ger ett tomläge utan påhittade energivärden.
+Grönt/↓ betyder lägre pris relativt de visade priserna, orange/– normalt och rött/↑ högre. Det är ingen garanti om låg faktisk elkostnad. Negativa spotpriser stöds men innebär inte automatiskt att du får betalt för hela ditt elköp.
 
-Exempeltiden är alltid 14:00 och exempeldatumen är 15–16 juni 2026. Det är inte dagens priser eller din verkliga batterinivå. Ingen uppdateringsknapp för livepriser finns förrän M2.
+Dagens billigaste och dyraste sammanhängande timme visas längre ned, tillsammans med skillnaden och nästa intervall med lägre spotpris. Dagens perioder kan redan ha passerat. Jämförelserna beaktar inte ditt elavtal, batteriförluster eller förbrukning.
 
-## Anpassa appen
+## Elpriser och historiska datum
 
-Öppna Inställningar. Ange anläggningens namn, ort och elområde. Växjö och SE4 är förvalda. Välj kronor eller öre per kWh och ljust, mörkt eller systemets färgtema. Tryck Spara inställningar. Ett meddelande visar om uppgifterna sparades på enheten. Temaknappen högst upp växlar också mellan teman och sparar valet direkt.
+Öppna Elpriser. Välj datum eller använd Igår, Idag och Imorgon. Förflutna datum hämtas från samma källa när de finns tillgängliga. Historisk täckning är inte garanterad för varje dag.
 
-Elområdet påverkar framtida livehämtning, men ändrar inte demodatan. Batteri, solpaneler, avtal och förbrukningsprofil kommer senare.
+Pristabellen är öppen från början. Tryck på Tid eller Pris för att sortera, och tryck igen för motsatt ordning. Välj en, två, tre eller fyra timmar under Periodlängd för att jämföra sammanhängande perioder. En period går aldrig över ett hål i prisdata. Tidslängden är verklig förfluten tid även när klockan ställs om.
 
-## Installera
+## Uppdatering och saknade priser
 
-Öppna appen online först. Välj Installera appen för hjälp. På iPhone/iPad använder du Safari → Dela → Lägg till på hemskärmen. På Android använder du webbläsarens meny → Installera app eller Lägg till på startskärmen. På dator med Chrome/Edge väljer du installationsikonen i adressfältet eller webbläsarens meny.
+Uppdatera data hämtar på nytt. Knappen visar när hämtning pågår. Appen kontrollerar också vid start, områdesbyte, återgång till appen och efter 15 minuter medan den är aktiv. Täta tryck inom tio sekunder gör inte upprepade anrop.
 
-Installationen behöver HTTPS eller localhost och en webbläsare med stöd för PWA. Menynamn kan variera. Ett saknat installationsalternativ betyder inte att webbversionen är oanvändbar.
+Datakälla, datadatum och senaste lyckade hämtning visas nära priserna. Efter 15 minuter märks äldre hämtning med Behöver uppdateras. Saknas en del intervall visas täckningen; medelvärdet gäller då bara tillgängliga priser.
 
-## Utan internet och vid uppdatering
+Morgondagens priser visas först när de publicerats. Saknas de står det uttryckligen. Inga uppskattningar eller demopriser ersätter saknad data.
 
-Efter ett första lyckat onlinebesök sparas appskalet för offlineanvändning. Dina sparade inställningar finns kvar. Appen visar ett offlinemeddelande när webbläsaren saknar anslutning. Den här versionen har inga cachade verkliga elpriser.
+## Utan internet
 
-När en ny appversion är tillgänglig visas ett meddelande. Spara först eventuella ändringar och välj Uppdatera appen, eller välj Senare. Uppdateringen tar inte bort sparade inställningar. Appen hämtar inte schemalagda data när den är stängd.
+Efter ett lyckat onlinebesök fungerar appskalet offline. Tidigare sparade spotpriser och inställningar kan läsas. Du kan bara se datum och områden som tidigare hämtats på just den enheten. Utan sparade priser visas ett tomläge. Gamla priser visas med sitt faktiska datum, inte som dagens priser.
 
-## Dina uppgifter
+## Inställningar och integritet
 
-Ingen inloggning behövs och ingen telemetri används. Uppgifter sparas i just den här webbläsaren och synkroniseras inte mellan mobil och dator. Om du rensar webbläsardata kan uppgifterna försvinna. Om lagring blockeras visar appen en varning och dina ändringar gäller bara under besöket. Full backup och återställning kommer i M8.
+Inställningar innehåller anläggningsnamn, ort, elområde, färgtema och prisenhet. Välj Spara inställningar. Elområdet och prisenheten kan också ändras direkt i prisvyerna. Ort hämtar inga koordinater och ändrar inte elområdet automatiskt.
+
+Data stannar i den här webbläsaren och synkroniseras inte. Rensad webbläsardata kan ta bort allt. Backup tillkommer i M8. Om lagring blockeras varnar appen och använder giltiga priser i minnet.
+
+## Installera och uppdatera appen
+
+Välj Installera appen för hjälp. iPhone/iPad: Safari → Dela → Lägg till på hemskärmen. Android: webbläsarens meny → Installera app eller Lägg till på startskärmen. Chrome/Edge på dator: installationsikonen i adressfältet eller menyn. Besök sidan online först; stöd och menytexter varierar.
+
+När en ny appversion finns visas ett meddelande. Spara först ändringar och välj Uppdatera appen eller Senare. Sparad lokal data behålls. Appen hämtar inte själv data i bakgrunden när den är stängd.
+
+## Kommande funktioner
+
+Batteri, Solprognos, Historik, Ekonomi och Energilogg visar tills vidare tydliga informationsvyer. Nästa milestone lägger till konfiguration och ekonomiska beräkningar från ditt avtal.

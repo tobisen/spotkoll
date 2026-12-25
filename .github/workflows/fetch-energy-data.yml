@@ -1,0 +1,65 @@
+name: Fetch public energy data
+
+on:
+  schedule:
+    # UTC: includes 13:17 Swedish time in both winter (12 UTC) and summer (11 UTC).
+    - cron: '17 5,11,12,13,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Same lock as ordinary Pages deployments. Data cannot replace an app concurrently.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Restore last successful snapshots
+        run: node scripts/download-artifact.mjs fetch-energy-data.yml energy-data price-snapshot optional
+      - name: Fetch and validate today's and tomorrow's SE1–SE4 prices
+        run: node scripts/fetch-prices.ts price-snapshot/data/prices
+      - name: Download last successfully published application (no rebuild)
+        run: node scripts/download-artifact.mjs deploy.yml solsmart-app site required
+      - name: Add validated public files without removing application resources
+        run: |
+          mkdir -p site/data/prices
+          cp price-snapshot/data/prices/*.json site/data/prices/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energy-data
+          path: price-snapshot
+          retention-days: 7
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

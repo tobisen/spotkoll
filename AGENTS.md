@@ -29,4 +29,4 @@ En feature är klar när kontroller passerar, dokumentationen är uppdaterad, be
 
 Conventional Commits, små självständiga ändringar. Base path, manifest och service worker ska alla fungera under `/spotkoll/`. Hash-routing används för Pages.
 
-Den aktuella leveransen stannar vid Milestone 1 för granskning. Publicera inte appen eller pusha utan uttryckligt godkännande. Backlog får skapas i befintligt GitHub-repository enligt uppdraget.
+Milestone 1 är godkänd och push/merge/publicering av 0.1.0 är uttryckligen auktoriserad. Aktuell utveckling är M2 på `feat/milestone-2-spot-prices`; stanna efter M2 för granskning före M3. M2 får förberedas som PR men ska inte mergas eller publiceras före granskning. Ändra inte synlighet eller kringgå skyddsregler.
