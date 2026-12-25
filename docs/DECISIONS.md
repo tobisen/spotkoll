@@ -103,3 +103,7 @@ Scenarioval hålls i vyn under besöket. Den kompatibla utökningen av hushålls
 M4:s intervallredovisning använder samma energiberäkning för tabell, dygn och scenarionetto. Underlaget behåller absoluta start- och sluttider, separata energi- och prisfält samt märkningen `dataKind: simulated`. Hushållseffekten gäller hela de visade dygnen för att ge en jämförbar referens utan batteri. Ursprungliga inställningar och lagringsschema berörs inte av redovisningen.
 
 För M6 och M8 planeras jämförelse mellan manuella strategier och Emaldo AI på samma tidsintervall, med källhänvisningar och tydlig åtskillnad mellan uppmätt och simulerad energi. Sådan uppföljning behöver verkliga mätserier, strategiidentitet, datatäckning och jämförbara start- och slutnivåer. M4:s beräknade intervall blir underlag för den simulerade sidan. Insamling och import hör till de senare milstolparna.
+
+## M5
+
+Rekommendationen söker ett lönsamt par av kommande prisintervall och verifierar det med M4-simulatorn mot vila med samma slutnivå. Förbrukning uppskattas jämnt över dygnet. Försäljning av nätladdad el är ett separat villkorat alternativ. Ingen automatisk styrning eller solprognos används.

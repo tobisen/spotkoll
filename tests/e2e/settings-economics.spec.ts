@@ -63,7 +63,7 @@ test('guide skips unknown steps and resumes after reload', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Öppna installationsguiden' })).toBeVisible()
 })
 
-test('@critical verified network prices and explicit zero reach prices view after reload', async ({
+test('verified network prices and explicit zero reach prices view after reload', async ({
   page,
 }) => {
   await page.goto('./#/installningar')
@@ -169,7 +169,7 @@ test('@critical restoring the installation asks first and preserves earlier sett
   await expect(markup).toHaveValue('0.12')
 })
 
-test('@critical solar offer and roof groups can be edited independently', async ({ page }) => {
+test('solar offer and roof groups can be edited independently', async ({ page }) => {
   await page.goto('./#/installningar?del=solpaneler')
   const solar = page.getByRole('group', { name: 'Solpaneler', exact: true })
   const total = solar.getByLabel('Totalt antal paneler, st', { exact: true })

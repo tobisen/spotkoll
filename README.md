@@ -4,7 +4,7 @@ En personlig energi-PWA för en villaägares anläggning med solpaneler och batt
 
 [Den publicerade appen](https://tobisen.github.io/spotkoll/) kör **0.3.0 / Milestone 3**. [M2:s driftsverifiering](docs/RELEASE_0.2.0.md) dokumenterar uppgraderingen, riktiga prisfiler och offline.
 
-M4 / 0.4.0 förbereds för granskning med manuell batterisimulator, energibalans och jämförelse mellan egen användning och försäljning.
+M4 / 0.4.0 är publicerad. M5 / 0.5.0 förbereds för granskning med batterirekommendationer för manuell användning.
 
 ## Funktioner i 0.3.0
 

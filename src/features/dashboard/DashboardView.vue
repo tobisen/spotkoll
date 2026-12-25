@@ -8,6 +8,7 @@ import {
   Sun,
   ChartNoAxesCombined,
 } from '@lucide/vue'
+import BatteryRecommendation from './BatteryRecommendation.vue'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import PriceBreakdown from '../economics/PriceBreakdown.vue'
 import { useEconomics } from '../../composables/useEconomics'
@@ -72,6 +73,7 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     </div>
     <span class="tag">Verkliga spotpriser</span>
   </header>
+  <BatteryRecommendation />
   <PriceControls />
   <section class="metrics-grid live-metrics current-price-metrics" aria-label="Aktuella priser">
     <article class="metric-card featured-metric">
@@ -287,7 +289,7 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     <p class="price-disclaimer muted">
       Detta är prisbaserade jämförelser, inte optimerade batteristrategier. Verklig lönsamhet beror
       på elavtal, avgifter, förluster, slitage och förbrukning. Solprognos och batteriberäkningar
-      kommer senare.
+      har egna antaganden.
     </p>
   </section>
   <p class="attribution">
