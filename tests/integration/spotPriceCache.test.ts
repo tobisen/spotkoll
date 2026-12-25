@@ -13,7 +13,7 @@ const open = () => {
 afterEach(async () => {
   for (const db of databases.splice(0)) await db.delete()
 })
-describe('IndexedDB cache v2', () => {
+describe('IndexedDB price cache', () => {
   it('stores one interval per area/start and atomically replaces a date without duplicating data', async () => {
     const db = open(),
       cache = new IndexedDbPriceCache(db)
@@ -53,7 +53,7 @@ describe('IndexedDB cache v2', () => {
     const current = new SolsmartDatabase(name)
     databases.push(current)
     await current.open()
-    expect(current.verno).toBe(2)
+    expect(current.verno).toBe(3)
     expect((await current.userSettings.get('preferences'))?.value).toHaveProperty(
       'plantName',
       'Befintlig villa',

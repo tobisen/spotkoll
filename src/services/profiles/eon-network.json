@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-25",
+  "source": "https://www.eon.se/el/elnat/elnaetsabonnemang-priser",
+  "vatPercent": 25,
+  "profiles": [
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Syd",
+      "from": "2026-10-01",
+      "through": "2026-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 1.092,
+          "monthlyFee": 125
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.9175,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.9175,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.9175,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.323,
+          "monthlyFee": 637.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.323,
+          "monthlyFee": 835
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.323,
+          "monthlyFee": 1073.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.323,
+          "monthlyFee": 1563.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.323,
+          "monthlyFee": 2333.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.323,
+          "monthlyFee": 3028.75
+        }
+      ]
+    },
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Syd",
+      "from": "2027-01-01",
+      "through": "2027-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 1.092,
+          "monthlyFee": 113.75
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.9175,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.9175,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.9175,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.323,
+          "monthlyFee": 626.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.323,
+          "monthlyFee": 823.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.323,
+          "monthlyFee": 1062.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.323,
+          "monthlyFee": 1552.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.323,
+          "monthlyFee": 2322.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.323,
+          "monthlyFee": 3017.5
+        }
+      ]
+    },
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Stockholm",
+      "from": "2026-10-01",
+      "through": "2026-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 0.8085,
+          "monthlyFee": 150
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.672,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.672,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.672,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.263,
+          "monthlyFee": 513.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.263,
+          "monthlyFee": 717.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.263,
+          "monthlyFee": 960
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.263,
+          "monthlyFee": 1483.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.263,
+          "monthlyFee": 2332.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.263,
+          "monthlyFee": 3117.5
+        }
+      ]
+    },
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Stockholm",
+      "from": "2027-01-01",
+      "through": "2027-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 0.8085,
+          "monthlyFee": 138.75
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.672,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.672,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.672,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.263,
+          "monthlyFee": 502.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.263,
+          "monthlyFee": 706.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.263,
+          "monthlyFee": 948.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.263,
+          "monthlyFee": 1472.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.263,
+          "monthlyFee": 2321.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.263,
+          "monthlyFee": 3106.25
+        }
+      ]
+    },
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Nord",
+      "from": "2026-10-01",
+      "through": "2026-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 1.092,
+          "monthlyFee": 125
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.9175,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.9175,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.97,
+          "monthlyFee": 241.25
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.263,
+          "monthlyFee": 712.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.263,
+          "monthlyFee": 907.5
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.263,
+          "monthlyFee": 1146.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.263,
+          "monthlyFee": 1630
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.263,
+          "monthlyFee": 2370
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.263,
+          "monthlyFee": 3026.25
+        }
+      ]
+    },
+    {
+      "provider": "E.ON Energidistribution",
+      "region": "Nord",
+      "from": "2027-01-01",
+      "through": "2027-12-31",
+      "plans": [
+        {
+          "subscription": "apartment",
+          "fuse": 16,
+          "transfer": 1.092,
+          "monthlyFee": 113.75
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 20,
+          "transfer": 0.9175,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "apartment",
+          "fuse": 25,
+          "transfer": 0.9175,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "low",
+          "fuse": 16,
+          "transfer": 0.97,
+          "monthlyFee": 230
+        },
+        {
+          "subscription": "high",
+          "fuse": 16,
+          "transfer": 0.263,
+          "monthlyFee": 701.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 20,
+          "transfer": 0.263,
+          "monthlyFee": 896.25
+        },
+        {
+          "subscription": "standard",
+          "fuse": 25,
+          "transfer": 0.263,
+          "monthlyFee": 1135
+        },
+        {
+          "subscription": "standard",
+          "fuse": 35,
+          "transfer": 0.263,
+          "monthlyFee": 1618.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 50,
+          "transfer": 0.263,
+          "monthlyFee": 2358.75
+        },
+        {
+          "subscription": "standard",
+          "fuse": 63,
+          "transfer": 0.263,
+          "monthlyFee": 3015
+        }
+      ]
+    }
+  ]
+}

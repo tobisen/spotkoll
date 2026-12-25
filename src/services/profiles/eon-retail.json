@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "eon-retail",
+  "name": "E.ON Energilösningar",
+  "verifiedAt": "2026-12-25",
+  "from": "2026-07-01",
+  "through": null,
+  "source": "https://www.eon.se/content/dam/eon-se/swe-documents/swe-avtalsvillkor-privatkunder-EL-2026.pdf",
+  "exportSource": "https://www.eon.se/content/dam/eon-se/swe-documents/swe-avtalsvillkor-privatkunder-overskottsproduktion-el-2025-03-01.pdf",
+  "exportInformation": "https://www.eon.se/el/elavtal/produktionsavtal",
+  "models": ["quarter", "monthly", "fixed", "other"]
+}
