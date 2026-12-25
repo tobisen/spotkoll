@@ -11,6 +11,21 @@ import { fixtureSnapshot, rawDay, rawIntervals } from '../fixtures/prices'
 
 afterEach(() => vi.useRealTimers())
 describe('verified provider contract', () => {
+  it('rejects future-dated static metadata instead of presenting it as fresh', () => {
+    const snapshot = fixtureSnapshot()
+    const future = '2026-12-26T12:10:00.000Z'
+    expect(() =>
+      validateSnapshot(
+        {
+          ...snapshot,
+          fetchedAt: future,
+          intervals: snapshot.intervals.map((i) => ({ ...i, fetchedAt: future })),
+        },
+        snapshot.date,
+        snapshot.area,
+      ),
+    ).toThrow('framtida')
+  })
   it('builds the verified endpoint and rejects malformed dates and areas', () => {
     expect(priceEndpoint('2026-12-25', 'SE4')).toBe(
       'https://www.elprisetjustnu.se/api/v1/prices/2026/12-25_SE4.json',

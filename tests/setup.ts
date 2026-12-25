@@ -1,5 +1,8 @@
 import 'fake-indexeddb/auto'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
+
+// Metadata validation must be deterministic even when tests run on another calendar date.
+beforeEach(() => vi.setSystemTime(new Date('2026-12-25T12:10:00Z')))
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

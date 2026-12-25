@@ -49,14 +49,14 @@ Miljö: Node 22.23.5, npm 10.9.9, macOS ARM64, Chromium via Playwright med deskt
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
 | Lint och format:check   | Godkända                                                                                            |
 | Strict typecheck        | Godkänd                                                                                             |
-| Vitest unit/integration | 62 godkända tester i nio filer                                                                      |
+| Vitest unit/integration | 63 godkända tester i nio filer                                                                      |
 | Playwright              | 30 godkända flödestester på mobil och desktop mot slutlig produktionsbuild                          |
 | Produktionsbuild        | Godkänd; separata route-/diagramchunks, ingen 500 kB-varning, 21 Workbox-precacheposter             |
 | npm audit               | 0 kända sårbarheter vid kontroll 25 december 2026; inga nya beroenden                               |
 | Verklig API-hämtning    | Åtta validerade områdes-/dygnsfiler, samt historik/DST och browser-CORS                             |
 | GitHub CI för M2        | Körs i PR före merge; se PR:ens Verify application för head-committens status. M1:s CI har passerat |
 
-Automatiska tester gör inga externa API-anrop. De täcker API-schema, normalisering, tim-/kvartsdata, noll/negativa priser, tidsviktning, sammanhängande perioder inklusive start inne i timintervall, DST, luckor, överlapp, dubbletter, cache, migration, timeout/retry, nätfel, statisk fallback, offline med/utan cache, områdesbyten, enheter, synlighet, uppdatering och gammal data.
+Automatiska tester gör inga externa API-anrop. Fixtureklockan är låst så att kontrollen av framtida hämtningstider är oberoende av kördatum. De täcker API-schema, normalisering, tim-/kvartsdata, noll/negativa priser, tidsviktning, sammanhängande perioder inklusive start inne i timintervall, DST, luckor, överlapp, dubbletter, cache, migration, timeout/retry, nätfel, statisk fallback, offline med/utan cache, områdesbyten, enheter, synlighet, uppdatering och gammal data.
 
 Webbläsartesterna hittade ett reaktivitetsfel vid första skapandet av prisdygn. Det är rättat och skyddas av regressionstest. Klocktesterna väntar på slutförd manuell hämtning och nästa ålderskontroll, vilket motsvarar appens verkliga schemaläggning.
 
