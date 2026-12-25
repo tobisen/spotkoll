@@ -63,7 +63,7 @@ test('guide skips unknown steps and resumes after reload', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Öppna installationsguiden' })).toBeVisible()
 })
 
-test('verified network prices and explicit zero reach prices view after reload', async ({
+test('@critical verified network prices and explicit zero reach prices view after reload', async ({
   page,
 }) => {
   await page.goto('./#/installningar')
@@ -130,7 +130,7 @@ test('verified network prices and explicit zero reach prices view after reload',
   await expect(page.getByText(/Förslagen jämför tidsviktat beräknat köppris/)).toBeVisible()
 })
 
-test('restoring the installation asks first and preserves earlier settings and theme', async ({
+test('@critical restoring the installation asks first and preserves earlier settings and theme', async ({
   page,
 }) => {
   await page.goto('./#/installningar')
@@ -167,6 +167,35 @@ test('restoring the installation asks first and preserves earlier settings and t
   await expect(theme).toHaveValue('dark')
   await page.getByRole('combobox', { name: 'Redigera period' }).selectOption('1')
   await expect(markup).toHaveValue('0.12')
+})
+
+test('@critical solar offer and roof groups can be edited independently', async ({ page }) => {
+  await page.goto('./#/installningar?del=solpaneler')
+  const solar = page.getByRole('group', { name: 'Solpaneler', exact: true })
+  const total = solar.getByLabel('Totalt antal paneler, st', { exact: true })
+  const offer = solar.getByLabel('Samlad nettoinvestering inklusive Emaldo-batteriet, kr')
+  const firstRoof = solar.getByRole('group', { name: 'Panelgrupp 1' })
+  const secondRoof = solar.getByRole('group', { name: 'Panelgrupp 2' })
+  await expect(total).toHaveValue('30')
+  await expect(solar.getByLabel('Total nominell effekt, kWp')).toHaveValue('11.85')
+  await expect(solar.getByLabel('Prognos för årsproduktion enligt offert, kWh')).toHaveValue('8464')
+  await expect(offer).toHaveValue('250042.5')
+  await expect(solar.getByLabel('Ursprunglig växelriktare enligt offert')).toHaveValue('Sungrow')
+  await expect(page.getByLabel('Växelriktarens modell', { exact: true })).toHaveValue('EM-INV-02')
+  await expect(firstRoof.getByLabel('Antal paneler, st', { exact: true })).toHaveValue('')
+  await expect(secondRoof.getByLabel('Antal paneler, st', { exact: true })).toHaveValue('')
+  await expect(secondRoof.getByLabel('Lutning, grader', { exact: true })).toHaveValue('')
+  const orientation = firstRoof.getByLabel('Väderstreck', { exact: true })
+  await expect(orientation).toHaveValue('')
+  await orientation.fill('Sydväst')
+  await offer.clear()
+  await page.getByRole('button', { name: 'Spara avtal och utrustning' }).click()
+  await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
+  await page.reload()
+  await expect(total).toHaveValue('30')
+  await expect(offer).toHaveValue('')
+  await expect(orientation).toHaveValue('Sydväst')
+  await expect(secondRoof.getByLabel('Väderstreck', { exact: true })).toHaveValue('')
 })
 
 test('battery quote and editable assumptions stay separate from battery wear', async ({ page }) => {

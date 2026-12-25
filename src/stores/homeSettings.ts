@@ -74,6 +74,7 @@ export const useHomeSettingsStore = defineStore('homeSettings', () => {
         commissionedOn: local.batteryInstallation.commissionedOn,
       },
       inverter: defaults.inverter,
+      solarInstallation: defaults.solarInstallation,
     })
   }
 

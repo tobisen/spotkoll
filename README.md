@@ -31,10 +31,10 @@ npm run dev
 ```sh
 npm run check
 npx playwright install chromium webkit
-npm run test:e2e
+npm run test:e2e:full
 ```
 
-`check` kör lint, formatering, strict typecheck, unit/integration och build. Playwright testar sedan produktionsbuilden i Chromium (desktop och Pixel 7-profil) och WebKit (iPhone 13-profil). På Linux: `npx playwright install --with-deps chromium webkit`. Automatiska tester använder deterministiska fixtures och inga verkliga API-anrop.
+`check` kör lint, formatering, strict typecheck, unit/integration och build. `npm run test:e2e` kör Chromium på desktop och `npm run test:e2e:critical` kör samma urval som ordinarie CI. Den fullständiga sviten lägger till Pixel 7-profil i Chromium och iPhone 13-profil i WebKit. Den kan även köras med **Run workflow** i GitHub Actions under **CI**. På Linux används `npx playwright install --with-deps chromium webkit` för den fullständiga sviten. Automatiska tester använder deterministiska fixtures och inga verkliga API-anrop.
 
 ```sh
 npm run preview
@@ -54,7 +54,7 @@ node scripts/fetch-prices.ts /tmp/spotkoll-prices
 
 Det hämtar och validerar åtta publika prisfiler. Det publicerar ingenting på egen hand och tar inga personliga data som indata.
 
-CI körs på PR och main. Pages-workflow kräver att kontroller passerar och att publicering aktiveras med manuell `publish=true` eller repository-variabeln `PAGES_DEPLOYMENT_ENABLED=true`. Hash-routing ger direkta länkar som `/spotkoll/#/elpriser` utan server-rewrites. Manifest, ikoner och worker har samma bas.
+CI körs på PR och main. Pages använder produktionsbygget från en godkänd CI-körning för aktuell `main`. Publicering aktiveras med manuell `publish=true` eller repository-variabeln `PAGES_DEPLOYMENT_ENABLED=true`. CI-bygget för `main` sparas i 30 dagar och kan förnyas genom att köra om CI-körningen för pushen. Hash-routing ger direkta länkar som `/spotkoll/#/elpriser` utan server-rewrites. Manifest, ikoner och worker har samma bas.
 
 Det verifierade dataworkflowt återanvänder app-artifact och lägger till validerade snapshots för idag och imorgon. App-artifact lagras i 90 dagar och data-artifact i sju dagar. Efter att en app-artifact löpt ut behövs en ny godkänd app-publicering. Inga personliga inställningar följer med.
 

@@ -197,7 +197,7 @@ async function submit() {
       <ContextHelp
         topic="settings"
         label="installationens standardvärden"
-        text="Standardvärdena kan läsas in för det gällande elavtalet och de förifyllda batteri- och växelriktaruppgifterna. Du får se vad som ersätts innan du bekräftar."
+        text="Standardvärdena kan läsas in för det gällande elavtalet, batteriet, växelriktaren och solcellssystemet. Du får se vad som ersätts innan du bekräftar."
       />
     </div>
     <p
@@ -214,10 +214,11 @@ async function submit() {
         <ul>
           <li>Uppgifterna för elhandel, elnät och försäljning från dagens datum.</li>
           <li>Förifyllda batteri- och växelriktaruppgifter, garantier och offertbelopp.</li>
+          <li>Uppgifterna och offertvärdena för solcellssystemet som helhet.</li>
         </ul>
         <p>
-          Övriga avtalsperioder, sparade spotpriser, paneler, förbrukning och utseende sparas som
-          tidigare. Osparade ändringar i formuläret för avtal och utrustning försvinner.
+          Övriga avtalsperioder, sparade spotpriser, panelgrupper, förbrukning och utseende sparas
+          som tidigare. Osparade ändringar i formuläret för avtal och utrustning försvinner.
         </p>
         <div class="button-row">
           <button type="button" class="button subtle" autofocus @click="restoreDialog?.close()">

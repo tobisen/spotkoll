@@ -67,6 +67,12 @@ Från 1 november 2026 använder installationsprofilen E.ON Syd, 16 A, över 8 00
 
 Den aktuella profilen fortsätter med E.ON:s kvartsprisavtal. Senast kända individuella påslag är 3 öre/kWh för köp exklusive moms och 2 öre/kWh för försäljning utan moms. Dessa påslag, övriga elhandelskostnader på 5,32 öre/kWh exklusive moms, säljavtalets spotandel och nätnyttan på 13,54 öre/kWh förs vidare som uppskattningar. Eventuella försäljningsavdrag och avgifter sätts till uppskattat noll i väntan på bättre uppgifter. Årsavgiften på 662,40 kr exklusive moms förs vidare som ett uppskattat månadsgenomsnitt. Kampanjrabatten på 55,20 kr/månad exklusive moms har ett bekräftat slutdatum den 30 september 2027. Nya fakturor kan verifiera individuella belopp för senare perioder.
 
+### E.ON:s solcellsoffert
+
+Avskrivna uppgifter från E.ON:s solcellsoffert, giltig till 2 december 2022. Offerten anger 30 svarta JA Solar-paneler på 395 W vardera, totalt 11,85 kWp (avrundat 11,9 kWp i offerten) och 59 m² panelyta på två takytor. Underlaget anger 16 A, betongpannor/tegel, undertak av råspont och Sungrow som ursprunglig växelriktare. Det är okänt om Sungrow fortfarande används. Panelantal per takyta, väderstreck och lutning är okända.
+
+Offertens årsproduktion på 8 464 kWh är en prognos. Det ursprungliga priset inklusive moms är 222 757 kr. Efter 5 000 kr i rabatt blir priset 217 757 kr. Efter grönt avdrag på 31 684 kr är offertens nettoinvestering 186 073 kr. Tillsammans med Emaldo-offertens nettobelopp på 63 969,50 kr blir den samlade offererade nettoinvesteringen 250 042,50 kr. Uppmätt produktion och slutbetalningar har inte verifierats. Endast publicerbara avskrivna uppgifter ingår i källkoden.
+
 ### Emaldo Power Core AI 2
 
 Kontrollerat 25 december 2026. Installationsunderlaget identifierar Power Core AI 2 med 15,36 kWh nominell kapacitet och den trefasiga växelriktaren EM-INV-02 på 10,8 kVA. Solarkrafts offert anger 10 års produktgaranti och 10 års installationsgaranti från driftsättning. Driftsättningsdatum och installationsdatum är ännu okända. Priset enligt offerten är 99 370,00 kr exklusive moms och 124 212,50 kr inklusive 24 842,50 kr moms. Efter beräknat grönt avdrag på 60 243,00 kr är nettoinvesteringen 63 969,50 kr enligt offerten. Slutfakturan är ännu inte verifierad.

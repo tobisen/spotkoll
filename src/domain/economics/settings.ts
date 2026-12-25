@@ -150,6 +150,60 @@ const emptyBatteryInstallation = {
   installationWarrantyYears: null,
   quote: { priceExcludingVat: null, vat: null, greenDeduction: null },
 } as const
+const solarInstallationSchema = z.object({
+  supplier: text,
+  panelManufacturer: text,
+  panelDesign: text,
+  originalInverter: text,
+  roofCovering: text,
+  roofDeck: text,
+  panelCount: z.number().int().positive().nullable(),
+  panelWatts: z.number().positive().nullable(),
+  capacityKwp: z.number().positive().nullable(),
+  panelAreaM2: z.number().positive().nullable(),
+  roofCount: z.number().int().positive().nullable(),
+  fuseAmps: z.number().int().positive().nullable(),
+  quote: z.object({
+    validThrough: date.nullable(),
+    roundedCapacityKwp: z.number().positive().nullable(),
+    annualProductionKwh: z.number().nonnegative().nullable(),
+    originalPriceIncludingVat: sek,
+    discount: sek,
+    discountedPrice: sek,
+    greenDeduction: sek,
+    netInvestment: sek,
+    combinedNetInvestment: sek,
+  }),
+})
+
+function emptySolarInstallation(): z.infer<typeof solarInstallationSchema> {
+  return {
+    supplier: '',
+    panelManufacturer: '',
+    panelDesign: '',
+    originalInverter: '',
+    roofCovering: '',
+    roofDeck: '',
+    panelCount: null,
+    panelWatts: null,
+    capacityKwp: null,
+    panelAreaM2: null,
+    roofCount: null,
+    fuseAmps: null,
+    quote: {
+      validThrough: null,
+      roundedCapacityKwp: null,
+      annualProductionKwh: null,
+      originalPriceIncludingVat: null,
+      discount: null,
+      discountedPrice: null,
+      greenDeduction: null,
+      netInvestment: null,
+      combinedNetInvestment: null,
+    },
+  }
+}
+
 const householdSchema = z.object({
   yearly: positive,
   daily: positive,
@@ -171,6 +225,7 @@ export const homeSettingsSchema = z.object({
     quote: { ...emptyBatteryInstallation.quote },
   })),
   inverter: inverterSchema.default(emptyInverter),
+  solarInstallation: solarInstallationSchema.default(emptySolarInstallation),
   panels: z.array(panelSchema).max(30),
   household: householdSchema,
   guide: z.object({ step: z.number().int().min(0).max(6), complete: z.boolean() }),
@@ -278,6 +333,7 @@ export function emptyHome(): HomeSettings {
       quote: { ...emptyBatteryInstallation.quote },
     },
     inverter: { ...emptyInverter },
+    solarInstallation: emptySolarInstallation(),
     panels: [],
     household: { yearly: null, daily: null, pattern: 'unknown' },
     guide: { step: 0, complete: false },

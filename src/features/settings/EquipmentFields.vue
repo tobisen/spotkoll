@@ -4,6 +4,7 @@ import { emptyPanel } from '../../domain/economics/settings'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import MeasureField from './MeasureField.vue'
 import BatteryInstallationFields from './BatteryInstallationFields.vue'
+import SolarInstallationFields from './SolarInstallationFields.vue'
 const home = defineModel<HomeSettings>({ required: true })
 defineProps<{ section: 'battery' | 'solar' | 'household' }>()
 const battery = [
@@ -199,6 +200,12 @@ const panelFields = [
     <BatteryInstallationFields v-model="home" />
   </template>
   <template v-if="section === 'solar'">
+    <SolarInstallationFields v-model="home.solarInstallation" />
+    <h3>Panelgrupper per takyta</h3>
+    <p class="small muted">
+      Ange panelantal, väderstreck och lutning per takyta när du har underlag. Lämna fälten tomma
+      när uppgifterna är okända.
+    </p>
     <p v-if="home.panels.length === 0" class="muted">Du har inga sparade panelgrupper ännu.</p>
     <fieldset v-for="(panel, index) in home.panels" :key="index" class="equipment-group">
       <legend>Panelgrupp {{ index + 1 }}</legend>
