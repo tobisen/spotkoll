@@ -5,19 +5,29 @@ test.beforeEach(async ({ page }) => mockPrices(page))
 
 test('guide skips unknown steps and resumes after reload', async ({ page }) => {
   await page.goto('./')
-  await page.getByRole('link', { name: 'Kom igång med dina avtalsuppgifter' }).click()
+  await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /installationsguiden/i })).toHaveCount(0)
+  await page.goto('./#/installningar')
+  const openGuide = page.getByRole('link', { name: 'Öppna installationsguiden' })
+  await openGuide.click()
+  await expect(page.getByLabel('Ort', { exact: true })).toHaveValue('Växjö')
+  await page.getByRole('link', { name: 'Till översikten', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
+  await page.goto('./#/installningar')
+  await openGuide.click()
   await page.getByRole('button', { name: 'Hoppa över' }).click()
   await expect(page.getByRole('heading', { name: 'Vilket elbolag har du?' })).toBeVisible()
-  await page.getByRole('button', { name: 'Välj E.ON som elhandlare' }).click()
+  const provider = page.getByLabel('Elhandelsbolag', { exact: true })
+  await expect(provider).toHaveValue('E.ON Energilösningar')
+  await provider.fill('Eget elhandelsbolag')
   await page.getByRole('button', { name: 'Spara och fortsätt' }).click()
   await expect(page.getByText('Steg 3 av 7')).toBeVisible()
   await page.reload()
   await expect(page.getByText('Steg 3 av 7')).toBeVisible()
   await page.getByRole('button', { name: 'Tillbaka' }).click()
-  await expect(page.getByLabel('Elhandelsbolag', { exact: true })).toHaveValue(
-    'E.ON Energilösningar',
-  )
-  await page.getByRole('button', { name: 'Hoppa över' }).click()
+  await expect(provider).toHaveValue('Eget elhandelsbolag')
+  await page.getByRole('button', { name: 'Välj E.ON som elhandlare' }).click()
+  await page.getByRole('button', { name: 'Spara och fortsätt' }).click()
   for (let step = 3; step < 7; step++) {
     await expect(page.getByText(`Steg ${step} av 7`)).toBeVisible()
     await page.getByRole('button', { name: 'Hoppa över' }).click()
@@ -36,18 +46,33 @@ test('verified network prices and explicit zero reach prices view after reload',
   page,
 }) => {
   await page.goto('./#/installningar')
-  await page.getByLabel('Gäller från', { exact: true }).fill('2026-10-01')
+  await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-10-01')
+  await expect(page.getByLabel('Gäller till och med', { exact: true })).toHaveValue('2026-10-31')
+  await expect(page.getByLabel('Fast elhandelsavgift, kr/månad', { exact: true })).toHaveValue(
+    '55.2',
+  )
+  await expect(page.getByLabel('Rabattens slutdatum', { exact: true })).toHaveValue('2027-09-30')
+  await expect(page.getByLabel('Växelriktarens modell', { exact: true })).toHaveValue('EM-INV-02')
+  await expect(page.getByLabel('Nominell kapacitet, kWh', { exact: true })).toHaveValue('15.36')
+  await expect(page.getByLabel('Uppskattad årsförbrukning, kWh', { exact: true })).toHaveValue('')
+  await page.getByRole('button', { name: 'Kopiera till ny avtalsperiod' }).click()
+  await page.getByLabel('Gäller från', { exact: true }).fill('2026-12-01')
   await page.getByRole('combobox', { name: 'Avtalstyp', exact: true }).selectOption('quarter')
   await page
     .getByRole('combobox', { name: 'Moms för spotdelen', exact: true })
     .selectOption('excluded')
   await page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true }).fill('0')
   await page.getByLabel('Övriga rörliga elhandelskostnader, kr/kWh', { exact: true }).fill('0')
-  await page.getByRole('button', { name: 'Välj E.ON som elnätsbolag' }).click()
+  await expect(page.getByLabel('Elnätsbolag', { exact: true })).toHaveValue(
+    'E.ON Energidistribution',
+  )
   await page.getByRole('checkbox', { name: /Använd E.ON:s verifierade/ }).check()
   await page.getByRole('combobox', { name: 'Nätområde', exact: true }).selectOption('Syd')
   await page.getByRole('combobox', { name: 'Abonnemangstyp', exact: true }).selectOption('standard')
   await page.getByRole('combobox', { name: 'Säkringsstorlek', exact: true }).selectOption('20')
+  await page.getByLabel('Rörlig nätavgift, kr/kWh', { exact: true }).clear()
+  await page.getByLabel('Fast nätavgift, kr/månad', { exact: true }).clear()
+  await page.getByLabel('Energiskatt, kr/kWh', { exact: true }).clear()
   await page
     .getByRole('combobox', { name: 'Underlag för energiskatt', exact: true })
     .selectOption('standard')
@@ -68,6 +93,8 @@ test('verified network prices and explicit zero reach prices view after reload',
   await page.getByRole('button', { name: 'Spara avtal och utrustning' }).click()
   await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
   await page.reload()
+  await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0.03')
+  await page.getByRole('combobox', { name: 'Redigera period' }).selectOption('1')
   await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0')
   await page.goto('./#/elpriser')
   await expect(page.getByRole('columnheader', { name: /Köppris/ })).toBeVisible()
@@ -77,6 +104,30 @@ test('verified network prices and explicit zero reach prices view after reload',
   await expect(page.getByRole('columnheader', { name: /Säljpris/ })).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Jämför pris', exact: true }).selectOption('buy')
   await expect(page.getByText(/Förslagen jämför tidsviktat beräknat köppris/)).toBeVisible()
+})
+
+test('battery quote and editable assumptions stay separate from battery wear', async ({ page }) => {
+  await page.goto('./#/installningar?del=batteri')
+  await expect(page.getByLabel('Installatör', { exact: true })).toHaveValue('Solarkraft')
+  await expect(page.getByLabel('Driftsättningsdatum', { exact: true })).toHaveValue('')
+  await page.getByText('Verifierade produktuppgifter för Power Core AI 2', { exact: true }).click()
+  await expect(page.getByText('LiFePO4 (LFP)', { exact: true })).toBeVisible()
+  await expect(page.getByText(/63\s969,50 kr/)).toBeVisible()
+  const cost = page.getByText(/kr\/kWh före omvandlingsförluster/)
+  await expect(cost).toContainText('0,73 kr/kWh')
+  await expect(page.getByLabel('Underlag för användbar kapacitet')).toHaveValue('estimated')
+  const cycles = page.getByLabel('Referens för fulla laddningscykler, cykler', { exact: true })
+  await cycles.fill('5000')
+  await page.getByLabel('Urladdningsdjup, %', { exact: true }).fill('90')
+  await expect(cost).toContainText('0,88 kr/kWh')
+  await page.getByRole('button', { name: 'Spara avtal och utrustning' }).click()
+  await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
+  await page.reload()
+  await expect(cycles).toHaveValue('5000')
+  await expect(cost).toContainText('0,88 kr/kWh')
+  await expect(
+    page.getByLabel('Uppskattat batterislitage, kr/laddad kWh', { exact: true }),
+  ).toHaveValue('')
 })
 
 test('help search, keyboard dialog, navigation and offline help', async ({

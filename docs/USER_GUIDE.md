@@ -4,7 +4,7 @@ Solsmart visar spotpris samt beräknat köp- och säljpris när dina avtalsuppgi
 
 ## Kom igång
 
-Välj **Kom igång med dina avtalsuppgifter** på översikten eller **Öppna installationsguiden** i Inställningar. Guiden går igenom ort, elområde, elhandel, elnät, faktura, solpaneler och batteri. Tryck **Spara och fortsätt** eller **Hoppa över**. Nästa gång fortsätter du på sparat steg.
+Översikten öppnas direkt med Växjö och SE4 som grund. Om du saknar lokalt sparade avtal och utrustning förifylls E.ON:s avtalsuppgifter för oktober 2026 och bekräftade uppgifter om batteri och växelriktare. Välj **Öppna installationsguiden** i Inställningar om du vill ha hjälp steg för steg. Guiden går att lämna och öppna igen vid sparat steg.
 
 ## Översikt
 
@@ -41,6 +41,12 @@ Inställningar innehåller anläggningsnamn, ort, elområde, färgtema och prise
 Fyll i belopp i kronor per enhet enligt fältets märkning. Skriv till exempel 0,323 kr/kWh för 32,30 öre/kWh. Ange moms per belopp. Lämna det du inte vet tomt. Skriv 0 när du vet att avgiften saknas. Välj Uppskattat om du inte har en verifierad fakturauppgift.
 
 Sätt periodens giltighet enligt avtalen. Kopiera till en ny period när villkoren ändras. Du kan fylla i E.ON:s nätområde, abonnemang och säkring för att använda prislistan. Egna avgifter har företräde. Välj **Spara avtal och utrustning** när du är klar.
+
+Kontrollera rörliga kostnader och nätnytta för den nya perioden. En månads nätnytta från fakturan kan användas som uppskattning per kvart i samma månad. Fyll i kampanjrabatten separat från den fasta elhandelsavgiften och ange rabattens slutdatum om det är känt.
+
+Fakturan visar hur mycket el som köpts från nätet. Lägg till den egenproducerade el som används i hushållet när du uppskattar hushållets totala förbrukning.
+
+Under **Batteri** kan du redigera Power Core AI 2:s kalkylantaganden, installatör, garantier och offertbelopp. Produktuppgifter från Emaldos datablad finns under en egen rubrik. Investeringskalkylen använder offererat nettopris, användbar kapacitet och referenscykler. Fältet för uppskattat batterislitage har ett separat underlag.
 
 Data stannar i den här webbläsaren och synkroniseras inte. Rensad webbläsardata kan ta bort allt. Backup tillkommer i M8. Om lagring blockeras varnar appen och använder giltiga priser i minnet.
 

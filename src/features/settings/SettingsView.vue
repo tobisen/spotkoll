@@ -58,7 +58,9 @@ async function submit() {
         <MapPin :size="21" aria-hidden="true" />
         <div>
           <h2 id="settings-allmant" tabindex="-1">Din anläggning</h2>
-          <p class="muted small">Växjö och SE4 är förvalda. Anpassa till ditt hem.</p>
+          <p class="muted small">
+            Ändra ort och elområde om de sparade uppgifterna behöver uppdateras.
+          </p>
         </div>
       </div>
       <div class="form-grid">

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { installation } from '../../src/config/installation'
 import { datedContract, intervalEconomics, profileCosts } from '../../src/domain/economics/prices'
 import {
   emptyHome,
@@ -55,6 +56,45 @@ function evaluate(home: ReturnType<typeof emptyHome>, day = fixtureDay()) {
 }
 
 describe('marginal electricity prices', () => {
+  it('uses the October invoice tariffs only in October and marks the grid benefit estimate', () => {
+    const home = homeSettingsSchema.parse(installation.home)
+    const october = fixtureDay('2026-10-25')
+    const [price] = evaluate(home, october)
+    expect(price?.buy.total).toBeCloseTo((-0.1 + 0.03 + 0.0532 + 0.2584 + 0.36) * 1.25)
+    expect(price?.sell).toMatchObject({
+      total: null,
+      estimated: true,
+      missing: ['Avdrag för såld el', 'Övriga försäljningsavgifter'],
+      components: expect.arrayContaining([
+        { label: 'Nätnytta', amount: 0.1354, quality: 'estimated', vat: exempt },
+        { label: 'Påslag för såld el', amount: 0.02, quality: 'manual', vat: exempt },
+      ]),
+    })
+    expect(price?.separateFees.map(({ amount }) => amount)).toEqual([69, -69, 637.5, null])
+    for (const date of ['2026-09-30', '2026-11-01', '2027-01-01']) {
+      expect(evaluate(home, fixtureDay(date))[0]).toMatchObject({
+        buy: { total: null },
+        sell: { total: null },
+        separateFees: [],
+      })
+    }
+    expect(datedContract(home.contracts, '2026-10-01')).toBe(home.contracts[0])
+    expect(datedContract(home.contracts, '2026-10-31')).toBe(home.contracts[0])
+  })
+
+  it('keeps a copied monthly grid benefit in its month and stops the discount after its end date', () => {
+    const home = homeSettingsSchema.parse(installation.home)
+    const contract = home.contracts[0]!
+    // Simulate a user who has explicitly extended the dated contract in settings.
+    contract.through = '2027-12-31'
+    const [lastDay] = evaluate(home, fixtureDay('2027-09-30'))
+    const [nextDay] = evaluate(home, fixtureDay('2027-10-01'))
+    expect(lastDay?.sell.missing).toContain('Nätnytta')
+    expect(lastDay?.separateFees.map(({ amount }) => amount)).toEqual([69, -69, 637.5, null])
+    expect(nextDay?.separateFees.map(({ amount }) => amount)).toEqual([69, 637.5, null])
+    expect(lastDay?.buy.total).toBe(nextDay?.buy.total)
+  })
+
   it('handles component VAT, negative/zero/positive spot, and separate monthly and demand fees', () => {
     const { home } = setup()
     const [negative, zero, positive] = evaluate(home)

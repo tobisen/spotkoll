@@ -3,8 +3,8 @@ export const help = {
     title: 'Kom igång',
     text: [
       'Solsmart visar spotpriser och räknar på vad ytterligare en kilowattimme kostar eller ger när du säljer el. Appen läser ingen mätare och styr ingen utrustning.',
-      'Öppna installationsguiden. Välj ort och elområde, fyll sedan i uppgifter från elhandels- och elnätsfakturorna. Du kan hoppa över en fråga och fortsätta senare via Inställningar.',
-      'Ha två fakturor till hands. Leta efter avtalsform, påslag, andra rörliga kostnader, överföringsavgift, energiskatt och om beloppen har moms. Leta fram ersättningen för såld el om du har solceller.',
+      'Översikten öppnas direkt. Växjö, SE4 och bekräftade uppgifter från E.ON:s oktoberfaktura 2026 finns som startvärden. Du kan fylla i villkor för fler perioder i Inställningar. Den frivilliga guiden hjälper dig steg för steg.',
+      'Guiden kan pausas och öppnas igen från Inställningar. Ha två fakturor till hands. Leta efter avtalsform, påslag, andra rörliga kostnader, överföringsavgift, energiskatt och om beloppen har moms. Leta fram ersättningen för såld el om du har solceller.',
     ],
     link: { path: '/kom-igang', label: 'Öppna installationsguiden' },
   },
@@ -51,6 +51,8 @@ export const help = {
     text: [
       'Öppna elhandelsdelen. Anteckna avtalsform, påslag, övriga kostnader per kWh och månadsavgift. På din elnätsfaktura hittar du abonnemang, huvudsäkring, elöverföring per kWh och energiskatt.',
       'Om du säljer el, leta efter köparens produktionsersättning och nätbolagets nätnytta. E.ON kan visa båda på en gemensam faktura. Nätnyttan kan variera per anläggning och kvart.',
+      'Fakturans genomsnittliga nätnytta ger ett uppskattat värde för enskilda kvartar i den månaden. Stäm av fakturan med de debiterade radbeloppen eftersom visade priser och kWh kan vara avrundade.',
+      'Ange en kampanjrabatt separat från den fasta avgiften och fyll i rabattens slutdatum. För elhandelsavtal med årsavgift visar Solsmart ett normaliserat månadsbelopp. På fakturan kan elhandlaren debitera efter antal dagar.',
       'Fiktivt exempel: Energipris 40 öre, elhandelspåslag och övrigt 10 öre, nätavgift 30 öre och energiskatt 45 öre ger 125 öre/kWh när alla belopp redan har moms. En fast avgift på 100 kr/månad står för sig.',
       'Fiktivt säljavtal: 40 öre spot plus 2 öre påslag och 3 öre nätnytta minus 1 öre i avgift ger 44 öre/kWh utan utgående moms. Använd dina egna belopp och kontrollera giltighetstiden.',
     ],
@@ -71,7 +73,7 @@ export const help = {
       'Sätt avtalsperioden enligt fakturan. Skapa en ny period när pris eller villkor ändras. Kontrollera elhandlare, nätbolag, nätområde och abonnemang på respektive faktura. Säkringen mäts i ampere (A).',
       'Välj moms separat för varje belopp. Om fakturan visar ett pris inklusive moms väljer du Inklusive. Om de fasta eller rörliga avgifterna verkligen är noll kan du ange 0. Lämna det du saknar tomt. Välj Uppskattat om beloppet är en gissning.',
       'En verifierad nätprofil innehåller publicerade värden för ett visst område och datum. Egna belopp har företräde. För tidstariff anger du ordinarie och särskild överföringsavgift samt klockslagen som gäller varje dag.',
-      'Ange hushållets uppskattade års- eller dygnsförbrukning i kWh. En enkel profil beskriver när under dagen ni brukar använda el. Uppgifterna är uppskattningar. Ändra ett fält och välj Spara.',
+      'Ange hushållets uppskattade års- eller dygnsförbrukning i kWh. Räkna med både köpt el och egenproducerad el som används i hushållet. En enkel profil beskriver när under dagen ni brukar använda el. Ändra ett fält och välj Spara.',
     ],
     link: { path: '/installningar', label: 'Till inställningarna' },
   },
@@ -80,7 +82,11 @@ export const help = {
     text: [
       'kWh är mängden energi. kW är hur snabbt den kan laddas eller användas. Ett batteri med 10 kWh användbar kapacitet och 5 kW urladdningseffekt kan teoretiskt leverera 5 kW i två timmar före förluster.',
       'Nominell kapacitet finns i produktbladet och användbar kapacitet är delen du får använda. Fyll i maxeffekt för laddning och urladdning i kW och lägsta, högsta och aktuell laddningsnivå i procent.',
+      'Under Växelriktare kan du ange modell, antal faser och skenbar uteffekt i kVA enligt produktbladet. Batteriet har egna fält för laddnings- och urladdningseffekt i kW.',
       '90 % rundreseverkningsgrad betyder att 10 kWh vid laddning kan ge tillbaka 9 kWh. Du kan ange total verkningsgrad eller separata värden för laddning och urladdning. Slitage anges i kr per kWh som laddas.',
+      'Användbar kapacitet är energimängden som ryms mellan lägsta och högsta laddningsnivå. Urladdningsdjupet beskriver hur stor andel av den nominella kapaciteten som samma intervall motsvarar. När användbar kapacitet redan är angiven används den direkt i investeringskalkylen.',
+      'Investeringskalkylen delar offertens nettoinvestering med antalet referenscykler gånger användbar kapacitet. Batteriets marginalkostnad vid ytterligare en laddning har ett eget fält. Garantitiden anger garantins omfattning i år och säger inte hur länge batteriet faktiskt håller.',
+      'Kalkylantagandena går att ändra under Inställningar. Huvudsäkringen, hushållets samtidiga eluttag och Emaldos egna energilägen eller stödtjänster kan begränsa hur mycket effekt eller energi som finns tillgänglig.',
       'Modell och tillverkare är frivilliga. Solsmart kan spara uppgifterna lokalt. Simulering och strategiförslag är planerade. Appen ansluter aldrig till ditt batteri.',
     ],
     link: { path: '/installningar?del=batteri', label: 'Till batteriinställningarna' },
@@ -133,6 +139,7 @@ export const help = {
 export type HelpTopic = keyof typeof help
 export const glossary = {
   kW: 'Kilowatt, ett mått på effekt. Visar hur snabbt energi används eller levereras.',
+  kVA: 'Kilovoltampere, enhet för växelriktarens skenbara effekt.',
   kWh: 'Kilowattimme, ett mått på energi. En apparat på 1 kW använder 1 kWh på en timme.',
   kWp: 'Kilowatt peak, mått på solpanelernas installerade toppeffekt.',
   Spotpris: 'Elbörsens pris för ett visst elområde och en viss tid.',
@@ -144,8 +151,14 @@ export const glossary = {
   Nätavgift: 'Betalning till nätbolaget för att använda elnätet.',
   Nätnytta: 'Ersättning från nätbolaget för lokal elproduktion som matas ut.',
   Effektavgift: 'Nätavgift som bygger på hur mycket el du använder samtidigt.',
+  Kampanjrabatt: 'En tidsbegränsad rabatt på den fasta elhandelsavgiften.',
+  'Köpt el':
+    'El som hämtats från nätet. Hushållets totala förbrukning omfattar även egenproducerad el som används hemma.',
   Verkningsgrad: 'Andelen av energin du får tillbaka efter förluster.',
   Batterikapacitet: 'Energimängd batteriet kan lagra, i kWh.',
+  Urladdningsdjup:
+    'Andelen av den nominella kapaciteten som används vid urladdning. Kallas också DoD.',
+  Referenscykel: 'En full genomströmning av batteriets användbara kapacitet i livslängdskalkylen.',
   Laddningsnivå: 'Hur stor del av batteriets kapacitet som är laddad.',
   Överskottsel: 'Producerad el som blir över och kan matas ut i elnätet.',
 }

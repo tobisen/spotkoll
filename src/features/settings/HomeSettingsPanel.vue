@@ -84,8 +84,9 @@ async function submit() {
       <h2 id="settings-avtal" tabindex="-1">Avtalsperiod</h2>
       <p class="muted">
         Välj uppgifterna som hör till ett visst datum. När villkoren ändras, kopiera perioden och
-        uppdatera uppgifterna som ändrats. En ny period tar över vid sitt startdatum. Utan
-        startdatum används uppgifterna från första sparade dagen och priset märks som uppskattat.
+        kontrollera vilka uppgifter som gäller i den nya perioden. En ny period tar över vid sitt
+        startdatum. Utan startdatum används uppgifterna från första sparade dagen och priset märks
+        som uppskattat.
       </p>
       <div class="form-grid">
         <label
@@ -115,6 +116,7 @@ async function submit() {
         Kopiera till ny avtalsperiod
       </button>
       <RouterLink class="text-link" to="/kom-igang">Öppna installationsguiden</RouterLink>
+      <p class="small muted">Guiden är frivillig. Du kan fylla i uppgifterna direkt här.</p>
     </fieldset>
     <fieldset
       v-for="[id, title, section] in contractSections"

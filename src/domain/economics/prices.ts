@@ -243,9 +243,17 @@ function saleBase(
   )
 }
 
-function gridBenefit(sale: Contract['export'], interval: SpotPriceInterval): Charge | null {
+function gridBenefit(
+  sale: Contract['export'],
+  interval: SpotPriceInterval,
+  date: string,
+): Charge | null {
   const value = sale.gridBenefit
   if (sale.gridBenefitModel === 'fixed') return value
+  if (sale.gridBenefitModel === 'monthlyAverage')
+    return value && sale.gridBenefitMonth === date.slice(0, 7)
+      ? { ...value, quality: 'estimated' }
+      : null
   const percent = sale.gridBenefitPercent
   const basis = spotBasis(interval, 'quarter', 'unknown', new Map())
   if (sale.gridBenefitModel !== 'spot' || !value || !percent || basis === null) return null
@@ -302,6 +310,11 @@ export function intervalEconomics(
       }
       const { retail, network, export: sale } = contract
       const verified = profileCosts(network, date, profiles)
+      const discount =
+        retail.monthlyDiscount &&
+        (!retail.monthlyDiscountThrough || date <= retail.monthlyDiscountThrough)
+          ? [component('Kampanjrabatt, kr/månad', retail.monthlyDiscount, 'fee')]
+          : []
       const buy = result([
         purchaseBase(retail, interval, date, hourly),
         component('Elhandelspåslag', retail.markup),
@@ -322,7 +335,7 @@ export function intervalEconomics(
         saleBase(sale, interval, hourly),
         component('Påslag för såld el', sale.markup, 'revenue'),
         component('Avdrag för såld el', sale.deduction, 'fee'),
-        component('Nätnytta', gridBenefit(sale, interval), 'revenue'),
+        component('Nätnytta', gridBenefit(sale, interval, date), 'revenue'),
         component('Övriga försäljningsavgifter', sale.fees, 'fee'),
       ])
       if (!contract.from) {
@@ -337,6 +350,7 @@ export function intervalEconomics(
           difference: buy.total === null || sell.total === null ? null : buy.total - sell.total,
           separateFees: [
             component('Elhandel, kr/månad', retail.monthlyFee),
+            ...discount,
             component('Elnät, kr/månad', network.monthlyFee ?? verified.monthlyFee),
             component(
               'Effektavgift, kr/kW',

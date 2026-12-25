@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { validDate } from '../spot-prices/time'
 
 const date = z.string().refine(validDate)
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 const text = z.string().trim().max(100)
 const quality = z.enum(['manual', 'estimated'])
 const measure = (value: z.ZodNumber) => z.object({ amount: value, quality }).nullable()
@@ -20,18 +21,18 @@ export type Measure = NonNullable<z.infer<typeof positive>>
 
 export const retailSchema = z.object({
   provider: text,
+  product: text.default(''),
   model: z.enum(['unknown', 'quarter', 'hour', 'monthly', 'fixed', 'other']),
   hourlyModel: z.enum(['unknown', 'published', 'average']),
   marketVat: vatSchema.nullable(),
   markup: nonnegativeCharge,
   other: nonnegativeCharge,
   monthlyFee: nonnegativeCharge,
+  monthlyDiscount: nonnegativeCharge.default(null),
+  monthlyDiscountThrough: date.nullable().default(null),
   fixedPrice: charge,
   monthlyPrice: charge,
-  monthlyMonth: z
-    .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
-    .nullable(),
+  monthlyMonth: month.nullable(),
 })
 
 export const networkSchema = z.object({
@@ -54,6 +55,8 @@ export const networkSchema = z.object({
 
 export const exportSchema = z.object({
   buyer: text,
+  product: text.default(''),
+  networkProduct: text.default(''),
   model: z.enum(['unknown', 'quarter', 'hour', 'fixed', 'other']),
   hourlyModel: z.enum(['unknown', 'published', 'average']),
   spotPercent: positive,
@@ -61,8 +64,9 @@ export const exportSchema = z.object({
   markup: nonnegativeCharge,
   deduction: nonnegativeCharge,
   fixedPrice: charge,
-  gridBenefitModel: z.enum(['unknown', 'fixed', 'spot']),
+  gridBenefitModel: z.enum(['unknown', 'fixed', 'spot', 'monthlyAverage']),
   gridBenefit: charge,
+  gridBenefitMonth: month.nullable().default(null),
   gridBenefitPercent: positive,
   fees: nonnegativeCharge,
   taxNotes: text,
@@ -86,6 +90,7 @@ const batterySchema = z
     model: text,
     nominal: positive,
     usable: positive,
+    depthOfDischarge: percent.default(null),
     chargePower: positive,
     dischargePower: positive,
     minSoc: percent,
@@ -96,6 +101,8 @@ const batterySchema = z
     roundTrip: measure(z.number().positive().max(100)),
     wear: positive,
     currentSoc: percent,
+    referenceCycles: measure(z.number().int().positive()).default(null),
+    referenceRemainingCapacity: percent.default(null),
   })
   .refine(
     (value) =>
@@ -112,6 +119,35 @@ const panelSchema = z.object({
   inverter: positive,
   losses: percent,
 })
+const inverterSchema = z.object({
+  manufacturer: text,
+  model: text,
+  apparentPower: positive,
+  phases: z.union([z.literal(1), z.literal(3)]).nullable(),
+})
+const emptyInverter = { manufacturer: '', model: '', apparentPower: null, phases: null } as const
+const sek = z.number().nonnegative().multipleOf(0.01).nullable()
+const batteryQuoteSchema = z.object({
+  priceExcludingVat: sek,
+  vat: sek,
+  greenDeduction: sek,
+})
+export type BatteryQuote = z.infer<typeof batteryQuoteSchema>
+
+const batteryInstallationSchema = z.object({
+  installer: text,
+  commissionedOn: date.nullable(),
+  productWarrantyYears: measure(z.number().int().positive()),
+  installationWarrantyYears: measure(z.number().int().positive()),
+  quote: batteryQuoteSchema,
+})
+const emptyBatteryInstallation = {
+  installer: '',
+  commissionedOn: null,
+  productWarrantyYears: null,
+  installationWarrantyYears: null,
+  quote: { priceExcludingVat: null, vat: null, greenDeduction: null },
+} as const
 const householdSchema = z.object({
   yearly: positive,
   daily: positive,
@@ -128,6 +164,11 @@ export const homeSettingsSchema = z.object({
       return new Set(dates).size === dates.length
     }),
   battery: batterySchema,
+  batteryInstallation: batteryInstallationSchema.default(() => ({
+    ...emptyBatteryInstallation,
+    quote: { ...emptyBatteryInstallation.quote },
+  })),
+  inverter: inverterSchema.default(emptyInverter),
   panels: z.array(panelSchema).max(30),
   household: householdSchema,
   guide: z.object({ step: z.number().int().min(0).max(6), complete: z.boolean() }),
@@ -154,12 +195,15 @@ export function emptyContract(): Contract {
     through: null,
     retail: {
       provider: '',
+      product: '',
       model: 'unknown',
       hourlyModel: 'unknown',
       marketVat: null,
       markup: null,
       other: null,
       monthlyFee: null,
+      monthlyDiscount: null,
+      monthlyDiscountThrough: null,
       fixedPrice: null,
       monthlyPrice: null,
       monthlyMonth: null,
@@ -183,6 +227,8 @@ export function emptyContract(): Contract {
     },
     export: {
       buyer: '',
+      product: '',
+      networkProduct: '',
       model: 'unknown',
       hourlyModel: 'unknown',
       spotPercent: null,
@@ -192,6 +238,7 @@ export function emptyContract(): Contract {
       fixedPrice: null,
       gridBenefitModel: 'unknown',
       gridBenefit: null,
+      gridBenefitMonth: null,
       gridBenefitPercent: null,
       fees: null,
       taxNotes: '',
@@ -208,6 +255,7 @@ export function emptyHome(): HomeSettings {
       model: '',
       nominal: null,
       usable: null,
+      depthOfDischarge: null,
       chargePower: null,
       dischargePower: null,
       minSoc: null,
@@ -218,7 +266,14 @@ export function emptyHome(): HomeSettings {
       roundTrip: null,
       wear: null,
       currentSoc: null,
+      referenceCycles: null,
+      referenceRemainingCapacity: null,
     },
+    batteryInstallation: {
+      ...emptyBatteryInstallation,
+      quote: { ...emptyBatteryInstallation.quote },
+    },
+    inverter: { ...emptyInverter },
     panels: [],
     household: { yearly: null, daily: null, pattern: 'unknown' },
     guide: { step: 0, complete: false },

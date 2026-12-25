@@ -34,6 +34,12 @@ const fuseOptions = computed(() => {
   return []
 })
 const eonSelected = computed(() => contract.value.network.provider === eonNetwork.name)
+const eonSubscription = computed(
+  () =>
+    eonSelected.value &&
+    (contract.value.network.profile ||
+      subscriptionOptions.some(([id]) => id === contract.value.network.subscription)),
+)
 const retail = computed(() => contract.value.retail)
 const network = computed(() => contract.value.network)
 const sale = computed(() => contract.value.export)
@@ -52,6 +58,9 @@ const sale = computed(() => contract.value.export)
     </div>
     <template v-if="!simple">
       <div class="form-grid">
+        <label
+          >Elhandelsavtal<input v-model.trim="retail.product" maxlength="100" placeholder="Okänt"
+        /></label>
         <label
           >Avtalstyp<select v-model="retail.model">
             <option value="unknown">Okänt</option>
@@ -120,6 +129,20 @@ const sale = computed(() => contract.value.export)
           unit="kr/månad"
           help="Fast belopp från elhandelsfakturan. Dela en årsavgift med 12."
         />
+        <MoneyField
+          v-model="retail.monthlyDiscount"
+          label="Kampanjrabatt"
+          unit="kr/månad"
+          help="Ange rabatten som ett positivt belopp. Den dras från fasta avgifter under den giltiga avtalsperioden, som längst till rabattens slutdatum."
+        />
+        <label v-if="retail.monthlyDiscount"
+          >Rabattens slutdatum<input
+            :value="retail.monthlyDiscountThrough ?? ''"
+            type="date"
+            @input="
+              retail.monthlyDiscountThrough = ($event.target as HTMLInputElement).value || null
+            "
+        /></label>
       </div>
       <p v-if="retail.provider === eonRetail.name" class="small">
         <a :href="eonRetail.source">E.ON:s villkor från 1 juli 2026</a>. Påslag och andra belopp
@@ -144,7 +167,7 @@ const sale = computed(() => contract.value.export)
         standardtariff där jag lämnar beloppen tomma</label
       >
       <div class="form-grid">
-        <template v-if="eonSelected && network.profile">
+        <template v-if="eonSubscription">
           <label
             >Nätområde<select v-model="network.region">
               <option value="">Okänt</option>
@@ -306,6 +329,15 @@ const sale = computed(() => contract.value.export)
         </button>
       </div>
       <label
+        >Produktionsavtal<input v-model.trim="sale.product" maxlength="100" placeholder="Okänt"
+      /></label>
+      <label
+        >Nätavtal för inmatning<input
+          v-model.trim="sale.networkProduct"
+          maxlength="100"
+          placeholder="Okänt"
+      /></label>
+      <label
         >Modell för försäljning<select v-model="sale.model">
           <option value="unknown">Okänd</option>
           <option value="quarter">Spotpris per kvart</option>
@@ -354,13 +386,20 @@ const sale = computed(() => contract.value.export)
           <option value="unknown">Okänd</option>
           <option value="fixed">Fast belopp eller egen uppskattning</option>
           <option value="spot">Fast del plus andel av kvartspris</option>
+          <option value="monthlyAverage">Månadens genomsnitt enligt fakturan</option>
         </select></label
       >
+      <label v-if="sale.gridBenefitModel === 'monthlyAverage'"
+        >Månad för nätnyttan<input
+          :value="sale.gridBenefitMonth ?? ''"
+          type="month"
+          @input="sale.gridBenefitMonth = ($event.target as HTMLInputElement).value || null"
+      /></label>
       <MoneyField
         v-if="sale.gridBenefitModel !== 'unknown'"
         v-model="sale.gridBenefit"
         label="Nätnyttoersättning"
-        help="Ersättning från nätbolaget. För en spotbaserad modell anger du här den fasta delen per kWh."
+        help="Ersättning från nätbolaget. För en spotbaserad modell anger du den fasta delen per kWh. Ett fakturagenomsnitt används som uppskattning för enskilda kvartar i den månaden."
         signed
       />
       <MeasureField

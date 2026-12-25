@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { emptyHome, homeSettingsSchema, type HomeSettings } from '../domain/economics/settings'
+import { installation } from '../config/installation'
+import { homeSettingsSchema, type HomeSettings } from '../domain/economics/settings'
 import { stockholmDate } from '../domain/spot-prices/time'
 import { database } from '../services/database/database'
 
 export const useHomeSettingsStore = defineStore('homeSettings', () => {
-  const settings = ref(emptyHome())
+  const settings = ref(homeSettingsSchema.parse(installation.home))
   const ready = ref(false)
   const storageError = ref('')
   let writes = Promise.resolve()

@@ -78,3 +78,11 @@ Node 22:s inbyggda typborttagning kör fetch-prices.ts direkt. Runtime-importer 
 - Årsbaserade skatteförmåner ingår inte i säljpriset. Historisk skattereduktion beskrivs i hjälpen.
 - Personliga avtals- och utrustningsuppgifter får en separat versionsmärkt post i Dexie. Den befintliga preferensposten och priscachen behålls. Guideframsteg sparas vid stegnavigering.
 - Hjälp & guide är en permanent vy med statiskt innehåll, sökning, ordlista och direktlänkar. Kontextuell hjälp öppnas i en inbyggd dialog som fungerar med pekskärm och tangentbord. Kommande features uppdaterar samma hjälp.
+
+## M3 – installationen i Växjö
+
+- De publicerbara värdena från E.ON:s oktoberfaktura 2026 läggs in som en avslutad avtalsperiod. Rabattens slutdatum sparas separat. Senare individuella perioder kräver eget underlag. En fakturasats för nätnytta kan användas som kvartsschablon i sin månad och märks då som uppskattad.
+- Befintliga lokala inställningar läses med tomma standardvärden för nya fält. Hela den sparade posten har företräde framför installationsprofilen. Dexies tabeller och index behåller sin version.
+- Köpt och såld el ligger i installationsprofilens historiska underlag. Prognosen för köpt el har en egen serie. Hushållets totala förbrukning lämnas öppen tills även egenanvändningen kan räknas in.
+- Power Core AI 2 identifieras via den bekräftade växelriktarmodellen och Emaldos matchande datablad. Tre moduler om 5,12 kWh härleds från nominell kapacitet. Växelriktarens 10,8 kVA sparas som skenbar effekt, skilt från aktiv effekt och batteriets laddnings- och urladdningsgränser i kW.
+- Batteriets referenscykler och användbara kapacitet används i en offertkalkyl i M3. Den beräknade investeringskostnaden fyller aldrig i slitagefältet. Kalkylantaganden kan redigeras och saknade fält i äldre sparade inställningar läses som tomma. Solsmarts framtida simuleringar behöver ta hänsyn till huvudsäkring, hushållslast och de reserver som Emaldo kan använda.

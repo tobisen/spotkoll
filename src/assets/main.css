@@ -2383,7 +2383,7 @@ select {
   align-items: center;
   min-height: 44px;
 }
-:is(.help-panel, .settings-panel, .economics-breakdown, .guide-link, .live-period-panel) a {
+:is(.help-panel, .settings-panel, .economics-breakdown, .live-period-panel) a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -2400,9 +2400,6 @@ select {
   padding: 0;
   border: 0;
 }
-.guide-link {
-  margin-top: 0.75rem;
-}
 @media (max-width: 720px) {
   .primary-price-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2417,9 +2414,6 @@ select {
 .settings-index a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-.guide-link {
-  margin-bottom: 0.65rem;
 }
 .series-swatch {
   width: 1.1rem;

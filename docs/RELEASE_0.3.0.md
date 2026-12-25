@@ -1,6 +1,6 @@
 # Solsmart 0.3.0 · Milestone 3
 
-Leverans för granskning på `feat/milestone-3-settings-economics`. Den publicerade versionen är 0.2.0. Se [M2:s verifiering på GitHub Pages](RELEASE_0.2.0.md).
+M3 är publicerad efter [PR #11](https://github.com/tobisen/spotkoll/pull/11). Kompletteringen för Växjö granskas separat. Se [M2:s verifiering på GitHub Pages](RELEASE_0.2.0.md).
 
 ## Leverans
 
@@ -15,6 +15,16 @@ Leverans för granskning på `feat/milestone-3-settings-economics`. Den publicer
 Standardprofilerna för E.ON:s säkringsabonnemang täcker oktober–december 2026 och 2027. För tidigare 2026-avgifter saknas komplett verifierat tariffunderlag. Kundspecifika priser, nätnytta och villkorade erbjudanden behöver kompletteras med eget underlag. Nätregler som varierar med helg eller säsong lämnas ofullständiga. Årsbeskattning, faktiska effektkostnader och batterisimulering ingår först när underlag och funktioner finns.
 
 [Beräkningsdokumentationen](CALCULATIONS.md) visar exakt hur moms, avtalstyper, perioder och okända värden behandlas. Ingen hårdvaruintegration eller molnsynkronisering finns. Fysisk telefoninstallation och full WCAG 2.2 AA-granskning tillhör den senare releasegranskningen.
+
+## Komplettering för anläggningen i Växjö
+
+Förval för oktober 2026 omfattar E.ON:s elhandel, elnät och ersättning för såld el. Kampanjrabatten har eget slutdatum, och den genomsnittliga nätnyttan hör till fakturans månad. Emaldobatteriets totala kapacitet och växelriktarens modell, skenbara effekt och faser är förifyllda. Giltiga lokalt sparade uppgifter har företräde. Historik för köpt och såld el används inte för att fylla i hushållets förbrukning.
+
+Fakturans debiterade rader ger 2 794,77 kr inklusive moms för köp, 62,62 kr i produktionsersättning och 2 732,15 kr att betala. [Beräkning och avstämning](CALCULATIONS.md#oktoberfakturan-2026)
+
+Power Core AI 2 har verifierade produktuppgifter från databladet för EM-INV-02 och EM-BAT-02. Solarkrafts offert och redigerbara kalkylantaganden ger cirka 0,73 kr/kWh i förenklad investeringskostnad. Marginalkostnad för slitage och driftsättningsdatum lämnas öppna. [Emaldos källor och avvikelser](DATA_SOURCES.md#emaldo-power-core-ai-2)
+
+Kompletteringen passerade lint, formatering, typkontroll, produktionsbuild och 79 enhets- och integrationstester. Alla 69 Playwright-test passerade i Chromium på desktop och Pixel 7-profil samt WebKit på iPhone 13-profil. Testerna täcker redigerbara kalkylvärden och PWA-uppdatering mellan två produktionsbyggen med sparade inställningar, priser och cachar. En fysiskt installerad app återstår att prova.
 
 ## Verifiering
 
