@@ -181,6 +181,8 @@ export const glossary = {
   kVA: 'Kilovoltampere, enhet för växelriktarens skenbara effekt.',
   kWh: 'Kilowattimme, ett mått på energi. En apparat på 1 kW använder 1 kWh på en timme.',
   kWp: 'Kilowatt peak, mått på solpanelernas installerade toppeffekt.',
+  Solinstrålning:
+    'Solljusets effekt på en yta. Väder, årstid och takets riktning påverkar mängden.',
   Panelgrupp: 'Solpaneler på en takyta med gemensamt väderstreck och gemensam lutning.',
   Nettoinvestering: 'Beloppet efter rabatt och grönt avdrag enligt offerten.',
   Spotpris: 'Elbörsens pris för ett visst elområde och en viss tid.',

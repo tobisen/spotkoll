@@ -25,7 +25,7 @@ describe('history storage and migration', () => {
     legacy.close()
     const db = new SolsmartDatabase('m6-migration')
     await db.open()
-    expect(db.verno).toBe(4)
+    expect(db.verno).toBe(5)
     expect((await db.homeSettings.get('home'))?.value).toEqual({ marker: 'preserved' })
     expect((await db.userSettings.get('preferences'))?.value).toEqual(defaultPreferences)
     expect(await db.spotPrices.get(price.id!)).toEqual(price)
@@ -59,4 +59,27 @@ describe('history storage and migration', () => {
     expect(await db.measurements.count()).toBe(2)
     await db.delete()
   })
+})
+
+it('upgrades v4 without losing history or recommendations', async () => {
+  const name = 'm7-migration'
+  const legacy = new Dexie(name)
+  legacy.version(1).stores({ userSettings: '&id' })
+  legacy.version(2).stores({
+    userSettings: '&id',
+    spotPrices: '&id,[area+date],startTime',
+    priceDays: '&id,[area+date]',
+  })
+  legacy.version(3).stores({ homeSettings: '&id' })
+  legacy.version(4).stores({ measurements: '&id,start', recommendations: '&id,savedAt' })
+  await legacy.table('measurements').put({ id: 'm1', start: '2026-01-01', value: 4 })
+  await legacy.table('recommendations').put({ id: 'r1', savedAt: '2026-01-01', value: 5 })
+  legacy.close()
+  const db = new SolsmartDatabase(name)
+  await db.open()
+  expect(db.verno).toBe(5)
+  expect(await db.measurements.get('m1')).toMatchObject({ value: 4 })
+  expect(await db.recommendations.get('r1')).toMatchObject({ value: 5 })
+  expect(await db.solarForecast.count()).toBe(0)
+  await db.delete()
 })
