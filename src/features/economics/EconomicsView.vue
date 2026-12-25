@@ -32,8 +32,8 @@ const missing = computed(() => batteryMissing(home.settings))
     <RouterLink to="/elpriser">Visa elpriser</RouterLink>
   </p>
   <section class="panel settings-panel">
-    <h2>Underlag för framtida batteriberäkningar</h2>
-    <p>Beräkning av batteriets lönsamhet är planerad. Du kan fylla i uppgifterna redan nu.</p>
+    <h2>Underlag för batteriberäkningar</h2>
+    <p>Simulera batteriets lönsamhet med de uppgifter som finns i Inställningar.</p>
     <template v-if="missing.length">
       <p>Följande uppgifter saknas:</p>
       <ul>
@@ -41,6 +41,7 @@ const missing = computed(() => batteryMissing(home.settings))
       </ul>
     </template>
     <p v-else>Uppgifterna om batteri och uppskattad förbrukning är ifyllda.</p>
-    <RouterLink to="/installningar?del=batteri">Till batteriinställningarna</RouterLink>
+    <RouterLink to="/batteri">Till batterisimulatorn</RouterLink> ·
+    <RouterLink to="/installningar?del=batteri">Batteriinställningar</RouterLink>
   </section>
 </template>
