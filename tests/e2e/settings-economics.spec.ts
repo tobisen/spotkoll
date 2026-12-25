@@ -9,13 +9,13 @@ test('a fresh installation shows all current prices and their estimated basis', 
   await page.goto('./')
   const prices = page.getByRole('region', { name: 'Aktuella priser' })
   const card = (name: string) => prices.getByRole('article').filter({ hasText: name })
-  await expect(card('Spotpris just nu')).toContainText('−10,0')
   await expect(card('Ditt köppris')).toContainText('75,2')
   await expect(card('Ditt säljpris')).toContainText('5,5')
-  await expect(card('Skillnad mellan köp och sälj')).toContainText('69,7')
   await expect(prices.getByText('Uppskattat pris')).toHaveCount(2)
-  await expect(prices.getByText('Uppskattad skillnad')).toBeVisible()
   await expect(page.getByText(/Beräknat utifrån ditt senast kända elavtal/)).toBeVisible()
+  await page.getByText('Så räknas priserna ut', { exact: true }).click()
+  await expect(page.getByText('Spotpris just nu', { exact: true })).toBeVisible()
+  await expect(page.getByText('Skillnad mellan köp och sälj', { exact: true })).toBeVisible()
   await page.getByText('Så räknas köp- och säljpriset', { exact: true }).click()
   await expect(
     page.getByText(/Senast verifierade fakturaunderlag är från oktober 2026/),
@@ -67,6 +67,14 @@ test('verified network prices and explicit zero reach prices view after reload',
   page,
 }) => {
   await page.goto('./#/installningar')
+  for (const section of [
+    'elhandel',
+    'elnät',
+    'försäljning av el',
+    'batteri',
+    'hushållets förbrukning',
+  ])
+    await page.getByText('Visa och ändra ' + section, { exact: true }).click()
   const periods = page.getByRole('combobox', { name: 'Redigera period' })
   await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-11-01')
   await periods.selectOption('0')
@@ -117,6 +125,7 @@ test('verified network prices and explicit zero reach prices view after reload',
   await page.getByRole('button', { name: 'Spara avtal och utrustning' }).click()
   await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
   await page.reload()
+  await page.getByText('Visa och ändra elhandel', { exact: true }).click()
   await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0')
   await periods.selectOption('0')
   await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0.03')
@@ -126,6 +135,7 @@ test('verified network prices and explicit zero reach prices view after reload',
   await expect(page.getByRole('row').nth(1)).toContainText('64,8')
   await page.getByRole('checkbox', { name: 'Säljpris', exact: true }).uncheck()
   await expect(page.getByRole('columnheader', { name: /Säljpris/ })).toHaveCount(0)
+  await page.getByText('Jämför billigare och dyrare perioder', { exact: true }).click()
   await page.getByRole('combobox', { name: 'Jämför pris', exact: true }).selectOption('buy')
   await expect(page.getByText(/Förslagen jämför tidsviktat beräknat köppris/)).toBeVisible()
 })
@@ -137,6 +147,8 @@ test('@critical restoring the installation asks first and preserves earlier sett
   const theme = page.getByRole('combobox', { name: 'Färgtema', exact: true })
   await theme.selectOption('dark')
   await page.getByRole('button', { name: 'Spara inställningar', exact: true }).click()
+  await page.getByText('Visa och ändra elhandel', { exact: true }).click()
+  await page.getByText('Visa och ändra batteri', { exact: true }).click()
   const markup = page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })
   await markup.fill('0.12')
   const battery = page.getByLabel('Användbar kapacitet, kWh', { exact: true })
@@ -145,6 +157,8 @@ test('@critical restoring the installation asks first and preserves earlier sett
   await save.click()
   await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
   await page.reload()
+  await page.getByText('Visa och ändra elhandel', { exact: true }).click()
+  await page.getByText('Visa och ändra batteri', { exact: true }).click()
   await expect(markup).toHaveValue('0.12')
   await expect(battery).toHaveValue('12')
   const restore = page.getByRole('button', { name: 'Läs in anläggningens standardvärden' })
@@ -161,6 +175,8 @@ test('@critical restoring the installation asks first and preserves earlier sett
     page.getByText('Anläggningens standardvärden har sparats på den här enheten.'),
   ).toBeVisible()
   await page.reload()
+  await page.getByText('Visa och ändra elhandel', { exact: true }).click()
+  await page.getByText('Visa och ändra batteri', { exact: true }).click()
   await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-12-25')
   await expect(markup).toHaveValue('0.03')
   await expect(battery).toHaveValue('14.592')

@@ -23,7 +23,7 @@ export const navigation = [
 ] as const
 
 export const mobileNavigation = navigation.filter(({ path }) =>
-  ['/', '/elpriser', '/batteri', '/hjalp'].includes(path),
+  ['/', '/elpriser', '/batteri', '/historik'].includes(path),
 )
 
 export const plannedFeatures = {

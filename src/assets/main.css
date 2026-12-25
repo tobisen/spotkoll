@@ -2432,3 +2432,70 @@ select {
 :root[data-theme='dark'] .series-swatch.sell {
   border-bottom-color: #d9a8e8;
 }
+
+/* Större, tydligare kontroller för appens vanligaste uppgifter. */
+body {
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+button,
+input,
+select,
+summary {
+  font-size: max(1rem, 16px);
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+button,
+summary {
+  min-height: 44px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 0.65rem 0.25rem;
+}
+.advanced-panel {
+  margin-block: 1rem;
+}
+.advanced-panel > summary,
+.settings-details > summary,
+.more-navigation > summary {
+  color: var(--text);
+}
+.settings-details > summary {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+}
+.settings-details[open] > summary {
+  margin-bottom: 1rem;
+}
+.settings-panel label,
+.form-grid label {
+  font-size: 1rem;
+}
+.current-price-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.metric-value {
+  font-variant-numeric: tabular-nums;
+}
+.recommendation-inputs {
+  margin-block: 1rem;
+}
+@media (max-width: 720px) {
+  .mobile-nav a,
+  .mobile-nav button {
+    min-height: 56px;
+  }
+  .metric-value {
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+  }
+  .history-details > summary {
+    padding: 0.9rem 0.25rem;
+  }
+}

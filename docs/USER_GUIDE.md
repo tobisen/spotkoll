@@ -79,3 +79,7 @@ Under Hushållets förbrukning kan du ange uppvärmningsform. Standardprofilen h
 **Simulerad dygnsuppföljning** jämför valt användningssätt med samma hushåll utan batterianvändning. Angivet effektbehov gäller hela de visade dygnen. Tabellen visar förbrukning, laddning, urladdning, nätköp, elkostnad och ekonomisk förändring före och efter slitage detta dygn. Positiva och negativa dygnsvärden är periodiserade ekonomiska flöden och utgör inte en självständig dygnsbesparing när laddning och urladdning sker på olika dygn. Kostnad för använd startenergi visas separat. Referensen säljer solelöverskottet direkt vid solelsladdning. Kvarvarande batterienergi har inte värderats. Jämför hela scenariot och den slutliga laddningsnivån för att bedöma lönsamheten.
 
 Välj dygn under **Simulerade värden per prisintervall** för att följa spotpris, köp- och säljpris, batteriaktivitet, laddningsnivå, energiflöden och ekonomiskt utfall. Underlaget kan vara kvartsvärden eller timvärden. Uppmätta energivärden saknas i M4. Ett ofullständigt prisdygn märks som del av dygn och summerar bara visade intervall.
+
+## Översikt och handbok
+
+Översikten visar batteriförslaget, dina köp- och säljpriser samt prisdiagrammet. När det finns ett förslag visas dess laddningstid med grön bakgrund i diagrammet. Den streckade linjen visar aktuell tid. Öppna Hjälp & guide för bilder, exempel och förklaringar. Inställningarnas olika områden öppnas var för sig.

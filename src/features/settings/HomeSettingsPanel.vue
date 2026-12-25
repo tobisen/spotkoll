@@ -161,7 +161,10 @@ async function submit() {
     >
       <legend class="sr-only">{{ title }}</legend>
       <h2 :id="`settings-${id}`" tabindex="-1">{{ title }}</h2>
-      <ContractFields v-model="draft.contracts[selected]!" :section="section" />
+      <details :open="route.query.del === id" class="settings-details">
+        <summary>Visa och ändra {{ title.toLocaleLowerCase('sv-SE') }}</summary>
+        <ContractFields v-model="draft.contracts[selected]!" :section="section" />
+      </details>
     </fieldset>
     <fieldset
       v-for="[id, title, section] in equipmentSections"
@@ -171,7 +174,10 @@ async function submit() {
     >
       <legend class="sr-only">{{ title }}</legend>
       <h2 :id="`settings-${id}`" tabindex="-1">{{ title }}</h2>
-      <EquipmentFields v-model="draft" :section="section" />
+      <details :open="route.query.del === id" class="settings-details">
+        <summary>Visa och ändra {{ title.toLocaleLowerCase('sv-SE') }}</summary>
+        <EquipmentFields v-model="draft" :section="section" />
+      </details>
     </fieldset>
     <div class="settings-save">
       <p v-if="error || store.storageError" class="warning-notice" role="alert">

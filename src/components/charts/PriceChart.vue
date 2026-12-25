@@ -23,8 +23,13 @@ import ContextHelp from '../common/ContextHelp.vue'
 import PriceTable from '../../features/spot-prices/PriceTable.vue'
 ChartJS.register(LineElement, PointElement, LinearScale, Tooltip, Filler)
 const props = withDefaults(
-  defineProps<{ intervals: SpotPriceInterval[]; now?: number; tableInitiallyOpen?: boolean }>(),
-  { now: 0, tableInitiallyOpen: false },
+  defineProps<{
+    intervals: SpotPriceInterval[]
+    now?: number
+    tableInitiallyOpen?: boolean
+    chargePeriods?: { start: number; end: number }[]
+  }>(),
+  { now: 0, tableInitiallyOpen: false, chargePeriods: () => [] },
 )
 const chartRef = ref<{ chart: ChartJS<'line'> | null } | null>(null)
 watch(
@@ -204,6 +209,24 @@ const options = computed<ChartOptions<'line'>>(() => ({
     },
   },
 }))
+const chargeHighlight: Plugin<'line'> = {
+  id: 'charge-highlight',
+  beforeDatasetsDraw(chart) {
+    const scale = chart.scales.x
+    if (!scale) return
+    const { ctx, chartArea } = chart
+    ctx.save()
+    ctx.fillStyle =
+      resolvedTheme.value === 'dark' ? 'rgba(125, 196, 150, 0.18)' : 'rgba(59, 145, 95, 0.16)'
+    for (const period of props.chargePeriods ?? []) {
+      const left = Math.max(chartArea.left, scale.getPixelForValue(period.start))
+      const right = Math.min(chartArea.right, scale.getPixelForValue(period.end))
+      if (right > left)
+        ctx.fillRect(left, chartArea.top, right - left, chartArea.bottom - chartArea.top)
+    }
+    ctx.restore()
+  },
+}
 const currentTime: Plugin<'line'> = {
   id: 'current-time',
   afterDraw(chart) {
@@ -263,13 +286,16 @@ const currentTime: Plugin<'line'> = {
       ref="chartRef"
       :data="data"
       :options="options"
-      :plugins="[currentTime]"
+      :plugins="[chargeHighlight, currentTime]"
       role="img"
-      aria-label="Valda priser över faktisk tid. En streckad linje markerar nu. Luckor visas som avbrott. Exakta tider och värden finns i pristabellen."
+      aria-label="Valda priser över faktisk tid. En streckad linje markerar nu. Grön bakgrund visar föreslagen laddning när ett förslag finns. Luckor visas som avbrott. Exakta tider och värden finns i pristabellen."
     />
   </div>
   <div class="chart-bottom">
-    <span class="small muted">Svensk tid · streckad linje = nu</span
+    <span class="small muted"
+      >Svensk tid · streckad linje = nu<span v-if="chargePeriods?.length">
+        · grön bakgrund = föreslagen laddning</span
+      ></span
     ><button class="text-link" :aria-expanded="showTable" @click="showTable = !showTable">
       {{ showTable ? 'Dölj pristabell' : 'Visa som tabell' }}
     </button>

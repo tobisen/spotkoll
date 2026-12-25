@@ -37,6 +37,7 @@ test('historical date, hour lengths, sorting and price units work together', asy
     'aria-sort',
     'ascending',
   )
+  await page.getByText('Jämför billigare och dyrare perioder', { exact: true }).click()
   await page.getByRole('combobox', { name: 'Periodlängd' }).selectOption('4')
   await expect(
     page.getByRole('heading', { name: /Billigaste prisperioderna · 4 timmar/ }),
@@ -85,6 +86,7 @@ test('manual refresh and automatic 15-minute refresh make new requests', async (
   })
   await page.clock.install({ time: TEST_NOW })
   await page.goto('./')
+  await page.getByText('Ändra visning av elpriser', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Uppdatera data', exact: true })).toBeEnabled()
   expect(requests).toBe(2)
   await page.clock.fastForward(11_000)
@@ -140,6 +142,7 @@ test('both days and a cached offline reload retain exact date labels', async ({
   context,
 }) => {
   await page.goto('./')
+  await page.getByText('Ändra visning av elpriser', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Uppdatera data', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: 'Båda', exact: true }).click()
   await page.getByRole('button', { name: 'Visa som tabell' }).click()
@@ -160,6 +163,7 @@ test('pauses background updates and refreshes stale prices on return', async ({ 
   })
   await page.clock.install({ time: TEST_NOW })
   await page.goto('./')
+  await page.getByText('Ändra visning av elpriser', { exact: true }).click()
   await expect(page.getByRole('button', { name: 'Uppdatera data', exact: true })).toBeEnabled()
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })

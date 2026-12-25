@@ -8,7 +8,7 @@ test('first visit shows real-source prices with an accessible price table', asyn
   await expect(page.getByText('Verkliga spotpriser', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Visa som tabell' }).click()
   await expect(page.getByRole('table')).toBeVisible()
-  await expect(page.getByRole('row')).toHaveCount(97)
+  await expect(page.getByRole('row')).toHaveCount(193)
   await page.getByRole('button', { name: 'Imorgon', exact: true }).click()
   await expect(page.getByText('Negativt', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('table')).toContainText('2026-12-26')
@@ -47,8 +47,16 @@ test('all main views can be reached through responsive navigation', async ({ pag
       await page.getByRole('button', { name: 'Mer', exact: true }).click()
       await page.getByRole('dialog').getByRole('link', { name, exact: true }).click()
     } else {
+      const primary = ['Elpriser', 'Batteri', 'Historik'].includes(name)
+      if (
+        !primary &&
+        !(await page
+          .locator('.more-navigation')
+          .evaluate((node) => (node as HTMLDetailsElement).open))
+      )
+        await page.getByText('Fler sidor', { exact: true }).click()
       await page
-        .getByRole('navigation', { name: 'Huvudnavigation', exact: true })
+        .getByRole('navigation', { name: primary ? 'Huvudnavigation' : 'Fler sidor', exact: true })
         .getByRole('link', { name, exact: true })
         .click()
     }

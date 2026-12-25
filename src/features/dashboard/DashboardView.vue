@@ -23,7 +23,8 @@ import { displayDate, intervalTime, stockholmDate } from '../../domain/spot-pric
 import { formatPrice, priceUnitLabel } from '../../utils/format'
 const prices = useSpotPriceStore()
 const preferences = usePreferencesStore()
-const mode = ref<'today' | 'tomorrow' | 'both'>('today')
+const mode = ref<'today' | 'tomorrow' | 'both'>('both')
+const chargePeriods = ref<{ start: number; end: number }[]>([])
 const today = computed(() => prices.day(prices.today))
 const tomorrow = computed(() => prices.day(prices.tomorrow))
 const all = computed(() => [...today.value.intervals, ...tomorrow.value.intervals])
@@ -67,31 +68,18 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
       </p>
       <h1>Din energi, i balans<span class="heading-dot">.</span></h1>
       <p class="page-subtitle">
-        {{ displayDate(prices.today) }} · {{ preferences.preferences.city }}. Koll på elpriset,
-        kvart för kvart.
+        {{ displayDate(prices.today) }} · {{ preferences.preferences.city }}. Här ser du dagens
+        batteriförslag och elpriser.
       </p>
     </div>
     <span class="tag">Verkliga spotpriser</span>
   </header>
-  <BatteryRecommendation />
-  <PriceControls />
+  <BatteryRecommendation @periods="chargePeriods = $event" />
+  <details class="advanced-panel">
+    <summary>Ändra visning av elpriser</summary>
+    <PriceControls />
+  </details>
   <section class="metrics-grid live-metrics current-price-metrics" aria-label="Aktuella priser">
-    <article class="metric-card featured-metric">
-      <div class="metric-top">
-        <span>Spotpris just nu</span>
-        <ContextHelp topic="prices" label="spotpris" />
-      </div>
-      <div class="metric-value">
-        {{ price(current.current?.priceSekPerKwh) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer">
-        {{
-          current.current
-            ? `${intervalTime(current.current.startTime)}–${intervalTime(current.current.endTime)}`
-            : 'Inget tillgängligt pris för aktuell tid'
-        }}
-      </p>
-    </article>
     <article v-for="side in ['buy', 'sell'] as const" :key="side" class="metric-card">
       <div class="metric-top">
         <span>{{ side === 'buy' ? 'Ditt köppris' : 'Ditt säljpris' }}</span>
@@ -110,23 +98,6 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         }}
       </p>
     </article>
-    <article class="metric-card">
-      <div class="metric-top">
-        <span>Skillnad mellan köp och sälj</span>
-      </div>
-      <div class="metric-value">
-        {{ price(economics?.difference) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">
-        {{
-          economics?.difference == null
-            ? 'Underlag saknas'
-            : hasEstimate
-              ? 'Uppskattad skillnad'
-              : 'Beräknad skillnad'
-        }}
-      </p>
-    </article>
   </section>
   <p v-if="hasEstimate" class="muted small">
     {{
@@ -135,13 +106,51 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         : 'Beräkningen innehåller uppskattade avtalsuppgifter. Det faktiska priset kan skilja sig från fakturan.'
     }}
   </p>
-  <PriceBreakdown :economics="economics" />
+  <details class="advanced-panel">
+    <summary>Så räknas priserna ut</summary>
+    <div class="metrics-grid live-metrics">
+      <article class="metric-card featured-metric">
+        <div class="metric-top">
+          <span>Spotpris just nu</span>
+          <ContextHelp topic="prices" label="spotpris" />
+        </div>
+        <div class="metric-value">
+          {{ price(current.current?.priceSekPerKwh) }}<span>{{ unit }}</span>
+        </div>
+        <p class="metric-footer">
+          {{
+            current.current
+              ? `${intervalTime(current.current.startTime)}–${intervalTime(current.current.endTime)}`
+              : 'Inget tillgängligt pris för aktuell tid'
+          }}
+        </p>
+      </article>
+      <article class="metric-card">
+        <div class="metric-top">
+          <span>Skillnad mellan köp och sälj</span>
+        </div>
+        <div class="metric-value">
+          {{ price(economics?.difference) }}<span>{{ unit }}</span>
+        </div>
+        <p class="metric-footer muted">
+          {{
+            economics?.difference == null
+              ? 'Underlag saknas'
+              : hasEstimate
+                ? 'Uppskattad skillnad'
+                : 'Beräknad skillnad'
+          }}
+        </p>
+      </article>
+    </div>
+    <PriceBreakdown :economics="economics" />
+  </details>
   <PriceDayNotice :date="prices.today" />
   <PriceDayNotice :date="prices.tomorrow" />
   <section class="panel live-price-panel" aria-labelledby="price-heading">
     <div class="panel-heading">
       <div>
-        <h2 id="price-heading">Elpriset under dygnet</h2>
+        <h2 id="price-heading">Elpriset idag och imorgon</h2>
         <p class="muted">
           Spotpris för {{ prices.area }} · {{ shownDates.map((d) => displayDate(d)).join(' – ') }}
         </p>
@@ -152,7 +161,12 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         ><button :aria-pressed="mode === 'both'" @click="mode = 'both'">Båda</button>
       </div>
     </div>
-    <PriceChart v-if="intervals.length" :intervals="intervals" :now="prices.now" />
+    <PriceChart
+      v-if="intervals.length"
+      :intervals="intervals"
+      :now="prices.now"
+      :charge-periods="chargePeriods"
+    />
     <div v-else class="price-empty">
       <h3>
         {{
@@ -186,112 +200,117 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
       </div>
     </div>
   </section>
-  <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Spotprisstatistik">
-    <article class="metric-card">
-      <div class="metric-top">
-        <span
-          >Nästa prisintervall <ContextHelp topic="prices" label="nästa spotprisintervall" /></span
-        ><Clock3 :size="20" aria-hidden="true" />
-      </div>
-      <div class="metric-value">
-        {{ price(current.next?.priceSekPerKwh) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">
-        {{ current.next ? `Från ${intervalTime(current.next.startTime)}` : 'Nästa pris saknas' }}
-      </p>
-    </article>
-    <article class="metric-card">
-      <div class="metric-top">
-        <span>Dagens medelpris <ContextHelp topic="overview" label="dagens medelpris" /></span
-        ><ChartNoAxesCombined :size="20" aria-hidden="true" />
-      </div>
-      <div class="metric-value">
-        {{ price(stats?.average) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">Tidsviktat · tillgängliga intervall</p>
-    </article>
-    <article class="metric-card">
-      <div class="metric-top">
-        <span
-          >Imorgons medelpris <ContextHelp topic="overview" label="morgondagens medelpris" /></span
-        ><Sun :size="20" aria-hidden="true" />
-      </div>
-      <div class="metric-value">
-        {{ price(tomorrowStats?.average) }}<span>{{ unit }}</span>
-      </div>
-      <p class="metric-footer muted">
-        {{
-          tomorrowStats
-            ? 'Publicerade priser'
-            : tomorrow.loading
-              ? 'Hämtar morgondagens priser…'
-              : tomorrow.missing
-                ? 'Ännu inte publicerat'
-                : 'Priser saknas'
-        }}
-      </p>
-    </article>
-  </section>
-  <section class="panel live-period-panel">
-    <div class="panel-heading">
-      <div>
-        <p class="eyebrow">PRISBASERAD ÖVERBLICK</p>
-        <h2>Dagens timmar att känna till</h2>
-      </div>
-      <RouterLink class="text-link" to="/elpriser"
-        >Se alla perioder <ArrowRight :size="16" aria-hidden="true"
-      /></RouterLink>
-    </div>
-    <div class="insight-grid price-insights">
-      <article>
-        <span class="eyebrow">↓ BILLIGASTE SAMMANHÄNGANDE TIMMEN</span>
-        <h3>
-          {{
-            cheap
-              ? `${periodTime(cheap.start)}–${periodTime(cheap.end)}`
-              : 'Tillräckliga priser saknas'
-          }}
-        </h3>
-        <p>{{ price(cheap?.average) }} {{ unit }} i tidsviktat medel</p>
+  <details class="advanced-panel">
+    <summary>Mer om dagens och morgondagens priser</summary>
+    <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Spotprisstatistik">
+      <article class="metric-card">
+        <div class="metric-top">
+          <span
+            >Nästa prisintervall
+            <ContextHelp topic="prices" label="nästa spotprisintervall" /></span
+          ><Clock3 :size="20" aria-hidden="true" />
+        </div>
+        <div class="metric-value">
+          {{ price(current.next?.priceSekPerKwh) }}<span>{{ unit }}</span>
+        </div>
+        <p class="metric-footer muted">
+          {{ current.next ? `Från ${intervalTime(current.next.startTime)}` : 'Nästa pris saknas' }}
+        </p>
       </article>
-      <article>
-        <span class="eyebrow">↑ DYRASTE SAMMANHÄNGANDE TIMMEN</span>
-        <h3>
-          {{
-            expensive
-              ? `${periodTime(expensive.start)}–${periodTime(expensive.end)}`
-              : 'Tillräckliga priser saknas'
-          }}
-        </h3>
-        <p>{{ price(expensive?.average) }} {{ unit }} i tidsviktat medel</p>
+      <article class="metric-card">
+        <div class="metric-top">
+          <span>Dagens medelpris <ContextHelp topic="overview" label="dagens medelpris" /></span
+          ><ChartNoAxesCombined :size="20" aria-hidden="true" />
+        </div>
+        <div class="metric-value">
+          {{ price(stats?.average) }}<span>{{ unit }}</span>
+        </div>
+        <p class="metric-footer muted">Tidsviktat · tillgängliga intervall</p>
       </article>
-      <article>
-        <span class="eyebrow">PRISSKILLNAD</span>
-        <h3>
-          {{ price(cheap && expensive ? expensive.average - cheap.average : null) }} {{ unit }}
-        </h3>
-        <p>Skillnad mellan dyraste och billigaste timmen.</p>
-      </article>
-    </div>
-    <div class="next-cheaper">
-      <Clock3 :size="18" aria-hidden="true" />
-      <div>
-        <strong>Nästa lägre spotpris</strong>
-        <p>
+      <article class="metric-card">
+        <div class="metric-top">
+          <span
+            >Imorgons medelpris
+            <ContextHelp topic="overview" label="morgondagens medelpris" /></span
+          ><Sun :size="20" aria-hidden="true" />
+        </div>
+        <div class="metric-value">
+          {{ price(tomorrowStats?.average) }}<span>{{ unit }}</span>
+        </div>
+        <p class="metric-footer muted">
           {{
-            current.cheaper
-              ? `${displayDate(stockholmDate(Date.parse(current.cheaper.startTime)))} kl. ${intervalTime(current.cheaper.startTime)} · ${price(current.cheaper.priceSekPerKwh)} ${unit}`
-              : 'Ingen senare billigare period hittad i tillgängliga priser.'
+            tomorrowStats
+              ? 'Publicerade priser'
+              : tomorrow.loading
+                ? 'Hämtar morgondagens priser…'
+                : tomorrow.missing
+                  ? 'Ännu inte publicerat'
+                  : 'Priser saknas'
           }}
         </p>
+      </article>
+    </section>
+    <section class="panel live-period-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">PRISBASERAD ÖVERBLICK</p>
+          <h2>Dagens timmar att känna till</h2>
+        </div>
+        <RouterLink class="text-link" to="/elpriser"
+          >Se alla perioder <ArrowRight :size="16" aria-hidden="true"
+        /></RouterLink>
       </div>
-    </div>
-    <p class="price-disclaimer muted">
-      Detta är prisbaserade jämförelser, inte optimerade batteristrategier. Verklig lönsamhet beror
-      på elavtal, avgifter, förluster, slitage och förbrukning. Solprognos och batteriberäkningar
-      har egna antaganden.
-    </p>
-  </section>
+      <div class="insight-grid price-insights">
+        <article>
+          <span class="eyebrow">↓ BILLIGASTE SAMMANHÄNGANDE TIMMEN</span>
+          <h3>
+            {{
+              cheap
+                ? `${periodTime(cheap.start)}–${periodTime(cheap.end)}`
+                : 'Tillräckliga priser saknas'
+            }}
+          </h3>
+          <p>{{ price(cheap?.average) }} {{ unit }} i tidsviktat medel</p>
+        </article>
+        <article>
+          <span class="eyebrow">↑ DYRASTE SAMMANHÄNGANDE TIMMEN</span>
+          <h3>
+            {{
+              expensive
+                ? `${periodTime(expensive.start)}–${periodTime(expensive.end)}`
+                : 'Tillräckliga priser saknas'
+            }}
+          </h3>
+          <p>{{ price(expensive?.average) }} {{ unit }} i tidsviktat medel</p>
+        </article>
+        <article>
+          <span class="eyebrow">PRISSKILLNAD</span>
+          <h3>
+            {{ price(cheap && expensive ? expensive.average - cheap.average : null) }} {{ unit }}
+          </h3>
+          <p>Skillnad mellan dyraste och billigaste timmen.</p>
+        </article>
+      </div>
+      <div class="next-cheaper">
+        <Clock3 :size="18" aria-hidden="true" />
+        <div>
+          <strong>Nästa lägre spotpris</strong>
+          <p>
+            {{
+              current.cheaper
+                ? `${displayDate(stockholmDate(Date.parse(current.cheaper.startTime)))} kl. ${intervalTime(current.cheaper.startTime)} · ${price(current.cheaper.priceSekPerKwh)} ${unit}`
+                : 'Ingen senare billigare period hittad i tillgängliga priser.'
+            }}
+          </p>
+        </div>
+      </div>
+      <p class="price-disclaimer muted">
+        Detta är prisbaserade jämförelser, inte optimerade batteristrategier. Verklig lönsamhet
+        beror på elavtal, avgifter, förluster, slitage och förbrukning. Solprognos och
+        batteriberäkningar har egna antaganden.
+      </p>
+    </section>
+  </details>
   <p class="attribution">
     Elpriser tillhandahålls av
     <a href="https://www.elprisetjustnu.se/elpris-api" target="_blank" rel="noopener noreferrer"
