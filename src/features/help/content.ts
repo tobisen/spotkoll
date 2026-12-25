@@ -211,5 +211,7 @@ export const glossary = {
   'Break-even': 'Det pris per levererad kWh som täcker scenariots energikostnader.',
   Referenscykel: 'En full genomströmning av batteriets användbara kapacitet i livslängdskalkylen.',
   Laddningsnivå: 'Hur stor del av batteriets kapacitet som är laddad.',
+  'Egenanvänd solel':
+    'Solel som används i den egna anläggningen; kräver ett känt värde eller tillräckligt underlag för beräkning.',
   Överskottsel: 'Producerad el som blir över och kan matas ut i elnätet.',
 }

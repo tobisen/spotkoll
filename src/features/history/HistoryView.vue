@@ -8,9 +8,9 @@ import {
   type Measurement,
   type SavedRecommendation,
 } from '../../domain/history/models'
-import { importRows } from '../../services/history/import'
+import { energy, parseTime } from '../../services/history/import'
 import { saveMeasurements } from '../../services/history/storage'
-import { priceMeasurements, aggregateHistory } from '../../domain/history/economics'
+import { priceMeasurements, aggregateHistory, periodKey } from '../../domain/history/economics'
 import { addDays, dayBounds, stockholmDate, validDate } from '../../domain/spot-prices/time'
 import { profiles, useEconomics } from '../../composables/useEconomics'
 import { useHomeSettingsStore } from '../../stores/homeSettings'
@@ -21,6 +21,7 @@ import ContextHelp from '../../components/common/ContextHelp.vue'
 import PriceChart from '../../components/charts/PriceChart.vue'
 import PriceDayNotice from '../spot-prices/PriceDayNotice.vue'
 import HistoryImport from './HistoryImport.vue'
+import StrategyComparison from './StrategyComparison.vue'
 const home = useHomeSettingsStore()
 const prices = useSpotPriceStore()
 const preferences = usePreferencesStore()
@@ -41,6 +42,14 @@ const manual = ref({
   bought: '',
   sold: '',
   strategy: 'unknown' as Measurement['strategy'],
+  solar: '',
+  consumption: '',
+  batteryCharged: '',
+  batteryDischarged: '',
+  solarSelfUsed: '',
+  solarExport: '',
+  notes: '',
+  editId: '',
 })
 const daySet = computed(() => new Set(days.value))
 const validRange = computed(
@@ -67,16 +76,17 @@ const rangePrices = computed(() =>
 )
 const priceDay = computed(() => (validDate(date.value) ? prices.day(date.value).intervals : []))
 const dailyEconomics = useEconomics(priceDay)
-const priced = computed(() =>
+const pricedAll = computed(() =>
   priceMeasurements(
-    measurements.value.filter(
-      (row) =>
-        daySet.value.has(stockholmDate(Date.parse(row.start))) &&
-        (filter.value === 'all' || row.strategy === filter.value),
-    ),
+    measurements.value.filter((row) => daySet.value.has(stockholmDate(Date.parse(row.start)))),
     rangePrices.value,
     home.settings,
     profiles,
+  ),
+)
+const priced = computed(() =>
+  pricedAll.value.filter(
+    (row) => filter.value === 'all' || row.measurement.strategy === filter.value,
   ),
 )
 const summary = computed(() => aggregateHistory(priced.value, period.value))
@@ -88,6 +98,8 @@ const totals = computed(() => {
   return {
     bought: sum(summary.value.map((row) => row.bought)),
     sold: sum(summary.value.map((row) => row.sold)),
+    solar: sum(summary.value.map((row) => row.solar)),
+    solarSelfUsed: sum(summary.value.map((row) => row.solarSelfUsed)),
     cost: sum(summary.value.map((row) => row.cost)),
     revenue: sum(summary.value.map((row) => row.revenue)),
     net: sum(summary.value.map((row) => row.net)),
@@ -103,6 +115,11 @@ const filteredRecommendations = computed(() =>
       stockholmDate(Date.parse(r.savedAt)) >= start.value &&
       stockholmDate(Date.parse(r.savedAt)) <= end.value,
   ),
+)
+const recommendationGroups = computed(() =>
+  Object.entries(
+    Object.groupBy(filteredRecommendations.value, (r) => periodKey(r.savedAt, period.value)),
+  ).sort(([a], [b]) => b.localeCompare(a)),
 )
 const money = (value: number | null) => (value === null ? 'Okänt' : number(value, 2))
 const time = (iso: string) =>
@@ -165,19 +182,78 @@ async function saveManual() {
   error.value = ''
   message.value = ''
   try {
-    const rows = importRows(
-      [[manual.value.time, manual.value.bought, manual.value.sold]],
-      { time: 0, bought: 1, sold: 2 },
-      manual.value.minutes,
-      manual.value.strategy,
-      'manual',
+    const existing = manual.value.editId
+      ? measurements.value.find((row) => row.id === manual.value.editId)
+      : undefined
+    if (manual.value.editId && !existing) throw new Error('Mätvärdet finns inte längre.')
+    const startTime = existing ? Date.parse(existing.start) : parseTime(manual.value.time)
+    const endTime = existing
+      ? Date.parse(existing.end)
+      : manual.value.minutes === 0
+        ? dayBounds(stockholmDate(startTime)).end
+        : startTime + manual.value.minutes * 60_000
+    if (
+      !existing &&
+      manual.value.minutes === 0 &&
+      startTime !== dayBounds(stockholmDate(startTime)).start
     )
-    const result = await saveMeasurements(rows)
-    message.value = result.added ? 'Mätvärdet har sparats lokalt.' : 'Mätvärdet är redan sparat.'
+      throw new Error('Ett dygn måste börja klockan 00:00.')
+    if (!existing && stockholmDate(startTime) !== stockholmDate(endTime - 1))
+      throw new Error('Intervallet måste ligga inom ett dygn.')
+    const startIso = new Date(startTime).toISOString()
+    const result = measurementSchema.safeParse({
+      id: existing?.id ?? startIso,
+      start: existing?.start ?? startIso,
+      end: existing?.end ?? new Date(endTime).toISOString(),
+      bought: energy(manual.value.bought),
+      sold: energy(manual.value.sold),
+      solar: energy(manual.value.solar),
+      consumption: energy(manual.value.consumption),
+      batteryCharged: energy(manual.value.batteryCharged),
+      batteryDischarged: energy(manual.value.batteryDischarged),
+      solarSelfUsed: energy(manual.value.solarSelfUsed),
+      solarExport: energy(manual.value.solarExport),
+      notes: manual.value.notes,
+      strategy: manual.value.strategy,
+      source: existing?.source ?? 'manual',
+    })
+    if (!result.success)
+      throw new Error(
+        'Ange minst ett värde, en strategi eller en anteckning. Kontrollera uppgifterna.',
+      )
+    if (existing) {
+      const updated = await database.measurements.update(existing.id, result.data)
+      if (!updated) throw new Error('Mätvärdet finns inte längre.')
+      message.value = 'Mätvärdet har uppdaterats lokalt.'
+    } else {
+      const saved = await saveMeasurements([result.data])
+      message.value = saved.added ? 'Mätvärdet har sparats lokalt.' : 'Mätvärdet är redan sparat.'
+    }
+    manual.value.editId = ''
     await load()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Mätvärdet kunde inte sparas.'
   }
+}
+function editMeasurement(row: Measurement) {
+  const value = (amount: number | null) => (amount === null ? '' : String(amount))
+  manual.value = {
+    time: '',
+    minutes: 60,
+    bought: value(row.bought),
+    sold: value(row.sold),
+    solar: value(row.solar),
+    consumption: value(row.consumption),
+    batteryCharged: value(row.batteryCharged),
+    batteryDischarged: value(row.batteryDischarged),
+    solarSelfUsed: value(row.solarSelfUsed),
+    solarExport: value(row.solarExport),
+    notes: row.notes,
+    strategy: row.strategy,
+    editId: row.id,
+  }
+  document.querySelector<HTMLDetailsElement>('#manual-entry')!.open = true
+  document.querySelector('#manual-entry')?.scrollIntoView({ behavior: 'smooth' })
 }
 async function changeStrategy(row: Measurement, event: Event) {
   const value = (event.target as HTMLSelectElement).value
@@ -236,6 +312,14 @@ async function changeDate() {
         <dd>{{ money(totals.sold) }} kWh</dd>
       </div>
       <div>
+        <dt>Producerad solel</dt>
+        <dd>{{ money(totals.solar) }} kWh</dd>
+      </div>
+      <div>
+        <dt>Egenanvänd solel · registrerad eller beräknad</dt>
+        <dd>{{ money(totals.solarSelfUsed) }} kWh</dd>
+      </div>
+      <div>
         <dt>Beräknad elkostnad</dt>
         <dd>{{ money(totals.cost) }} kr</dd>
       </div>
@@ -289,6 +373,8 @@ async function changeDate() {
               <th>Täckning</th>
               <th>Köpt, kWh</th>
               <th>Sålt, kWh</th>
+              <th>Solel, kWh</th>
+              <th>Egenanvänd solel, kWh</th>
               <th>Elkostnad, kr</th>
               <th>Intäkt, kr</th>
               <th>Netto, kr</th>
@@ -300,6 +386,8 @@ async function changeDate() {
               <td>{{ number(row.coveredHours, 1) }} / {{ number(row.expectedHours, 0) }} h</td>
               <td>{{ money(row.bought) }}</td>
               <td>{{ money(row.sold) }}</td>
+              <td>{{ money(row.solar) }}</td>
+              <td>{{ money(row.solarSelfUsed) }}</td>
               <td>{{ money(row.cost) }}</td>
               <td>{{ money(row.revenue) }}</td>
               <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
@@ -331,6 +419,7 @@ async function changeDate() {
       mätintervallet. Fasta avgifter och effektavgifter ingår inte.
     </p>
   </section>
+  <StrategyComparison :rows="pricedAll" />
   <details class="advanced-panel history-details">
     <summary>Visa historiska elpriser</summary>
     <section class="panel settings-panel">
@@ -387,17 +476,24 @@ async function changeDate() {
       </p>
     </section>
   </details>
-  <details class="advanced-panel history-details">
-    <summary>Registrera ett mätvärde själv</summary>
+  <details id="manual-entry" class="advanced-panel history-details">
+    <summary>Registrera eller komplettera ett mätvärde</summary>
     <section class="panel settings-panel">
-      <h2>Registrera mätvärde</h2>
+      <h2>{{ manual.editId ? 'Komplettera sparat mätvärde' : 'Registrera mätvärde' }}</h2>
+      <p v-if="manual.editId">
+        Du ändrar intervallet {{ time(manual.editId) }}. Befintliga uppgifter är ifyllda.
+      </p>
       <div class="form-grid">
         <label
-          >Intervallstart, svensk tid<input v-model="manual.time" type="datetime-local" /></label
+          >Intervallstart, svensk tid<input
+            v-model="manual.time"
+            type="datetime-local"
+            :disabled="!!manual.editId" /></label
         ><label
-          >Intervallängd<select v-model.number="manual.minutes">
+          >Intervallängd<select v-model.number="manual.minutes" :disabled="!!manual.editId">
             <option :value="15">15 minuter</option>
             <option :value="60">60 minuter</option>
+            <option :value="0">Ett helt dygn från 00:00</option>
           </select></label
         >
         <label
@@ -409,6 +505,43 @@ async function changeDate() {
           >Såld el, kWh<input v-model="manual.sold" inputmode="decimal" placeholder="Okänt"
         /></label>
         <label
+          >Producerad solel, kWh<input
+            v-model="manual.solar"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label
+          >Total hushållsförbrukning, kWh<input
+            v-model="manual.consumption"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label
+          >Batteriet laddat, kWh<input
+            v-model="manual.batteryCharged"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label
+          >Batteriet urladdat, kWh<input
+            v-model="manual.batteryDischarged"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label
+          >Uppmätt egenanvänd solel, kWh<input
+            v-model="manual.solarSelfUsed"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label
+          >Direkt såld solel, kWh<input
+            v-model="manual.solarExport"
+            inputmode="decimal"
+            placeholder="Okänt"
+        /></label>
+        <label>Anteckning<textarea v-model="manual.notes" maxlength="2000" rows="2" /></label>
+        <label
           >Strategi<select v-model="manual.strategy">
             <option v-for="(label, value) in strategyLabels" :key="value" :value="value">
               {{ label }}
@@ -416,10 +549,22 @@ async function changeDate() {
           </select></label
         >
       </div>
-      <button type="button" class="button primary" @click="saveManual">Spara mätvärde</button>
+      <button type="button" class="button primary" @click="saveManual">
+        {{ manual.editId ? 'Spara ändringar' : 'Spara mätvärde' }}
+      </button>
+      <button v-if="manual.editId" type="button" class="button subtle" @click="manual.editId = ''">
+        Avbryt ändring
+      </button>
+      <p class="small muted">
+        Ange egenanvänd solel om du känner den. Den kan också beräknas som produktion minus direkt
+        såld solel om batteriladdningen är angiven som noll och värdena gäller samma mätpunkt och
+        intervall. Total nätförsäljning räcker inte som underlag. Ett dygnsvärde fördelas jämnt över
+        dygnet vid prisberäkning och blir därför uppskattat.
+      </p>
       <p class="small muted">
         Ange bara värden som du känner till. Tvetydiga klockslag vid vintertid kan importeras med
-        tidszon i CSV eller XLSX.
+        tidszon i CSV eller XLSX. För att lägga till uppgifter i ett importerat intervall, välj
+        Komplettera i tabellen. Överlappande intervall kan inte registreras separat.
       </p>
     </section>
   </details>
@@ -439,6 +584,10 @@ async function changeDate() {
               <th>Intervall</th>
               <th>Köpt, kWh</th>
               <th>Sålt, kWh</th>
+              <th>Solel / egenanvänd, kWh</th>
+              <th>Hus, kWh</th>
+              <th>Batteri in / ut, kWh</th>
+              <th>Anteckning</th>
               <th>Strategi</th>
               <th>Källa</th>
               <th>Kostnad, kr</th>
@@ -452,6 +601,15 @@ async function changeDate() {
               <td>{{ time(row.measurement.start) }}–{{ time(row.measurement.end) }}</td>
               <td>{{ money(row.measurement.bought) }}</td>
               <td>{{ money(row.measurement.sold) }}</td>
+              <td>
+                {{ money(row.measurement.solar) }} / {{ money(row.measurement.solarSelfUsed) }}
+              </td>
+              <td>{{ money(row.measurement.consumption) }}</td>
+              <td>
+                {{ money(row.measurement.batteryCharged) }} /
+                {{ money(row.measurement.batteryDischarged) }}
+              </td>
+              <td>{{ row.measurement.notes || '—' }}</td>
               <td>
                 <select
                   :aria-label="'Strategi för ' + time(row.measurement.start)"
@@ -468,6 +626,13 @@ async function changeDate() {
               <td>{{ money(row.revenue) }}</td>
               <td>{{ money(row.net) }} {{ row.estimated ? '· uppskattat' : '' }}</td>
               <td>
+                <button
+                  type="button"
+                  class="button subtle"
+                  @click="editMeasurement(row.measurement)"
+                >
+                  Komplettera
+                </button>
                 <button
                   type="button"
                   class="button subtle"
@@ -489,65 +654,72 @@ async function changeDate() {
       följa upp den senare.
     </p>
     <p v-if="!filteredRecommendations.length">Inga sparade rekommendationer i vald period.</p>
-    <article v-for="r in filteredRecommendations" :key="r.id">
-      <h3>{{ time(r.savedAt) }} · {{ r.area }}</h3>
-      <p>
-        Simulerad {{ r.destination === 'home' ? 'egen användning' : 'försäljning · villkorad' }} ·
-        start {{ number(r.startSoc) }} %, slut {{ number(r.endSoc) }} % · antagen dygnsförbrukning
-        {{ number(r.dailyKwh) }} kWh.
-      </p>
-      <p>
-        Simulerad besparing före slitage {{ money(r.beforeWear) }} kr · efter slitage
-        {{ money(r.afterWear) }} kr.
-      </p>
-      <details>
-        <summary>Visa sparat schema och prisunderlag</summary>
-        <div class="history-scroll">
-          <table>
-            <caption>
-              Simulerade rekommendationsintervall
-            </caption>
-            <thead>
-              <tr>
-                <th>Tid</th>
-                <th>Aktivitet</th>
-                <th>Nivå, %</th>
-                <th>Köppris, kr/kWh</th>
-                <th>Säljpris, kr/kWh</th>
-                <th>In / ut, kWh</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in r.rows" :key="row.start">
-                <td>
-                  {{ time(new Date(row.start).toISOString()) }}–{{
-                    time(new Date(row.end).toISOString())
-                  }}
-                </td>
-                <td>
-                  {{
-                    row.activity === 'charge-grid'
-                      ? 'Ladda'
-                      : row.activity === 'discharge-home'
-                        ? 'Egen användning'
-                        : row.activity === 'discharge-sell'
-                          ? 'Sälj'
-                          : 'Vila'
-                  }}
-                </td>
-                <td>{{ number(row.soc) }}</td>
-                <td>{{ money(row.buy) }}</td>
-                <td>{{ money(row.sell) }}</td>
-                <td>{{ number(row.input, 2) }} / {{ number(row.output, 2) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <button type="button" class="button subtle" @click="removeRecommendation(r)">
-        Ta bort rekommendationen
-      </button>
-    </article>
+    <p>
+      Grupperat efter dagen då förslagen sparades. Varje scenario visar sin egen simulerade
+      besparing; överlappande alternativ summeras inte.
+    </p>
+    <div v-for="[group, items] in recommendationGroups" :key="group">
+      <h3>{{ group }}</h3>
+      <article v-for="r in items" :key="r.id">
+        <h3>{{ time(r.savedAt) }} · {{ r.area }}</h3>
+        <p>
+          Simulerad {{ r.destination === 'home' ? 'egen användning' : 'försäljning · villkorad' }} ·
+          start {{ number(r.startSoc) }} %, slut {{ number(r.endSoc) }} % · antagen dygnsförbrukning
+          {{ number(r.dailyKwh) }} kWh.
+        </p>
+        <p>
+          Simulerad besparing före slitage {{ money(r.beforeWear) }} kr · efter slitage
+          {{ money(r.afterWear) }} kr.
+        </p>
+        <details>
+          <summary>Visa sparat schema och prisunderlag</summary>
+          <div class="history-scroll">
+            <table>
+              <caption>
+                Simulerade rekommendationsintervall
+              </caption>
+              <thead>
+                <tr>
+                  <th>Tid</th>
+                  <th>Aktivitet</th>
+                  <th>Nivå, %</th>
+                  <th>Köppris, kr/kWh</th>
+                  <th>Säljpris, kr/kWh</th>
+                  <th>In / ut, kWh</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in r.rows" :key="row.start">
+                  <td>
+                    {{ time(new Date(row.start).toISOString()) }}–{{
+                      time(new Date(row.end).toISOString())
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      row.activity === 'charge-grid'
+                        ? 'Ladda'
+                        : row.activity === 'discharge-home'
+                          ? 'Egen användning'
+                          : row.activity === 'discharge-sell'
+                            ? 'Sälj'
+                            : 'Vila'
+                    }}
+                  </td>
+                  <td>{{ number(row.soc) }}</td>
+                  <td>{{ money(row.buy) }}</td>
+                  <td>{{ money(row.sell) }}</td>
+                  <td>{{ number(row.input, 2) }} / {{ number(row.output, 2) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <button type="button" class="button subtle" @click="removeRecommendation(r)">
+          Ta bort rekommendationen
+        </button>
+      </article>
+    </div>
   </section>
 </template>
 <style scoped>

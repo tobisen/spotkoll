@@ -2,7 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import { Workbook } from 'exceljs-next'
 import { importRows, parseCsv, parseTime, readSheets } from '../../src/services/history/import'
-import { priceMeasurements, aggregateHistory } from '../../src/domain/history/economics'
+import {
+  priceMeasurements,
+  aggregateHistory,
+  solarSelfUse,
+  compareStrategies,
+} from '../../src/domain/history/economics'
 import { installation } from '../../src/config/installation'
 import { profiles } from '../../src/composables/useEconomics'
 import { homeSettingsSchema } from '../../src/domain/economics/settings'
@@ -80,6 +85,20 @@ describe('history economics', () => {
       coveredHours: 1,
       expectedHours: 24,
     })
+  })
+  it('only calculates self-used solar with a known direct solar export and zero battery charging', () => {
+    const data = { ...row, solar: 10, solarExport: 3, batteryCharged: 0 }
+    expect(solarSelfUse(data)).toBe(7)
+    expect(solarSelfUse({ ...data, batteryCharged: null })).toBeNull()
+    expect(solarSelfUse({ ...data, batteryCharged: 2 })).toBeNull()
+    expect(solarSelfUse({ ...data, solarExport: 11 })).toBeNull()
+    expect(solarSelfUse({ ...data, solarSelfUsed: 4, batteryCharged: 2 })).toBe(4)
+    const priced = priceMeasurements([data], prices, home, profiles)
+    expect(aggregateHistory(priced, 'day')[0]?.solarSelfUsed).toBe(7)
+    expect(compareStrategies(priced).find((group) => group.strategy === 'manual')?.dayCount).toBe(1)
+    expect(compareStrategies(priced).find((group) => group.strategy === 'solsmart')?.dayCount).toBe(
+      0,
+    )
   })
   it('keeps missing price or energy unknown, and groups by week, month and year', () => {
     const missing = priceMeasurements([row], prices.slice(0, 3), home, profiles)[0]!

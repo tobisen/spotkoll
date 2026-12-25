@@ -28,6 +28,7 @@ export class SolsmartDatabase extends Dexie {
     this.version(3).stores({ homeSettings: '&id' })
     this.version(4).stores({ measurements: '&id,start', recommendations: '&id,savedAt' })
     this.version(5).stores({ solarForecast: '&id' })
+    this.version(6).stores({ measurements: '&id,start' })
   }
 }
 
