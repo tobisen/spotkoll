@@ -29,6 +29,14 @@ test('@critical battery simulation compares household use and conditional export
   await page.getByLabel('Visa kurva och uppföljning för').selectOption('sell')
   const daily = page.getByRole('table', { name: 'Simulerade dygn · jämförelse utan batteri' })
   await expect(daily).toBeVisible()
+  await expect(
+    daily.getByRole('columnheader', { name: 'Ekonomisk förändring före slitage detta dygn, kr' }),
+  ).toBeVisible()
+  await expect(
+    daily.getByRole('columnheader', { name: 'Ekonomisk förändring efter slitage detta dygn, kr' }),
+  ).toBeVisible()
+  await expect(page.getByText(/periodiserade ekonomiska flöden/)).toBeVisible()
+  await expect(page.getByText(/Kvarvarande batterienergi har inte värderats/)).toBeVisible()
   await expect(daily.getByRole('row')).toHaveCount(3)
   await expect(daily).toContainText('48,00')
   const ledger = page.getByRole('table', { name: /Simulerade prisintervall ·/ })

@@ -64,8 +64,8 @@ const activities = {
           <th scope="col">Elkostnad utan batteri, kr</th>
           <th scope="col">Elkostnad med batteri, kr</th>
           <th scope="col">Kostnad för använd startenergi, kr</th>
-          <th scope="col">Förbättring före slitage, kr</th>
-          <th scope="col">Förbättring efter slitage, kr</th>
+          <th scope="col">Ekonomisk förändring före slitage detta dygn, kr</th>
+          <th scope="col">Ekonomisk förändring efter slitage detta dygn, kr</th>
         </tr>
       </thead>
       <tbody>
@@ -91,10 +91,11 @@ const activities = {
     Ofullständigt prisunderlag. Summorna för del av dygn gäller endast de visade intervallen.
   </p>
   <p class="small muted">
-    Elkostnad är nätköp minus försäljningsintäkt. Positiv förbättring betyder lägre kostnad.
-    Förbättringen drar även av kostnaden för använd startenergi, och motsvarar nettot i jämförelsen
-    ovan. Kvarvarande batterienergi visas i scenariots sammanfattning och ges inget ekonomiskt värde
-    i nettot. Olika slutnivåer behöver beaktas när alternativen jämförs.
+    Elkostnad är nätköp minus försäljningsintäkt. Positiva och negativa dygnsvärden är periodiserade
+    ekonomiska flöden. De utgör inte en självständig dygnsbesparing när laddning och urladdning sker
+    på olika dygn. Förändringen drar även av kostnaden för använd startenergi. Kvarvarande
+    batterienergi har inte värderats. Jämför hela scenariot och den slutliga laddningsnivån för att
+    bedöma lönsamheten.
   </p>
   <h3>Simulerade värden per prisintervall</h3>
   <label for="ledger-date">Visa dygn</label>
