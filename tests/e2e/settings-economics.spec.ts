@@ -3,7 +3,7 @@ import { mockPrices } from './helpers'
 
 test.beforeEach(async ({ page }) => mockPrices(page))
 
-test('@critical a fresh installation shows all current prices and their estimated basis', async ({
+test('a fresh installation shows all current prices and their estimated basis', async ({
   page,
 }) => {
   await page.goto('./')

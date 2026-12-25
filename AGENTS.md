@@ -54,7 +54,7 @@ Varje ny funktion från M3 levereras med begriplig hjälptext, relevanta ord i o
 
 Använd riskbaserad testning. Prioritera enhets- och integrationstester för ekonomi, energibalans, batterisimulering, optimering, datavalidering och lagring. Behåll skyddet för kritiska beteenden och samla överlappande tester. Testa observerbart beteende och kör relevanta tester lokalt. Triviala text-, layout- och designändringar behöver inga nya tester. Automatiska tester ska vara deterministiska och använda fixtures för externa API:er.
 
-Ordinarie CI kör lint, formateringskontroll, typkontroll, enhets- och integrationstester, produktionsbuild och cirka 8–12 kritiska Playwright-flöden i Chromium. Den fullständiga testsviten körs manuellt vid större releaser och felsökning. Kör också relevanta tester i WebKit vid ändringar som påverkar PWA, lagring eller webbläsarkompatibilitet. Använd automatisk formatering och cache där det är lämpligt. Kontrollera säkerheten i beroenden framför allt när beroenden ändras.
+Ordinarie CI kör lint, formateringskontroll, typkontroll, enhets- och integrationstester, produktionsbuild och tre kritiska Playwright-flöden för prisberäkning och sparade installationsuppgifter i Chromium. Den fullständiga testsviten körs manuellt vid större releaser och felsökning. Kör också relevanta tester i WebKit vid ändringar som påverkar PWA, lagring eller webbläsarkompatibilitet. Använd automatisk formatering och cache där det är lämpligt. Kontrollera säkerheten i beroenden framför allt när beroenden ändras.
 
 En feature är klar när kontroller passerar, dokumentationen är uppdaterad, begränsningar redovisas och UI har tillgängliga fel-, tom- och laddningslägen. Rapportera endast verifierade resultat.
 
