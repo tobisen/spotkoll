@@ -8,11 +8,13 @@ export interface Cost {
   vat: Vat | null
   quality: Provenance
   source?: string
+  verifiedAt?: string
 }
 export interface Profiles {
   network: {
     vatPercent: number
     source: string
+    verifiedAt?: string
     profiles: readonly {
       provider: string
       region: string
@@ -24,6 +26,7 @@ export interface Profiles {
   tax: {
     vatPercent: number
     source: string
+    verifiedAt?: string
     profiles: readonly { from: string; through: string; standard: number; reduced: number }[]
   }
 }
@@ -33,6 +36,7 @@ export interface Component {
   amount: number | null
   quality?: Provenance
   source?: string
+  verifiedAt?: string
   vat?: Vat
 }
 export interface PriceResult {
@@ -47,6 +51,7 @@ export interface IntervalEconomics {
   difference: number | null
   separateFees: Component[]
   demandTerms: string
+  invoiceMonth: string | null
 }
 
 const HOUR = 3_600_000
@@ -79,16 +84,22 @@ export function profileCosts(network: Contract['network'], date: string, profile
   const rated = (
     amount: number,
     percent: number,
-    source: string,
+    metadata: { source: string; verifiedAt?: string },
     mode: Vat['mode'],
     quality: Provenance = 'verified',
-  ): Cost => ({ amount, vat: { mode, percent }, quality, source })
+  ): Cost => ({
+    amount,
+    vat: { mode, percent },
+    quality,
+    source: metadata.source,
+    verifiedAt: metadata.verifiedAt,
+  })
   return {
     transfer: plan
       ? rated(
           plan.transfer,
           profiles.network.vatPercent,
-          profiles.network.source,
+          profiles.network,
           'included',
           network.fuse?.quality === 'estimated' ? 'estimated' : 'verified',
         )
@@ -97,19 +108,14 @@ export function profileCosts(network: Contract['network'], date: string, profile
       ? rated(
           plan.monthlyFee,
           profiles.network.vatPercent,
-          profiles.network.source,
+          profiles.network,
           'included',
           network.fuse?.quality === 'estimated' ? 'estimated' : 'verified',
         )
       : null,
     tax:
       supply && network.taxProfile !== 'manual'
-        ? rated(
-            supply[network.taxProfile],
-            profiles.tax.vatPercent,
-            profiles.tax.source,
-            'excluded',
-          )
+        ? rated(supply[network.taxProfile], profiles.tax.vatPercent, profiles.tax, 'excluded')
         : null,
     flat: Boolean(plan),
   }
@@ -121,7 +127,7 @@ function component(
   kind: 'purchase' | 'revenue' | 'fee' = 'purchase',
 ): Component {
   if (!cost) return { label, amount: null }
-  const { amount, vat, quality, source } = cost
+  const { amount, vat, quality, source, verifiedAt } = cost
   if (amount !== 0 && !vat) return { label: `${label} (moms saknas)`, amount: null }
   const factor = 1 + (vat?.percent ?? 0) / 100
   const adjusted =
@@ -134,9 +140,10 @@ function component(
         : amount
   return {
     label,
-    amount: kind === 'fee' ? -adjusted : adjusted,
+    amount: kind === 'fee' && adjusted !== 0 ? -adjusted : adjusted,
     quality,
     source,
+    verifiedAt,
     vat: vat ?? undefined,
   }
 }
@@ -243,9 +250,17 @@ function saleBase(
   )
 }
 
-function gridBenefit(sale: Contract['export'], interval: SpotPriceInterval): Charge | null {
+function gridBenefit(
+  sale: Contract['export'],
+  interval: SpotPriceInterval,
+  date: string,
+): Charge | null {
   const value = sale.gridBenefit
   if (sale.gridBenefitModel === 'fixed') return value
+  if (sale.gridBenefitModel === 'monthlyAverage')
+    return value && sale.gridBenefitMonth === date.slice(0, 7)
+      ? { ...value, quality: 'estimated' }
+      : null
   const percent = sale.gridBenefitPercent
   const basis = spotBasis(interval, 'quarter', 'unknown', new Map())
   if (sale.gridBenefitModel !== 'spot' || !value || !percent || basis === null) return null
@@ -297,11 +312,17 @@ export function intervalEconomics(
             difference: null,
             separateFees: [],
             demandTerms: '',
+            invoiceMonth: null,
           },
         ]
       }
       const { retail, network, export: sale } = contract
       const verified = profileCosts(network, date, profiles)
+      const discount =
+        retail.monthlyDiscount &&
+        (!retail.monthlyDiscountThrough || date <= retail.monthlyDiscountThrough)
+          ? [component('Kampanjrabatt, kr/månad', retail.monthlyDiscount, 'fee')]
+          : []
       const buy = result([
         purchaseBase(retail, interval, date, hourly),
         component('Elhandelspåslag', retail.markup),
@@ -322,7 +343,7 @@ export function intervalEconomics(
         saleBase(sale, interval, hourly),
         component('Påslag för såld el', sale.markup, 'revenue'),
         component('Avdrag för såld el', sale.deduction, 'fee'),
-        component('Nätnytta', gridBenefit(sale, interval), 'revenue'),
+        component('Nätnytta', gridBenefit(sale, interval, date), 'revenue'),
         component('Övriga försäljningsavgifter', sale.fees, 'fee'),
       ])
       if (!contract.from) {
@@ -336,7 +357,13 @@ export function intervalEconomics(
           sell,
           difference: buy.total === null || sell.total === null ? null : buy.total - sell.total,
           separateFees: [
-            component('Elhandel, kr/månad', retail.monthlyFee),
+            component(
+              retail.monthlyFeeBasis === 'annualAverage'
+                ? 'Elhandel, genomsnitt i kr/månad'
+                : 'Elhandel, kr/månad',
+              retail.monthlyFee,
+            ),
+            ...discount,
             component('Elnät, kr/månad', network.monthlyFee ?? verified.monthlyFee),
             component(
               'Effektavgift, kr/kW',
@@ -347,6 +374,7 @@ export function intervalEconomics(
             ),
           ],
           demandTerms: network.demandTerms,
+          invoiceMonth: contract.invoiceMonth,
         },
       ]
     }),

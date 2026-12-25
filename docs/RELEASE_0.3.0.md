@@ -1,6 +1,6 @@
 # Solsmart 0.3.0 · Milestone 3
 
-Leverans för granskning på `feat/milestone-3-settings-economics`. Den publicerade versionen är 0.2.0. Se [M2:s verifiering på GitHub Pages](RELEASE_0.2.0.md).
+M3 är publicerad efter [PR #11](https://github.com/tobisen/spotkoll/pull/11). Kompletteringen för Växjö granskas separat. Se [M2:s verifiering på GitHub Pages](RELEASE_0.2.0.md).
 
 ## Leverans
 
@@ -15,6 +15,18 @@ Leverans för granskning på `feat/milestone-3-settings-economics`. Den publicer
 Standardprofilerna för E.ON:s säkringsabonnemang täcker oktober–december 2026 och 2027. För tidigare 2026-avgifter saknas komplett verifierat tariffunderlag. Kundspecifika priser, nätnytta och villkorade erbjudanden behöver kompletteras med eget underlag. Nätregler som varierar med helg eller säsong lämnas ofullständiga. Årsbeskattning, faktiska effektkostnader och batterisimulering ingår först när underlag och funktioner finns.
 
 [Beräkningsdokumentationen](CALCULATIONS.md) visar exakt hur moms, avtalstyper, perioder och okända värden behandlas. Ingen hårdvaruintegration eller molnsynkronisering finns. Fysisk telefoninstallation och full WCAG 2.2 AA-granskning tillhör den senare releasegranskningen.
+
+## Komplettering för anläggningen i Växjö
+
+Förval för oktober 2026 omfattar E.ON:s elhandel, elnät och ersättning för såld el. Kampanjrabatten har eget slutdatum, och den genomsnittliga nätnyttan hör till fakturans månad. Emaldobatteriets totala kapacitet och växelriktarens modell, skenbara effekt och faser är förifyllda. Giltiga lokalt sparade uppgifter har företräde. Historik för köpt och såld el används inte för att fylla i hushållets förbrukning.
+
+Fakturans debiterade rader ger 2 794,77 kr inklusive moms för köp, 62,62 kr i produktionsersättning och 2 732,15 kr att betala. [Beräkning och avstämning](CALCULATIONS.md#oktoberfakturan-2026)
+
+Power Core AI 2 har verifierade produktuppgifter från databladet för EM-INV-02 och EM-BAT-02. Solarkrafts offert och redigerbara kalkylantaganden ger cirka 0,73 kr/kWh i förenklad investeringskostnad. Marginalkostnad för slitage och driftsättningsdatum lämnas öppna. [Emaldos källor och avvikelser](DATA_SOURCES.md#emaldo-power-core-ai-2)
+
+Den aktuella perioden från 1 november 2026 ger köppris, säljpris och prisskillnad direkt vid en ny installation med tillgängliga spotpriser. Vidareförda belopp märks som uppskattningar. Nätavgift och energiskatt väljs från verifierade profiler och växlar den 1 januari 2027. Profiler för senare år behöver kompletteras separat. För en tidigare installation med lokalt sparade avtal kan standardvillkoren läsas in från dagens datum efter bekräftelse. Prisdata och tidigare avtalsperioder bevaras. [Uppföljande PR #12](https://github.com/tobisen/spotkoll/pull/12)
+
+Slutkompletteringen passerade lint, formatering, typkontroll, produktionsbuild och 82 enhets- och integrationstester. Alla 75 Playwright-tester passerade i Chromium på desktop och Pixel 7-profil samt WebKit på iPhone 13-profil. De täcker bland annat bekräftad återställning och PWA-uppdatering mellan två produktionsbyggen med sparade avtalsuppgifter, preferenser och priser. Beroendekontrollen med `npm audit` rapporterade noll kända sårbarheter.
 
 ## Verifiering
 
@@ -60,3 +72,14 @@ Solsmart använder nu service worker-registreringens väntande worker och aktive
 
 - **Fysisk mobil:** användarens observation gäller den tidigare M2-installationen. Ingen fysisk iOS- eller Android-enhet var ansluten för prov av M3. Uppstart, återgång från bakgrunden och offline efter uppdatering behöver därför fortfarande bekräftas i en fysiskt installerad app.
 - **Automatiserade webbläsare:** Chromium i desktop- och Pixel 7-profil samt WebKit i iPhone 13-profil. Testservern växlar mellan två produktionsbyggen på samma lokala origin. Regressionstesterna täcker start, återgång till förgrunden, redan nedladdad version, flera öppna appfönster, misslyckad kontroll, utebliven aktivering, nytt försök, cachestädning och sparade uppgifter efter offline-omladdning.
+
+### Manuell checklista för en fysiskt installerad PWA
+
+- Öppna den tidigare Solsmart-versionen via hemskärmens ikon. Spara ett eget avtalsvärde och ett tema och öppna Elpriser så att dagens priser sparas.
+- Öppna appen igen när det nya bygget finns på samma origin. Välj **Uppdatera nu**. Kontrollera att samma vy visas efter omladdning, att **Hjälp & guide** visar aktuell version och att **Standardvärden** finns i Inställningar.
+- Kontrollera att det egna avtalsvärdet och temat finns kvar. Kontrollera även att sparade spotpriser går att öppna utan internet.
+- Öppna översikten på en separat ny installation. Kontrollera spotpris, köppris, säljpris, prisskillnad och märkningen **Uppskattat**. Öppna prisuppdelningen och kontrollera fakturamånad och avgifter.
+- Öppna **Inställningar → Batteri** och kontrollera Power Core AI 2, 15,36 kWh nominell kapacitet och den uppskattade användbara kapaciteten på 14,592 kWh.
+- Stäng av internet. Öppna **Hjälp & guide** och kontrollera att hjälpavsnitt och ordlista går att läsa.
+
+Checklistan återstår att köra på fysisk mobil.

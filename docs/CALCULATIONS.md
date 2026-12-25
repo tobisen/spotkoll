@@ -67,3 +67,32 @@ Alla komponenter anges i SEK/kWh, utom abonnemang (SEK/månad) och effektpris (S
 - **Kvartspris** kräver ett kvartsvärde för respektive kvart. **Timpris** kräver antingen ett publicerat timvärde eller, om avtalet säger det, medelvärdet av fyra fullständiga kvartar i samma verkliga timme. Timmar över höstens klockomställning hålls isär. **Rörligt månadspris** kräver belopp för den valda månaden. **Fast pris** använder det belopp som avtalats. Om avgifter redan ingår i det angivna elhandelspriset anger användaren uttryckligt noll för motsvarande tillägg.
 - **Datum och underlag.** Den senaste avtalsperiod som börjat vid intervallets start gäller fram till sitt slutdatum eller nästa period. Period utan avtalat startdatum får beräknas preliminärt från första sparade datum. Verifierade nät- och skattevärden kräver matchande profilperiod. Manuella värden har företräde. Okända nödvändiga komponenter gör totalsumman ofullständig. Ett explicit 0 är giltigt även när momssatsen för nollbeloppet är okänd.
 - **Jämförelser.** Köppris kan användas för sammanhängande perioder när varje visat spotintervall har beräkningsunderlag. Den vanliga täckningskontrollen fortsätter gälla. Luckor fylls aldrig i och uppskattade priser märks.
+
+### Oktoberfakturan 2026
+
+Fakturans årsavgift för elhandel är 662,40 kr exklusive moms. I marginalprisvyn visas avgiften normaliserad till 55,20 kr per månad exklusive moms. Fakturan debiterar i stället 56,26 kr exklusive moms för oktober med 31 av årets 365 dagar. Kampanjrabatten på 55,20 kr per månad exklusive moms visas separat inom den valda avtalsperioden, som längst till och med 30 september 2027. Fakturans nätnytta på 13,54 öre/kWh är oktober månads genomsnitt och märks som uppskattad när den används för en enskild kvart.
+
+Fakturatestet summerar de debiterade raderna i hela ören. Moms avrundas till hela ören per bolag och momssats. Fakturans spotrader och nätnytta används som debiterade belopp eftersom de visade priserna och volymerna har avrundats. Spotraden för såld el innehåller redan påslaget.
+
+| Del                          | Exkl. moms |   Moms | Inkl. moms |
+| ---------------------------- | ---------: | -----: | ---------: |
+| Elnät                        |   1 065,74 | 266,44 |   1 332,18 |
+| Elhandel efter kampanjrabatt |   1 170,07 | 292,52 |   1 462,59 |
+| Köpt el                      |   2 235,81 | 558,96 |   2 794,77 |
+| Ersättning för såld el       |      62,62 |   0,00 |      62,62 |
+
+Belopp att betala är **2 732,15 kr**, efter att ersättningen för såld el har dragits av. Fakturans historiska belopp och periodvisa prisberäkningar har egna regressionstester. Appen visar marginalpriser och normaliserade fasta avgifter.
+
+### Aktuella marginalpriser från november 2026
+
+Den nya perioden börjar 1 november 2026. Vid noll i spotpris är köppriset den 31 december 2026 `(0 + 0,03 + 0,0532) × 1,25 + 0,323 + 0,45 = 0,877 kr/kWh`. Den 1 januari 2027 blir det 0,8795 kr/kWh med 0,4525 kr/kWh i energiskatt inklusive moms. Överföringskostnaden från nätprislistan innehåller redan moms. Säljpriset vid noll i spotpris är `0 + 0,02 + 0,1354 − 0 − 0 = 0,1554 kr/kWh`, där nätets ersättning och eventuella avdrag är uppskattade. Negativa spotpriser behåller sitt tecken. Skillnaden visas som uppskattad när köp- eller säljpriset innehåller en uppskattad komponent.
+
+Elhandelns årsavgift motsvarar i genomsnitt 55,20 kr per månad exklusive moms, alltså 69 kr inklusive moms. Oktoberfakturan fördelar årsavgiften efter 31 av årets 365 dagar och debiterar 56,26 kr exklusive moms. Kampanjrabatten är en separat kredit till och med 30 september 2027. Årsavgiften, nätets fasta avgift och rabatten står vid sidan av marginalpriserna. Oktoberfakturan stäms fortfarande av med de verkliga fakturaraderna.
+
+### Batteriets investeringskalkyl i M3
+
+Offertens nettoinvestering är pris exklusive moms plus moms minus beräknat grönt avdrag. Investeringskostnad per genomströmmad kWh före omvandlingsförluster är nettoinvestering delad med antalet fulla referenscykler gånger användbar kapacitet. Exemplet för anläggningen är `63 969,50 / (6 000 × 14,592) ≈ 0,73 kr/kWh`. Kalkylen fördelar investeringen över en förenklad referensvolym. Marginalkostnad för slitage är en egen uppgift som lämnas tom tills det finns ett separat underlag.
+
+Förinställda kalkylvärden är 14,592 kWh användbar kapacitet, 95 % urladdningsdjup, 5–100 % SoC, 10 kW laddning, 10 kW urladdning och 90 % rundreseverkningsgrad. Den användbara kapaciteten bygger redan på 95 % av nominella 15,36 kWh. I en framtida energimodell används den direkt eller härleds en gång från nominell kapacitet och ett SoC-fönster eller urladdningsdjup. Verkningsgrad används antingen som rundreseverkningsgrad eller genom separata laddnings- och urladdningssteg. Växelriktarens egna 97 % och 96 % är separata produktvärden. Garantitid och referensen för kvarvarande garantikapacitet används varken som förväntad livslängd eller extra kapacitetsavdrag i kalkylen.
+
+Vid framtida optimering behöver möjlig import och export bedömas per fas mot huvudsäkringen på 16 A och hushållets samtidiga effektuttag. Tillgänglig energi och effekt kan också begränsas av Emaldos energilägen, reserv och eventuella stödtjänster. Solsmart använder detta underlag för framtida simuleringar och rekommendationer. Utrustningen styrs via Emaldos egna funktioner.

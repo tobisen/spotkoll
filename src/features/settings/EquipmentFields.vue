@@ -3,33 +3,32 @@ import type { HomeSettings } from '../../domain/economics/settings'
 import { emptyPanel } from '../../domain/economics/settings'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import MeasureField from './MeasureField.vue'
+import BatteryInstallationFields from './BatteryInstallationFields.vue'
 const home = defineModel<HomeSettings>({ required: true })
 defineProps<{ section: 'battery' | 'solar' | 'household' }>()
 const battery = [
-  ['nominal', 'Nominell kapacitet', 'kWh', 'Batteriets totala kapacitet i produktbladet.'],
-  ['usable', 'Användbar kapacitet', 'kWh', 'Den del av kapaciteten som batteriet kan använda.'],
-  ['chargePower', 'Maximal laddningseffekt', 'kW', 'Högsta laddningseffekt enligt produktbladet.'],
+  [
+    'usable',
+    'Användbar kapacitet',
+    'kWh',
+    'Energimängden som ryms mellan lägsta och högsta laddningsnivå. Använd värdet direkt när den användbara kapaciteten redan är känd.',
+  ],
+  [
+    'depthOfDischarge',
+    'Urladdningsdjup',
+    '%',
+    'Andelen av nominell kapacitet som får laddas ur. Kan härleda användbar kapacitet om den saknas.',
+    100,
+  ],
+  ['chargePower', 'Maximal laddningseffekt', 'kW', 'Antagen högsta laddningseffekt i kalkylen.'],
   [
     'dischargePower',
     'Maximal urladdningseffekt',
     'kW',
-    'Högsta urladdningseffekt enligt produktbladet.',
+    'Antagen högsta urladdningseffekt i kalkylen.',
   ],
   ['minSoc', 'Lägsta laddningsnivå', '%', 'Nivån batteriet ska kunna stanna vid som reserv.', 100],
   ['maxSoc', 'Högsta laddningsnivå', '%', 'Nivån upp till vilken batteriet kan laddas.', 100],
-  [
-    'currentSoc',
-    'Aktuell laddningsnivå',
-    '%',
-    'Läs av nivån på displayen eller i tillverkarens app.',
-    100,
-  ],
-  [
-    'wear',
-    'Uppskattat batterislitage',
-    'kr/laddad kWh',
-    'Uppskattad värdeminskning per kWh energi in i batteriet.',
-  ],
 ] as const
 const panelFields = [
   [
@@ -69,61 +68,136 @@ const panelFields = [
 ] as const
 </script>
 <template>
-  <div v-if="section === 'battery'" class="form-grid">
-    <label
-      >Tillverkare<input
-        v-model.trim="home.battery.manufacturer"
-        maxlength="100"
-        placeholder="Frivilligt"
-    /></label>
-    <label
-      >Modell<input v-model.trim="home.battery.model" maxlength="100" placeholder="Frivilligt"
-    /></label>
-    <MeasureField
-      v-for="[key, label, unit, help, max] in battery"
-      :key="key"
-      v-model="home.battery[key]"
-      :label="label"
-      :unit="unit"
-      :help="help"
-      :max="max"
-      topic="battery"
-      :estimated="key === 'wear'"
-    />
-    <label
-      >Verkningsgrad anges som<select v-model="home.battery.efficiencyModel">
-        <option value="roundTrip">Total rundreseverkningsgrad</option>
-        <option value="separate">Laddning och urladdning separat</option>
-      </select></label
-    >
-    <MeasureField
-      v-if="home.battery.efficiencyModel === 'roundTrip'"
-      v-model="home.battery.roundTrip"
-      label="Rundreseverkningsgrad"
-      unit="%"
-      topic="battery"
-      help="Andelen som återstår efter laddning och urladdning tillsammans."
-      :max="100"
-    />
-    <template v-else>
+  <template v-if="section === 'battery'">
+    <div class="form-grid">
+      <label
+        >Tillverkare<input
+          v-model.trim="home.battery.manufacturer"
+          maxlength="100"
+          placeholder="Frivilligt"
+      /></label>
+      <label
+        >Modell<input v-model.trim="home.battery.model" maxlength="100" placeholder="Frivilligt"
+      /></label>
       <MeasureField
-        v-model="home.battery.chargeEfficiency"
-        label="Laddningsverkningsgrad"
+        v-model="home.battery.nominal"
+        label="Nominell kapacitet"
+        unit="kWh"
+        help="Batteriets totala kapacitet enligt installationsunderlaget."
+        topic="battery"
+      />
+      <MeasureField
+        v-model="home.battery.currentSoc"
+        label="Aktuell laddningsnivå"
         unit="%"
         topic="battery"
-        help="Andelen energi som når batteriet vid laddning."
+        help="Läs av nivån på displayen eller i tillverkarens app."
+        :max="100"
+      />
+    </div>
+    <h3>Kalkylantaganden</h3>
+    <p class="small muted">Ändra antagandena när du har bättre underlag för ditt batteri.</p>
+    <div class="form-grid">
+      <MeasureField
+        v-for="[key, label, unit, help, max] in battery"
+        :key="key"
+        v-model="home.battery[key]"
+        :label="label"
+        :unit="unit"
+        :help="help"
+        :max="max"
+        topic="battery"
+      />
+      <label
+        >Verkningsgrad anges som<select v-model="home.battery.efficiencyModel">
+          <option value="roundTrip">Total rundreseverkningsgrad</option>
+          <option value="separate">Laddning och urladdning separat</option>
+        </select></label
+      >
+      <MeasureField
+        v-if="home.battery.efficiencyModel === 'roundTrip'"
+        v-model="home.battery.roundTrip"
+        label="Rundreseverkningsgrad"
+        unit="%"
+        topic="battery"
+        help="Andelen som återstår efter laddning och urladdning tillsammans."
+        :max="100"
+      />
+      <template v-else>
+        <MeasureField
+          v-model="home.battery.chargeEfficiency"
+          label="Laddningsverkningsgrad"
+          unit="%"
+          topic="battery"
+          help="Andelen energi som når batteriet vid laddning."
+          :max="100"
+        />
+        <MeasureField
+          v-model="home.battery.dischargeEfficiency"
+          label="Urladdningsverkningsgrad"
+          unit="%"
+          topic="battery"
+          help="Andelen lagrad energi som levereras vid urladdning."
+          :max="100"
+        />
+      </template>
+      <MeasureField
+        v-model="home.battery.referenceCycles"
+        label="Referens för fulla laddningscykler"
+        unit="cykler"
+        topic="battery"
+        help="Antal fulla cykler i den förenklade investeringskalkylen. Batteriets verkliga livslängd kan variera."
+        integer
+        :min="1"
+      />
+      <MeasureField
+        v-model="home.battery.referenceRemainingCapacity"
+        label="Referens för kvarvarande garantikapacitet"
+        unit="%"
+        topic="battery"
+        help="Referens från tillverkarens villkor. Den används inte som en extra minskning av kapaciteten i investeringskalkylen."
         :max="100"
       />
       <MeasureField
-        v-model="home.battery.dischargeEfficiency"
-        label="Urladdningsverkningsgrad"
-        unit="%"
+        v-model="home.battery.wear"
+        label="Uppskattat batterislitage"
+        unit="kr/laddad kWh"
+        help="Uppskattad kostnad för slitage från ytterligare en laddad kWh. Investeringens pris per genomströmmad kWh beräknas separat."
         topic="battery"
-        help="Andelen lagrad energi som levereras vid urladdning."
-        :max="100"
+        estimated
       />
-    </template>
-  </div>
+    </div>
+    <h3>Växelriktare</h3>
+    <div class="form-grid">
+      <label
+        >Växelriktarens tillverkare<input
+          v-model.trim="home.inverter.manufacturer"
+          maxlength="100"
+          placeholder="Okänd"
+      /></label>
+      <label
+        >Växelriktarens modell<input
+          v-model.trim="home.inverter.model"
+          maxlength="100"
+          placeholder="Okänd"
+      /></label>
+      <MeasureField
+        v-model="home.inverter.apparentPower"
+        label="Maximal skenbar uteffekt"
+        unit="kVA"
+        topic="solar"
+        help="Ange växelriktarens skenbara uteffekt från produktbladet. Batteriets laddnings- och urladdningseffekt anges separat i kW."
+      />
+      <label
+        >Växelriktarens faser<select v-model="home.inverter.phases">
+          <option :value="null">Okänt</option>
+          <option :value="1">Enfas</option>
+          <option :value="3">Trefas</option>
+        </select></label
+      >
+    </div>
+    <BatteryInstallationFields v-model="home" />
+  </template>
   <template v-if="section === 'solar'">
     <p v-if="home.panels.length === 0" class="muted">Du har inga sparade panelgrupper ännu.</p>
     <fieldset v-for="(panel, index) in home.panels" :key="index" class="equipment-group">
@@ -168,7 +242,7 @@ const panelFields = [
       label="Uppskattad årsförbrukning"
       unit="kWh"
       topic="settings"
-      help="Årsuppskattningen finns ofta på fakturan eller i nätbolagets app."
+      help="Räkna med både köpt el och egenproducerad el som hushållet använder. Fakturans köpta el visar bara uttaget från nätet."
       estimated
     />
     <MeasureField

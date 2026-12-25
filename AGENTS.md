@@ -2,6 +2,17 @@
 
 Applikationen heter Solsmart. Repository, npm-paket och Pages-bas heter `spotkoll`.
 
+## Produktinriktning
+
+Solsmart är ett personligt verktyg för en villaägares anläggning i Växjö. Från M3 och i alla följande milstolpar prioriteras en enkel översikt och smidiga flöden för den här anläggningen framför stöd för generell konfiguration.
+
+- Samla bekräftade, publicerbara anläggningsstandarder i `src/config/installation.ts`. Utgå från Växjö, SE4 och E.ON för elhandel och elnät. Lägg till individuella avtalsvillkor, batteri, panelgrupper, växelriktare och uppskattad förbrukning först när det finns underlag.
+- Behåll redigering i Inställningar. Giltiga lokalt sparade uppgifter har företräde, även uttryckligen tomma fält. Appuppdateringar ska bevara inställningar och priscache.
+- Förkonfigurera aktuella köp- och säljvillkor med daterade nät- och skatteprofiler. Märk vidareförda, obekräftade avtalsbelopp som uppskattade och visa vilket fakturaunderlag de bygger på. Bevara verifierade historiska avtalsperioder och fakturaavstämningar.
+- Låt användaren läsa in aktuella standardvärden i Inställningar. Visa vad som ersätts och begär bekräftelse. Bevara tidigare avtalsperioder, sparade spotpriser och orelaterade lokala uppgifter.
+- Öppna översikten direkt och erbjud guiden frivilligt. Okända värden ska förbli okända. Behåll beräkningsarkitekturen, testtäckningen och Hjälp & guide.
+- Källkoden får aldrig innehålla autentiseringsuppgifter, API-nycklar, kundnummer, anläggnings-ID, exakta bostadsadresser eller andra personuppgifter.
+
 ## Arkitektur och kod
 
 - Vue 3 Composition API, `<script setup lang="ts">`, strict TypeScript och npm på Node 22.
@@ -37,4 +48,4 @@ Kontrollera ny version när appen startar och när den återgår till förgrunde
 
 Conventional Commits, små självständiga ändringar. Base path, manifest och service worker ska alla fungera under `/spotkoll/`. Hash-routing används för Pages.
 
-M1 och M2 är godkända och driftsverifierade. Aktuell utveckling är M3 på `feat/milestone-3-settings-economics`. Förbered M3 för PR-granskning. M3 får bara mergas eller publiceras efter användarens godkännande. Stanna före M4. Ändra inte synlighet eller kringgå skyddsregler.
+M1–M3 är godkända och publicerade. Det kompletterande arbetet med M3:s produktinriktning förbereds för granskning. Ändringar får bara mergas eller publiceras efter användarens godkännande. Stanna före M4. Ändra inte synlighet eller kringgå skyddsregler.

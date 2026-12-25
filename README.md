@@ -1,16 +1,18 @@
 # spotkoll · Solsmart
 
-En fristående svensk energi-PWA för villaägare med solpaneler och batteri. Produktnamnet är **Solsmart**, repositoryt heter **spotkoll** och Pages-bas är **`/spotkoll/`**.
+En personlig energi-PWA för en villaägares anläggning med solpaneler och batteri i Växjö. Produktnamnet är **Solsmart**, repositoryt heter **spotkoll** och Pages-bas är **`/spotkoll/`**.
 
-**0.3.0 / Milestone 3 för granskning.** [Den publicerade appen](https://tobisen.github.io/spotkoll/) kör 0.2.0. [M2:s driftsverifiering](docs/RELEASE_0.2.0.md) dokumenterar uppgraderingen, riktiga prisfiler och offline.
+[Den publicerade appen](https://tobisen.github.io/spotkoll/) kör **0.3.0 / Milestone 3**. [M2:s driftsverifiering](docs/RELEASE_0.2.0.md) dokumenterar uppgraderingen, riktiga prisfiler och offline.
 
 ## Funktioner i 0.3.0
 
 - Spotpris från Elpriset just nu för SE1–SE4, idag, imorgon och historiska datum med tillgängliga priser. Diagram, pristabell, tidsviktad statistik, sammanhängande perioder och källmärkt offline-cache.
 - Beräknade köp- och säljpriser i översikt och elprisvy, med valbara prislinjer, kostnadsuppdelning och periodjämförelser där avtalsuppgifterna räcker.
 - Lokala inställningar för elhandel, elnät, överskottsförsäljning, hushållets uppskattade förbrukning, batteri och panelgrupper. Daterade avtalsuppgifter, moms per post, profiler från officiella källor och manuella åsidosättningar.
-- Installationsguide i sju steg med lokal uppföljning. **Hjälp & guide** har sökning, ordlista, fakturaexempel och kontextuell hjälp. Hjälpen fungerar offline efter första onlinebesöket.
+- Frivillig installationsguide i sju steg med lokalt sparade framsteg. **Hjälp & guide** har sökning, ordlista, fakturaexempel och kontextuell hjälp. Hjälpen fungerar offline efter första onlinebesöket.
 - Svenska, prisenhet i öre eller kr per kWh, ljust och mörkt tema, responsivt gränssnitt och installerbart appskal.
+
+Installationsstandarderna ligger i `src/config/installation.ts`. Giltiga lokalt sparade uppgifter har företräde. Obekräftade avtals- och utrustningsuppgifter lämnas tomma.
 
 Beräknade värden beskriver en ytterligare köpt eller såld kWh. Fasta avgifter, effekttariffer och framtida batteriberäkningar hanteras separat. Läs mer i [användarguiden](docs/USER_GUIDE.md).
 

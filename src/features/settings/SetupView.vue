@@ -85,7 +85,9 @@ async function move(to: number, discard = false, finish = false) {
   <header class="page-heading">
     <div>
       <h1>Kom igång<span class="heading-dot">.</span></h1>
-      <p class="page-subtitle">Fyll i det du vet. Du kan fortsätta senare.</p>
+      <p class="page-subtitle">
+        Guiden är frivillig. Fyll i det du vet och fortsätt när det passar.
+      </p>
     </div>
   </header>
   <p v-if="!store.ready || !general.ready" role="status">Läser dina sparade uppgifter…</p>
@@ -129,6 +131,11 @@ async function move(to: number, discard = false, finish = false) {
           Utgå från elhandelsfakturan och elnätsfakturan. Du kan även fylla i säljavtalet i
           Inställningar.
         </p>
+        <p v-if="contract.from && contract.through">
+          Du redigerar perioden {{ contract.from }} – {{ contract.through }}.
+          <RouterLink to="/installningar?del=avtal">Välj eller lägg till en annan period</RouterLink
+          >.
+        </p>
         <p><RouterLink to="/hjalp?avsnitt=invoice">Så läser du fakturorna</RouterLink></p>
         <ContractFields v-model="draft.contracts[contractIndex]!" section="retail" />
         <h3>Elnät</h3>
@@ -160,7 +167,9 @@ async function move(to: number, discard = false, finish = false) {
               draft.battery.model ||
               (draft.battery.usable
                 ? draft.battery.usable.amount + ' kWh användbar kapacitet'
-                : 'Inga kapacitetsuppgifter')
+                : draft.battery.nominal
+                  ? draft.battery.nominal.amount + ' kWh total kapacitet'
+                  : 'Inga kapacitetsuppgifter')
             }}
           </dd>
         </div>
@@ -193,6 +202,9 @@ async function move(to: number, discard = false, finish = false) {
         {{ step === 6 ? 'Slutför guiden' : 'Spara och fortsätt' }}
       </button>
     </div>
-    <p><RouterLink to="/installningar">Till inställningarna</RouterLink></p>
+    <div class="button-row">
+      <RouterLink class="text-link" to="/">Till översikten</RouterLink>
+      <RouterLink class="text-link" to="/installningar">Till inställningarna</RouterLink>
+    </div>
   </form>
 </template>

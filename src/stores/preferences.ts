@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 import { z } from 'zod'
+import { installation } from '../config/installation'
 import { database } from '../services/database/database'
 
 export const preferencesSchema = z.object({
@@ -15,9 +16,7 @@ export const preferencesSchema = z.object({
 export type Preferences = z.infer<typeof preferencesSchema>
 export const defaultPreferences: Preferences = {
   schemaVersion: 1,
-  plantName: 'Min villa',
-  city: 'Växjö',
-  area: 'SE4',
+  ...installation.location,
   theme: 'system',
   priceUnit: 'ore',
 }

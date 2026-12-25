@@ -11,7 +11,6 @@ import {
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import PriceBreakdown from '../economics/PriceBreakdown.vue'
 import { useEconomics } from '../../composables/useEconomics'
-import { useHomeSettingsStore } from '../../stores/homeSettings'
 import PriceChart from '../../components/charts/PriceChart.vue'
 import PriceControls from '../spot-prices/PriceControls.vue'
 import PriceDayNotice from '../spot-prices/PriceDayNotice.vue'
@@ -27,11 +26,15 @@ const mode = ref<'today' | 'tomorrow' | 'both'>('today')
 const today = computed(() => prices.day(prices.today))
 const tomorrow = computed(() => prices.day(prices.tomorrow))
 const all = computed(() => [...today.value.intervals, ...tomorrow.value.intervals])
-const home = useHomeSettingsStore()
 const results = useEconomics(all)
 const current = computed(() => currentAndNext(all.value, prices.now))
 const economics = computed(() =>
   current.value.current ? (results.value.get(current.value.current.id) ?? null) : null,
+)
+const hasEstimate = computed(() =>
+  [economics.value?.buy, economics.value?.sell].some(
+    (result) => result && result.total !== null && result.estimated,
+  ),
 )
 const stats = computed(() => priceStatistics(today.value.intervals))
 const tomorrowStats = computed(() => priceStatistics(tomorrow.value.intervals))
@@ -70,14 +73,7 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     <span class="tag">Verkliga spotpriser</span>
   </header>
   <PriceControls />
-  <p v-if="home.ready && !home.settings.guide.complete" class="guide-link">
-    <RouterLink to="/kom-igang">{{
-      home.settings.guide.step
-        ? 'Fortsätt installationsguiden'
-        : 'Kom igång med dina avtalsuppgifter'
-    }}</RouterLink>
-  </p>
-  <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Aktuella priser">
+  <section class="metrics-grid live-metrics current-price-metrics" aria-label="Aktuella priser">
     <article class="metric-card featured-metric">
       <div class="metric-top">
         <span>Spotpris just nu</span>
@@ -112,7 +108,31 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         }}
       </p>
     </article>
+    <article class="metric-card">
+      <div class="metric-top">
+        <span>Skillnad mellan köp och sälj</span>
+      </div>
+      <div class="metric-value">
+        {{ price(economics?.difference) }}<span>{{ unit }}</span>
+      </div>
+      <p class="metric-footer muted">
+        {{
+          economics?.difference == null
+            ? 'Underlag saknas'
+            : hasEstimate
+              ? 'Uppskattad skillnad'
+              : 'Beräknad skillnad'
+        }}
+      </p>
+    </article>
   </section>
+  <p v-if="hasEstimate" class="muted small">
+    {{
+      economics?.invoiceMonth
+        ? 'Beräknat utifrån ditt senast kända elavtal. Det faktiska priset kan skilja sig från fakturan.'
+        : 'Beräkningen innehåller uppskattade avtalsuppgifter. Det faktiska priset kan skilja sig från fakturan.'
+    }}
+  </p>
   <PriceBreakdown :economics="economics" />
   <PriceDayNotice :date="prices.today" />
   <PriceDayNotice :date="prices.tomorrow" />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { emptyContract, homeSettingsSchema } from '../../domain/economics/settings'
+import { homeSettingsSchema, type HomeSettings } from '../../domain/economics/settings'
 import { dateError, saveError } from './formErrors'
 import { datedContract } from '../../domain/economics/prices'
 import { addDays, stockholmDate } from '../../domain/spot-prices/time'
@@ -13,10 +13,13 @@ import ContextHelp from '../../components/common/ContextHelp.vue'
 const store = useHomeSettingsStore()
 const route = useRoute()
 const draft = ref(homeSettingsSchema.parse(store.settings))
-const selected = ref(0)
+const selected = ref(activePeriodIndex(draft.value))
 const message = ref('')
 const error = ref('')
 const saving = ref(false)
+const restoreDialog = ref<HTMLDialogElement>()
+const restoreMessage = ref('')
+const restoreFailed = ref(false)
 const contract = computed(() => draft.value.contracts[selected.value]!)
 const contractSections = [
   ['elhandel', 'Elhandel', 'retail'],
@@ -29,11 +32,22 @@ const equipmentSections = [
   ['forbrukning', 'Hushållets förbrukning', 'household'],
 ] as const
 
+function activePeriodIndex(state: HomeSettings) {
+  const active = datedContract(state.contracts, stockholmDate())
+  return active ? state.contracts.indexOf(active) : 0
+}
+
 watch(
   () => store.settings,
   (state) => {
     draft.value = homeSettingsSchema.parse(state)
     if (selected.value >= state.contracts.length) selected.value = 0
+  },
+)
+watch(
+  () => store.ready,
+  (ready) => {
+    if (ready) selected.value = activePeriodIndex(store.settings)
   },
 )
 watch(
@@ -51,7 +65,7 @@ watch(
 
 function addPeriod() {
   const suggested = addDays(stockholmDate(), 1)
-  const base = datedContract(draft.value.contracts, suggested) ?? contract.value ?? emptyContract()
+  const base = contract.value
   const next = homeSettingsSchema.parse({ ...draft.value, contracts: [base] }).contracts[0]!
   next.from = suggested
   next.observedFrom = null
@@ -59,6 +73,21 @@ function addPeriod() {
   draft.value.contracts.push(next)
   selected.value = draft.value.contracts.length - 1
   message.value = ''
+}
+
+async function restore() {
+  restoreDialog.value?.close()
+  error.value = ''
+  message.value = ''
+  restoreMessage.value = ''
+  saving.value = true
+  const saved = await store.restoreInstallation()
+  selected.value = activePeriodIndex(store.settings)
+  restoreFailed.value = !saved
+  restoreMessage.value = saved
+    ? 'Anläggningens standardvärden har sparats på den här enheten.'
+    : store.storageError || 'Det gick inte att läsa in standardvärdena. Försök igen.'
+  saving.value = false
 }
 
 async function submit() {
@@ -84,8 +113,9 @@ async function submit() {
       <h2 id="settings-avtal" tabindex="-1">Avtalsperiod</h2>
       <p class="muted">
         Välj uppgifterna som hör till ett visst datum. När villkoren ändras, kopiera perioden och
-        uppdatera uppgifterna som ändrats. En ny period tar över vid sitt startdatum. Utan
-        startdatum används uppgifterna från första sparade dagen och priset märks som uppskattat.
+        kontrollera vilka uppgifter som gäller i den nya perioden. En ny period tar över vid sitt
+        startdatum. Utan startdatum används uppgifterna från första sparade dagen och priset märks
+        som uppskattat.
       </p>
       <div class="form-grid">
         <label
@@ -109,12 +139,19 @@ async function submit() {
             :min="contract.from ?? undefined"
             @input="contract.through = ($event.target as HTMLInputElement).value || null"
         /></label>
+        <label
+          >Senaste kontrollerade fakturans månad<input
+            :value="contract.invoiceMonth ?? ''"
+            type="month"
+            @input="contract.invoiceMonth = ($event.target as HTMLInputElement).value || null"
+        /></label>
         <ContextHelp topic="settings" label="avtalsperiod" />
       </div>
       <button type="button" class="button subtle" @click="addPeriod">
         Kopiera till ny avtalsperiod
       </button>
       <RouterLink class="text-link" to="/kom-igang">Öppna installationsguiden</RouterLink>
+      <p class="small muted">Guiden är frivillig. Du kan fylla i uppgifterna direkt här.</p>
     </fieldset>
     <fieldset
       v-for="[id, title, section] in contractSections"
@@ -146,4 +183,49 @@ async function submit() {
       </button>
     </div>
   </form>
+  <section class="panel settings-panel" aria-labelledby="settings-standard">
+    <h2 id="settings-standard" tabindex="-1">Anläggningens standardvärden</h2>
+    <div class="button-row">
+      <button
+        type="button"
+        class="button subtle"
+        :disabled="!store.ready || saving"
+        @click="restoreDialog?.showModal()"
+      >
+        Läs in anläggningens standardvärden
+      </button>
+      <ContextHelp
+        topic="settings"
+        label="installationens standardvärden"
+        text="Standardvärdena kan läsas in för det gällande elavtalet och de förifyllda batteri- och växelriktaruppgifterna. Du får se vad som ersätts innan du bekräftar."
+      />
+    </div>
+    <p
+      v-if="restoreMessage"
+      :class="restoreFailed ? 'warning-notice' : 'save-message'"
+      :role="restoreFailed ? 'alert' : 'status'"
+    >
+      {{ restoreMessage }}
+    </p>
+    <Teleport to="body">
+      <dialog ref="restoreDialog" class="app-dialog" aria-labelledby="restore-installation-title">
+        <h2 id="restore-installation-title">Läs in anläggningens standardvärden?</h2>
+        <p>Du ersätter följande uppgifter när du bekräftar.</p>
+        <ul>
+          <li>Uppgifterna för elhandel, elnät och försäljning från dagens datum.</li>
+          <li>Förifyllda batteri- och växelriktaruppgifter, garantier och offertbelopp.</li>
+        </ul>
+        <p>
+          Övriga avtalsperioder, sparade spotpriser, paneler, förbrukning och utseende sparas som
+          tidigare. Osparade ändringar i formuläret för avtal och utrustning försvinner.
+        </p>
+        <div class="button-row">
+          <button type="button" class="button subtle" autofocus @click="restoreDialog?.close()">
+            Avbryt
+          </button>
+          <button type="button" class="button primary" @click="restore">Läs in och spara</button>
+        </div>
+      </dialog>
+    </Teleport>
+  </section>
 </template>

@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { emptyHome, homeSettingsSchema, type HomeSettings } from '../domain/economics/settings'
+import { installation } from '../config/installation'
+import { homeSettingsSchema, type HomeSettings } from '../domain/economics/settings'
 import { stockholmDate } from '../domain/spot-prices/time'
 import { database } from '../services/database/database'
 
 export const useHomeSettingsStore = defineStore('homeSettings', () => {
-  const settings = ref(emptyHome())
+  const settings = ref(homeSettingsSchema.parse(installation.home))
   const ready = ref(false)
   const storageError = ref('')
   let writes = Promise.resolve()
@@ -49,5 +50,32 @@ export const useHomeSettingsStore = defineStore('homeSettings', () => {
     await writes
     return saved
   }
-  return { settings, ready, storageError, load, save }
+
+  function restoreInstallation(today = stockholmDate()) {
+    const local = settings.value
+    const defaults = installation.home
+    const from =
+      today < installation.currentContract.from ? installation.currentContract.from : today
+    return save({
+      ...local,
+      contracts: [
+        ...local.contracts.filter((contract) => contract.from !== from),
+        { ...installation.currentContract, from },
+      ],
+      battery: {
+        ...defaults.battery,
+        currentSoc: local.battery.currentSoc,
+        wear: local.battery.wear,
+        chargeEfficiency: local.battery.chargeEfficiency,
+        dischargeEfficiency: local.battery.dischargeEfficiency,
+      },
+      batteryInstallation: {
+        ...defaults.batteryInstallation,
+        commissionedOn: local.batteryInstallation.commissionedOn,
+      },
+      inverter: defaults.inverter,
+    })
+  }
+
+  return { settings, ready, storageError, load, save, restoreInstallation }
 })
