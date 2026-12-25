@@ -1,8 +1,10 @@
 import Dexie from 'dexie'
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
+import { installation } from '../../src/config/installation'
+import { datedContract } from '../../src/domain/economics/prices'
 import { database, SolsmartDatabase } from '../../src/services/database/database'
-import { emptyHome } from '../../src/domain/economics/settings'
+import { emptyHome, emptyPanel, homeSettingsSchema } from '../../src/domain/economics/settings'
 import { useHomeSettingsStore } from '../../src/stores/homeSettings'
 import { defaultPreferences } from '../../src/stores/preferences'
 import { fixtureSnapshot } from '../fixtures/prices'
@@ -98,7 +100,8 @@ describe('schema v3 and local settings', () => {
   it('reads legacy settings with explicit blanks and leaves the saved row intact', async () => {
     const data = emptyHome()
     const contract = data.contracts[0]!
-    for (const key of ['product', 'monthlyDiscount', 'monthlyDiscountThrough'])
+    Reflect.deleteProperty(contract, 'invoiceMonth')
+    for (const key of ['product', 'monthlyDiscount', 'monthlyDiscountThrough', 'monthlyFeeBasis'])
       Reflect.deleteProperty(contract.retail, key)
     for (const key of ['product', 'networkProduct', 'gridBenefitMonth'])
       Reflect.deleteProperty(contract.export, key)
@@ -116,6 +119,65 @@ describe('schema v3 and local settings', () => {
     expected.battery.chargePower = { amount: 3, quality: 'manual' }
     expect(store.settings).toEqual(expected)
     expect(await database.homeSettings.get('home')).toEqual({ id: 'home', value: data })
+  })
+
+  it('restores current installation defaults while retaining past periods and unrelated data', async () => {
+    const data = homeSettingsSchema.parse(installation.home)
+    const [october, november] = data.contracts
+    november!.retail.provider = 'Eget elbolag'
+    const future = { ...november!, from: '2027-02-01' }
+    data.contracts.push(future)
+    data.battery.nominal = { amount: 12, quality: 'manual' }
+    data.battery.usable = null
+    data.battery.currentSoc = { amount: 50, quality: 'manual' }
+    data.battery.wear = { amount: 0.2, quality: 'estimated' }
+    data.batteryInstallation.commissionedOn = '2026-10-12'
+    data.panels = [emptyPanel()]
+    data.household.daily = { amount: 0, quality: 'estimated' }
+    data.guide.step = 4
+    const { intervals, ...snapshot } = fixtureSnapshot()
+    const price = { ...intervals[0]!, date: snapshot.date }
+    const priceDay = { ...snapshot, id: `${snapshot.area}:${snapshot.date}` }
+    const preferences = { ...defaultPreferences, theme: 'dark' }
+    await database.homeSettings.put({ id: 'home', value: data })
+    await database.userSettings.put({ id: 'preferences', value: preferences })
+    await database.spotPrices.put(price)
+    await database.priceDays.put(priceDay)
+
+    setActivePinia(createPinia())
+    const store = useHomeSettingsStore()
+    await store.load()
+    expect(datedContract(store.settings.contracts, '2026-12-25')?.retail.provider).toBe(
+      'Eget elbolag',
+    )
+    expect(await store.restoreInstallation('2026-12-25')).toBe(true)
+    setActivePinia(createPinia())
+    const restored = useHomeSettingsStore()
+    await restored.load()
+
+    expect(datedContract(restored.settings.contracts, '2026-10-31')).toEqual(october)
+    expect(datedContract(restored.settings.contracts, '2026-12-24')).toEqual(november)
+    expect(datedContract(restored.settings.contracts, '2026-12-25')).toMatchObject({
+      from: '2026-12-25',
+      retail: { provider: 'E.ON Energilösningar', markup: { amount: 0.03, quality: 'estimated' } },
+    })
+    expect(datedContract(restored.settings.contracts, '2027-02-01')).toEqual(future)
+    expect(restored.settings.battery).toMatchObject({
+      nominal: { amount: 15.36 },
+      usable: { amount: 14.592 },
+      currentSoc: data.battery.currentSoc,
+      wear: data.battery.wear,
+    })
+    expect(restored.settings.batteryInstallation.commissionedOn).toBe('2026-10-12')
+    expect(restored.settings.panels).toEqual(data.panels)
+    expect(restored.settings.household).toEqual(data.household)
+    expect(restored.settings.guide).toEqual(data.guide)
+    expect(await database.userSettings.get('preferences')).toEqual({
+      id: 'preferences',
+      value: preferences,
+    })
+    expect(await database.spotPrices.get(price.id)).toEqual(price)
+    expect(await database.priceDays.get(priceDay.id)).toEqual(priceDay)
   })
 
   it('persists guide progress and validated equipment in a fresh store', async () => {

@@ -50,5 +50,32 @@ export const useHomeSettingsStore = defineStore('homeSettings', () => {
     await writes
     return saved
   }
-  return { settings, ready, storageError, load, save }
+
+  function restoreInstallation(today = stockholmDate()) {
+    const local = settings.value
+    const defaults = installation.home
+    const from =
+      today < installation.currentContract.from ? installation.currentContract.from : today
+    return save({
+      ...local,
+      contracts: [
+        ...local.contracts.filter((contract) => contract.from !== from),
+        { ...installation.currentContract, from },
+      ],
+      battery: {
+        ...defaults.battery,
+        currentSoc: local.battery.currentSoc,
+        wear: local.battery.wear,
+        chargeEfficiency: local.battery.chargeEfficiency,
+        dischargeEfficiency: local.battery.dischargeEfficiency,
+      },
+      batteryInstallation: {
+        ...defaults.batteryInstallation,
+        commissionedOn: local.batteryInstallation.commissionedOn,
+      },
+      inverter: defaults.inverter,
+    })
+  }
+
+  return { settings, ready, storageError, load, save, restoreInstallation }
 })

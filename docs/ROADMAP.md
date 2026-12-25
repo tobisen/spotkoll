@@ -24,7 +24,7 @@ M3:s Definition of Done omfattar även versionskontroll vid start och återgång
 
 M3 levererar prisberäkning, daterade avtalsuppgifter, frivillig installationsguide och sökbar offlinehjälp. [Driftsverifieringen för M2](RELEASE_0.2.0.md) visar resultat från Pages och dataworkflowt. [Leveransrapporten för M3](RELEASE_0.3.0.md) visar den konkreta verifieringen och begränsningarna inför granskning.
 
-Kompletteringen för Växjö omfattar verifierade avtalsuppgifter från oktober 2026, bekräftad utrustning och historiskt underlag för köpt och såld el. Oktoberfakturan används som regressionstest med debiterade radbelopp och moms per bolag. [Beräkning och avstämning](CALCULATIONS.md#oktoberfakturan-2026)
+Kompletteringen för Växjö omfattar verifierade avtalsuppgifter från oktober 2026, en aktuell profil från november med daterade nätavgifter och tydligt märkta avtalsuppskattningar samt bekräftade utrustningsuppgifter. En ny installation visar beräknade marginalpriser när spotpriser finns. Sparade inställningar har företräde. Förifyllda värden kan hämtas in via Inställningar efter bekräftelse. Oktoberfakturan används som regressionstest med debiterade radbelopp och moms per bolag. [Beräkning och avstämning](CALCULATIONS.md#oktoberfakturan-2026)
 
 ## Utanför MVP
 

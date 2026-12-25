@@ -3,6 +3,27 @@ import { mockPrices } from './helpers'
 
 test.beforeEach(async ({ page }) => mockPrices(page))
 
+test('a fresh installation shows all current prices and their estimated basis', async ({
+  page,
+}) => {
+  await page.goto('./')
+  const prices = page.getByRole('region', { name: 'Aktuella priser' })
+  const card = (name: string) => prices.getByRole('article').filter({ hasText: name })
+  await expect(card('Spotpris just nu')).toContainText('−10,0')
+  await expect(card('Ditt köppris')).toContainText('75,2')
+  await expect(card('Ditt säljpris')).toContainText('5,5')
+  await expect(card('Skillnad mellan köp och sälj')).toContainText('69,7')
+  await expect(prices.getByText('Uppskattat pris')).toHaveCount(2)
+  await expect(prices.getByText('Uppskattad skillnad')).toBeVisible()
+  await expect(page.getByText(/Beräknat utifrån ditt senast kända elavtal/)).toBeVisible()
+  await page.getByText('Så räknas köp- och säljpriset', { exact: true }).click()
+  await expect(
+    page.getByText(/Senast verifierade fakturaunderlag är från oktober 2026/),
+  ).toBeVisible()
+  await expect(page.getByText('Elhandel, genomsnitt i kr/månad', { exact: true })).toBeVisible()
+  await expect(page.getByText('kontrollerat 2026-12-25', { exact: false }).first()).toBeVisible()
+})
+
 test('guide skips unknown steps and resumes after reload', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
@@ -46,6 +67,9 @@ test('verified network prices and explicit zero reach prices view after reload',
   page,
 }) => {
   await page.goto('./#/installningar')
+  const periods = page.getByRole('combobox', { name: 'Redigera period' })
+  await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-11-01')
+  await periods.selectOption('0')
   await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-10-01')
   await expect(page.getByLabel('Gäller till och med', { exact: true })).toHaveValue('2026-10-31')
   await expect(page.getByLabel('Fast elhandelsavgift, kr/månad', { exact: true })).toHaveValue(
@@ -93,9 +117,9 @@ test('verified network prices and explicit zero reach prices view after reload',
   await page.getByRole('button', { name: 'Spara avtal och utrustning' }).click()
   await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0.03')
-  await page.getByRole('combobox', { name: 'Redigera period' }).selectOption('1')
   await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0')
+  await periods.selectOption('0')
+  await expect(page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })).toHaveValue('0.03')
   await page.goto('./#/elpriser')
   await expect(page.getByRole('columnheader', { name: /Köppris/ })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: /Säljpris/ })).toBeVisible()
@@ -104,6 +128,45 @@ test('verified network prices and explicit zero reach prices view after reload',
   await expect(page.getByRole('columnheader', { name: /Säljpris/ })).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Jämför pris', exact: true }).selectOption('buy')
   await expect(page.getByText(/Förslagen jämför tidsviktat beräknat köppris/)).toBeVisible()
+})
+
+test('restoring the installation asks first and preserves earlier settings and theme', async ({
+  page,
+}) => {
+  await page.goto('./#/installningar')
+  const theme = page.getByRole('combobox', { name: 'Färgtema', exact: true })
+  await theme.selectOption('dark')
+  await page.getByRole('button', { name: 'Spara inställningar', exact: true }).click()
+  const markup = page.getByLabel('Elhandelspåslag, kr/kWh', { exact: true })
+  await markup.fill('0.12')
+  const battery = page.getByLabel('Användbar kapacitet, kWh', { exact: true })
+  await battery.fill('12')
+  const save = page.getByRole('button', { name: 'Spara avtal och utrustning' })
+  await save.click()
+  await expect(page.getByText('Avtal och utrustning har sparats på den här enheten.')).toBeVisible()
+  await page.reload()
+  await expect(markup).toHaveValue('0.12')
+  await expect(battery).toHaveValue('12')
+  const restore = page.getByRole('button', { name: 'Läs in anläggningens standardvärden' })
+  await restore.click()
+  const dialog = page.getByRole('dialog', { name: 'Läs in anläggningens standardvärden?' })
+  await expect(dialog.getByText(/Förifyllda batteri- och växelriktaruppgifter/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Avbryt', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(markup).toHaveValue('0.12')
+  await expect(battery).toHaveValue('12')
+  await restore.click()
+  await dialog.getByRole('button', { name: 'Läs in och spara', exact: true }).click()
+  await expect(
+    page.getByText('Anläggningens standardvärden har sparats på den här enheten.'),
+  ).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Gäller från', { exact: true })).toHaveValue('2026-12-25')
+  await expect(markup).toHaveValue('0.03')
+  await expect(battery).toHaveValue('14.592')
+  await expect(theme).toHaveValue('dark')
+  await page.getByRole('combobox', { name: 'Redigera period' }).selectOption('1')
+  await expect(markup).toHaveValue('0.12')
 })
 
 test('battery quote and editable assumptions stay separate from battery wear', async ({ page }) => {

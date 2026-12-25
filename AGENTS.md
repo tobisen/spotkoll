@@ -8,6 +8,8 @@ Solsmart är ett personligt verktyg för en villaägares anläggning i Växjö. 
 
 - Samla bekräftade, publicerbara anläggningsstandarder i `src/config/installation.ts`. Utgå från Växjö, SE4 och E.ON för elhandel och elnät. Lägg till individuella avtalsvillkor, batteri, panelgrupper, växelriktare och uppskattad förbrukning först när det finns underlag.
 - Behåll redigering i Inställningar. Giltiga lokalt sparade uppgifter har företräde, även uttryckligen tomma fält. Appuppdateringar ska bevara inställningar och priscache.
+- Förkonfigurera aktuella köp- och säljvillkor med daterade nät- och skatteprofiler. Märk vidareförda, obekräftade avtalsbelopp som uppskattade och visa vilket fakturaunderlag de bygger på. Bevara verifierade historiska avtalsperioder och fakturaavstämningar.
+- Låt användaren läsa in aktuella standardvärden i Inställningar. Visa vad som ersätts och begär bekräftelse. Bevara tidigare avtalsperioder, sparade spotpriser och orelaterade lokala uppgifter.
 - Öppna översikten direkt och erbjud guiden frivilligt. Okända värden ska förbli okända. Behåll beräkningsarkitekturen, testtäckningen och Hjälp & guide.
 - Källkoden får aldrig innehålla autentiseringsuppgifter, API-nycklar, kundnummer, anläggnings-ID, exakta bostadsadresser eller andra personuppgifter.
 

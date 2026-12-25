@@ -129,6 +129,12 @@ const sale = computed(() => contract.value.export)
           unit="kr/månad"
           help="Fast belopp från elhandelsfakturan. Dela en årsavgift med 12."
         />
+        <label v-if="retail.monthlyFee"
+          >Underlag för månadsavgiften<select v-model="retail.monthlyFeeBasis">
+            <option value="monthly">Fast belopp per månad</option>
+            <option value="annualAverage">Månadsgenomsnitt från årsavgift</option>
+          </select></label
+        >
         <MoneyField
           v-model="retail.monthlyDiscount"
           label="Kampanjrabatt"

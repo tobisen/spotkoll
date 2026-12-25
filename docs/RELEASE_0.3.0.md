@@ -24,7 +24,9 @@ Fakturans debiterade rader ger 2 794,77 kr inklusive moms för köp, 62,62 kr i 
 
 Power Core AI 2 har verifierade produktuppgifter från databladet för EM-INV-02 och EM-BAT-02. Solarkrafts offert och redigerbara kalkylantaganden ger cirka 0,73 kr/kWh i förenklad investeringskostnad. Marginalkostnad för slitage och driftsättningsdatum lämnas öppna. [Emaldos källor och avvikelser](DATA_SOURCES.md#emaldo-power-core-ai-2)
 
-Kompletteringen passerade lint, formatering, typkontroll, produktionsbuild och 79 enhets- och integrationstester. Alla 69 Playwright-test passerade i Chromium på desktop och Pixel 7-profil samt WebKit på iPhone 13-profil. Testerna täcker redigerbara kalkylvärden och PWA-uppdatering mellan två produktionsbyggen med sparade inställningar, priser och cachar. En fysiskt installerad app återstår att prova.
+Den aktuella perioden från 1 november 2026 ger köppris, säljpris och prisskillnad direkt vid en ny installation med tillgängliga spotpriser. Vidareförda belopp märks som uppskattningar. Nätavgift och energiskatt väljs från verifierade profiler och växlar den 1 januari 2027. Profiler för senare år behöver kompletteras separat. För en tidigare installation med lokalt sparade avtal kan standardvillkoren läsas in från dagens datum efter bekräftelse. Prisdata och tidigare avtalsperioder bevaras. [Uppföljande PR #12](https://github.com/tobisen/spotkoll/pull/12)
+
+Slutkompletteringen passerade lint, formatering, typkontroll, produktionsbuild och 82 enhets- och integrationstester. Alla 75 Playwright-tester passerade i Chromium på desktop och Pixel 7-profil samt WebKit på iPhone 13-profil. De täcker bland annat bekräftad återställning och PWA-uppdatering mellan två produktionsbyggen med sparade avtalsuppgifter, preferenser och priser. Beroendekontrollen med `npm audit` rapporterade noll kända sårbarheter.
 
 ## Verifiering
 
@@ -70,3 +72,14 @@ Solsmart använder nu service worker-registreringens väntande worker och aktive
 
 - **Fysisk mobil:** användarens observation gäller den tidigare M2-installationen. Ingen fysisk iOS- eller Android-enhet var ansluten för prov av M3. Uppstart, återgång från bakgrunden och offline efter uppdatering behöver därför fortfarande bekräftas i en fysiskt installerad app.
 - **Automatiserade webbläsare:** Chromium i desktop- och Pixel 7-profil samt WebKit i iPhone 13-profil. Testservern växlar mellan två produktionsbyggen på samma lokala origin. Regressionstesterna täcker start, återgång till förgrunden, redan nedladdad version, flera öppna appfönster, misslyckad kontroll, utebliven aktivering, nytt försök, cachestädning och sparade uppgifter efter offline-omladdning.
+
+### Manuell checklista för en fysiskt installerad PWA
+
+- Öppna den tidigare Solsmart-versionen via hemskärmens ikon. Spara ett eget avtalsvärde och ett tema och öppna Elpriser så att dagens priser sparas.
+- Öppna appen igen när det nya bygget finns på samma origin. Välj **Uppdatera nu**. Kontrollera att samma vy visas efter omladdning, att **Hjälp & guide** visar aktuell version och att **Standardvärden** finns i Inställningar.
+- Kontrollera att det egna avtalsvärdet och temat finns kvar. Kontrollera även att sparade spotpriser går att öppna utan internet.
+- Öppna översikten på en separat ny installation. Kontrollera spotpris, köppris, säljpris, prisskillnad och märkningen **Uppskattat**. Öppna prisuppdelningen och kontrollera fakturamånad och avgifter.
+- Öppna **Inställningar → Batteri** och kontrollera Power Core AI 2, 15,36 kWh nominell kapacitet och den uppskattade användbara kapaciteten på 14,592 kWh.
+- Stäng av internet. Öppna **Hjälp & guide** och kontrollera att hjälpavsnitt och ordlista går att läsa.
+
+Checklistan återstår att köra på fysisk mobil.

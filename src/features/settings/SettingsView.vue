@@ -49,6 +49,7 @@ async function submit() {
     <RouterLink to="/installningar?del=batteri">Batteri</RouterLink>
     <RouterLink to="/installningar?del=solpaneler">Solpaneler</RouterLink>
     <RouterLink to="/installningar?del=forbrukning">Förbrukning</RouterLink>
+    <RouterLink to="/installningar?del=standard">Standardvärden</RouterLink>
   </nav>
   <p v-if="!store.ready" class="notice" role="status">Läser dina lokala inställningar…</p>
   <form class="settings-form" @submit.prevent="submit">

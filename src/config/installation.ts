@@ -1,4 +1,11 @@
-import { emptyHome, type Charge, type Measure, type Vat } from '../domain/economics/settings'
+import {
+  emptyContract,
+  emptyHome,
+  type Charge,
+  type Contract,
+  type Measure,
+  type Vat,
+} from '../domain/economics/settings'
 import { eonNetwork, eonRetail } from '../services/profiles/profiles'
 
 const vat25: Vat = { mode: 'excluded', percent: 25 }
@@ -6,6 +13,8 @@ const vat0: Vat = { mode: 'none', percent: 0 }
 const measured = (amount: number): Measure => ({ amount, quality: 'manual' })
 const estimated = (amount: number): Measure => ({ amount, quality: 'estimated' })
 const charge = (amount: number, vat = vat25): Charge => ({ ...measured(amount), vat })
+const carryCharge = (previous: Charge | null): Charge | null =>
+  previous && { ...previous, quality: 'estimated' }
 
 // Only publish non-sensitive figures provided from the October 2026 invoice.
 const invoice = {
@@ -28,6 +37,7 @@ Object.assign(october.retail, {
   other: charge(0.0532),
   markup: charge(0.03),
   monthlyFee: charge(annualRetailFeeOre / 12 / 100),
+  monthlyFeeBasis: 'annualAverage',
   monthlyDiscount: charge(55.2),
   monthlyDiscountThrough: '2027-09-30',
 } satisfies Partial<typeof october.retail>)
@@ -54,6 +64,39 @@ Object.assign(october.export, {
   gridBenefit: charge(0.1354, vat0),
   gridBenefitMonth: invoice.period.from.slice(0, 7),
 } satisfies Partial<typeof october.export>)
+
+const currentDefaults = emptyContract()
+const currentContract = {
+  ...currentDefaults,
+  from: '2026-11-01',
+  invoiceMonth: invoice.period.from.slice(0, 7),
+  retail: {
+    ...october.retail,
+    markup: carryCharge(october.retail.markup),
+    other: carryCharge(october.retail.other),
+    monthlyFee: carryCharge(october.retail.monthlyFee),
+  },
+  network: {
+    ...currentDefaults.network,
+    provider: october.network.provider,
+    region: october.network.region,
+    subscription: october.network.subscription,
+    fuse: october.network.fuse,
+    profile: true,
+    taxProfile: 'standard',
+  },
+  export: {
+    ...october.export,
+    spotPercent: estimated(100),
+    markup: carryCharge(october.export.markup),
+    deduction: { ...estimated(0), vat: vat0 },
+    fees: { ...estimated(0), vat: vat0 },
+    gridBenefitModel: 'fixed',
+    gridBenefit: carryCharge(october.export.gridBenefit),
+    gridBenefitMonth: null,
+  },
+} satisfies Contract
+home.contracts.push(currentContract)
 
 Object.assign(home.battery, {
   manufacturer: 'Emaldo',
@@ -94,6 +137,7 @@ export const installation = {
     area: 'SE4',
   },
   home,
+  currentContract,
   batteryProduct: {
     manufacturer: 'Emaldo',
     model: 'Power Core AI 2',

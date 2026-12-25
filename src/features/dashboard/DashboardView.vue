@@ -31,6 +31,11 @@ const current = computed(() => currentAndNext(all.value, prices.now))
 const economics = computed(() =>
   current.value.current ? (results.value.get(current.value.current.id) ?? null) : null,
 )
+const hasEstimate = computed(() =>
+  [economics.value?.buy, economics.value?.sell].some(
+    (result) => result && result.total !== null && result.estimated,
+  ),
+)
 const stats = computed(() => priceStatistics(today.value.intervals))
 const tomorrowStats = computed(() => priceStatistics(tomorrow.value.intervals))
 const cheap = computed(() => rankedPeriods(today.value.intervals, 1, 'cheap', 1)[0])
@@ -68,7 +73,7 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     <span class="tag">Verkliga spotpriser</span>
   </header>
   <PriceControls />
-  <section class="metrics-grid live-metrics primary-price-metrics" aria-label="Aktuella priser">
+  <section class="metrics-grid live-metrics current-price-metrics" aria-label="Aktuella priser">
     <article class="metric-card featured-metric">
       <div class="metric-top">
         <span>Spotpris just nu</span>
@@ -103,7 +108,31 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
         }}
       </p>
     </article>
+    <article class="metric-card">
+      <div class="metric-top">
+        <span>Skillnad mellan köp och sälj</span>
+      </div>
+      <div class="metric-value">
+        {{ price(economics?.difference) }}<span>{{ unit }}</span>
+      </div>
+      <p class="metric-footer muted">
+        {{
+          economics?.difference == null
+            ? 'Underlag saknas'
+            : hasEstimate
+              ? 'Uppskattad skillnad'
+              : 'Beräknad skillnad'
+        }}
+      </p>
+    </article>
   </section>
+  <p v-if="hasEstimate" class="muted small">
+    {{
+      economics?.invoiceMonth
+        ? 'Beräknat utifrån ditt senast kända elavtal. Det faktiska priset kan skilja sig från fakturan.'
+        : 'Beräkningen innehåller uppskattade avtalsuppgifter. Det faktiska priset kan skilja sig från fakturan.'
+    }}
+  </p>
   <PriceBreakdown :economics="economics" />
   <PriceDayNotice :date="prices.today" />
   <PriceDayNotice :date="prices.tomorrow" />

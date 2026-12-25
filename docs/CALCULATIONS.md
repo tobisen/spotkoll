@@ -83,6 +83,12 @@ Fakturatestet summerar de debiterade raderna i hela ören. Moms avrundas till he
 
 Belopp att betala är **2 732,15 kr**, efter att ersättningen för såld el har dragits av. Fakturans historiska belopp och periodvisa prisberäkningar har egna regressionstester. Appen visar marginalpriser och normaliserade fasta avgifter.
 
+### Aktuella marginalpriser från november 2026
+
+Den nya perioden börjar 1 november 2026. Vid noll i spotpris är köppriset den 31 december 2026 `(0 + 0,03 + 0,0532) × 1,25 + 0,323 + 0,45 = 0,877 kr/kWh`. Den 1 januari 2027 blir det 0,8795 kr/kWh med 0,4525 kr/kWh i energiskatt inklusive moms. Överföringskostnaden från nätprislistan innehåller redan moms. Säljpriset vid noll i spotpris är `0 + 0,02 + 0,1354 − 0 − 0 = 0,1554 kr/kWh`, där nätets ersättning och eventuella avdrag är uppskattade. Negativa spotpriser behåller sitt tecken. Skillnaden visas som uppskattad när köp- eller säljpriset innehåller en uppskattad komponent.
+
+Elhandelns årsavgift motsvarar i genomsnitt 55,20 kr per månad exklusive moms, alltså 69 kr inklusive moms. Oktoberfakturan fördelar årsavgiften efter 31 av årets 365 dagar och debiterar 56,26 kr exklusive moms. Kampanjrabatten är en separat kredit till och med 30 september 2027. Årsavgiften, nätets fasta avgift och rabatten står vid sidan av marginalpriserna. Oktoberfakturan stäms fortfarande av med de verkliga fakturaraderna.
+
 ### Batteriets investeringskalkyl i M3
 
 Offertens nettoinvestering är pris exklusive moms plus moms minus beräknat grönt avdrag. Investeringskostnad per genomströmmad kWh före omvandlingsförluster är nettoinvestering delad med antalet fulla referenscykler gånger användbar kapacitet. Exemplet för anläggningen är `63 969,50 / (6 000 × 14,592) ≈ 0,73 kr/kWh`. Kalkylen fördelar investeringen över en förenklad referensvolym. Marginalkostnad för slitage är en egen uppgift som lämnas tom tills det finns ett separat underlag.

@@ -13,6 +13,14 @@ const unit = computed(() => priceUnitLabel(prefs.preferences.priceUnit))
 const missing = computed(() =>
   Boolean(props.economics?.buy.missing.length || props.economics?.sell.missing.length),
 )
+const invoiceMonth = computed(() => {
+  const month = props.economics?.invoiceMonth
+  return month
+    ? new Intl.DateTimeFormat('sv-SE', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+        new Date(`${month}-01T00:00:00Z`),
+      )
+    : null
+})
 const sides = computed(() =>
   props.economics
     ? [
@@ -38,8 +46,10 @@ const pretty = (amount: number) => formatPrice(amount, prefs.preferences.priceUn
     <details class="panel settings-panel" :open="open || undefined">
       <summary>Så räknas köp- och säljpriset</summary>
       <p class="muted small">
-        Beräkningen gäller en extra kilowattimme. Fakturans belopp beror också på din faktiska
-        förbrukning och försäljning.
+        Köppriset visas inklusive moms. Säljpriset visar vad du får per såld kilowattimme.
+      </p>
+      <p v-if="invoiceMonth" class="muted small">
+        Senast verifierade fakturaunderlag är från {{ invoiceMonth }}.
       </p>
       <div class="form-grid">
         <section v-for="side in sides" :key="side.title">
@@ -60,6 +70,7 @@ const pretty = (amount: number) => formatPrice(amount, prefs.preferences.priceUn
                 <small v-if="item.quality">
                   <a v-if="item.source" :href="item.source">{{ provenance[item.quality] }}</a>
                   <span v-else>{{ provenance[item.quality] }}</span>
+                  <span v-if="item.verifiedAt"> · kontrollerat {{ item.verifiedAt }}</span>
                 </small>
               </dd>
             </div>
@@ -67,7 +78,10 @@ const pretty = (amount: number) => formatPrice(amount, prefs.preferences.priceUn
         </section>
       </div>
       <p v-if="economics.difference !== null">
-        Skillnad mellan köp- och säljpris: {{ pretty(economics.difference) }} {{ unit }}.
+        {{
+          economics.buy.estimated || economics.sell.estimated ? 'Uppskattad skillnad' : 'Skillnad'
+        }}
+        mellan köp och sälj är {{ pretty(economics.difference) }} {{ unit }}.
       </p>
       <h3>
         Fasta avgifter och effektavgift
@@ -82,12 +96,16 @@ const pretty = (amount: number) => formatPrice(amount, prefs.preferences.priceUn
           <dt>{{ item.label }}</dt>
           <dd>
             {{ item.amount?.toLocaleString('sv-SE', { maximumFractionDigits: 2 }) ?? 'Okänd' }}
-            <small v-if="item.quality">{{ provenance[item.quality] }}</small>
+            <small v-if="item.quality">
+              <a v-if="item.source" :href="item.source">{{ provenance[item.quality] }}</a>
+              <span v-else>{{ provenance[item.quality] }}</span>
+              <span v-if="item.verifiedAt"> · kontrollerat {{ item.verifiedAt }}</span>
+            </small>
           </dd>
         </div>
       </dl>
       <p class="muted small">
-        Effektavgiftens fakturabelopp kräver uppgifter om hur elen används.
+        En årsavgift visas som månadsgenomsnitt. Fakturan kan fördela den efter antal dagar.
         {{ economics.demandTerms }}
       </p>
     </details>

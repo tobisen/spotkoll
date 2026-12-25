@@ -4,11 +4,11 @@ Solsmart visar spotpris samt beräknat köp- och säljpris när dina avtalsuppgi
 
 ## Kom igång
 
-Översikten öppnas direkt med Växjö och SE4 som grund. Om du saknar lokalt sparade avtal och utrustning förifylls E.ON:s avtalsuppgifter för oktober 2026 och bekräftade uppgifter om batteri och växelriktare. Välj **Öppna installationsguiden** i Inställningar om du vill ha hjälp steg för steg. Guiden går att lämna och öppna igen vid sparat steg.
+Översikten öppnas direkt med Växjö och SE4 som grund. En ny installation använder E.ON-avtalet, oktoberfakturan som historiskt underlag och daterade nätavgifter från november 2026. Vissa belopp från den senaste fakturan används som uppskattningar för senare månader. Välj **Öppna installationsguiden** i Inställningar om du vill ha hjälp steg för steg. Guiden går att lämna och öppna igen vid sparat steg.
 
 ## Översikt
 
-Välj ditt elområde högst upp. SE4 är förvalt. De tre första värdena visar spotpris samt beräknat köp- och säljpris. Öppna prisuppdelningen för att se ingående kostnader, uppskattningar och uppgifter som saknas. Övriga nyckeltal visar spotprisstatistik.
+Välj ditt elområde högst upp. SE4 är förvalt. Översikten visar spotpris, köppris inklusive moms, säljpris och skillnaden mellan köp och sälj. Uppskattade värden är märkta. Öppna **Så räknas köp- och säljpriset** för att se avgifterna och när underlaget kontrollerades.
 
 Diagrammet kan visa Idag, Imorgon eller Båda. Kryssa i prislinjerna som du vill visa. En streckad linje markerar nu. Tiderna är svenska. För muspekaren över diagrammet för exakt pris och tidsintervall. Välj Visa som tabell för samma värden i text med datum, tidszonens offset och intervallängd. Mobilens tabell kan rullas i sidled.
 
@@ -40,7 +40,11 @@ Inställningar innehåller anläggningsnamn, ort, elområde, färgtema och prise
 
 Fyll i belopp i kronor per enhet enligt fältets märkning. Skriv till exempel 0,323 kr/kWh för 32,30 öre/kWh. Ange moms per belopp. Lämna det du inte vet tomt. Skriv 0 när du vet att avgiften saknas. Välj Uppskattat om du inte har en verifierad fakturauppgift.
 
-Sätt periodens giltighet enligt avtalen. Kopiera till en ny period när villkoren ändras. Du kan fylla i E.ON:s nätområde, abonnemang och säkring för att använda prislistan. Egna avgifter har företräde. Välj **Spara avtal och utrustning** när du är klar.
+Välj **Kopiera till ny avtalsperiod** när villkoren ändras. Ange från vilket datum beloppen gäller och vilken fakturamånad du kontrollerat. Byt ut berörda belopp och välj **Manuellt angivet** för uppgifter du läst av från fakturan. Välj **Spara avtal och utrustning** när du är klar.
+
+Med de förifyllda nät- och skatteprofilerna väljer Solsmart värden för datumet. E.ON:s fasta nätavgift och energiskatten byts automatiskt vid årsskiftet 2026/2027. Om du har fyllt i ett eget belopp används det under den valda avtalsperioden. Kontrollera fakturan eller fyll i nya värden när en period saknar publicerade avgifter.
+
+Om du vill återgå till de aktuella förifyllda värdena öppnar du **Standardvärden** i Inställningar och väljer **Läs in anläggningens standardvärden**. Dialogen visar vilka avtals- och utrustningsfält som ersätts. Välj **Läs in och spara** för att bekräfta. Avtalsuppgifter för tidigare datum, sparade priser och utseende finns kvar.
 
 Kontrollera rörliga kostnader och nätnytta för den nya perioden. En månads nätnytta från fakturan kan användas som uppskattning per kvart i samma månad. Fyll i kampanjrabatten separat från den fasta elhandelsavgiften och ange rabattens slutdatum om det är känt.
 
