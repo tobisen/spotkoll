@@ -80,6 +80,21 @@ export const help = {
     ],
     link: { path: '/installningar', label: 'Till inställningarna' },
   },
+  simulation: {
+    title: 'Batterisimulator',
+    text: [
+      'Välj aktuell och önskad laddningsnivå, laddningskälla och hushållets samtidiga effektbehov. Välj sedan en laddningsperiod följd av en urladdningsperiod i dagens eller morgondagens priser.',
+      'Vid solelsladdning anger du ett antaget överskott. Solelens uteblivna försäljningsintäkt räknas som alternativkostnad. Köp- och säljpriserna följer dina daterade avtal och kan vara uppskattade.',
+      'Användbar kapacitet gäller intervallet mellan lägsta och högsta laddningsnivå. Kapaciteten minskas därför inte med laddningsreserven en gång till. Total rundreseverkningsgrad fördelas lika mellan laddning och urladdning genom kvadratroten.',
+      'Huvudsäkringen beräknas för balanserad trefaslast med 230 V per fas. Hushållets effektbehov minskar utrymmet för nätladdning. Fasobalans, växelriktarens driftläge och reserver för stödtjänster kan ge lägre tillgänglighet.',
+      'Egen användning begränsas av hushållets effektbehov. Försäljning av nätladdad batteriel är ett villkorat scenario tills avtalet har bekräftats. Resultaten gäller bara de valda perioderna.',
+      'Netto räknas från all energi som laddas in. Om energi från startnivån används behövs dess kostnad per lagrad kWh för ett känt netto. Kvarvarande tillförd energi visas separat och värderas inte i nettot. Jämför också slutnivåerna.',
+      'Simulerad dygnsuppföljning visar samma hushåll med och utan batterianvändning. Angivet effektbehov gäller hela de visade dygnen. Förbrukning, energiflöden och kostnader är simulerade. Uppmätta energivärden saknas. Vid solelsladdning täcker direkt solel först hushållet under laddningsperioden och överskottet lagras eller säljs.',
+      'Välj ett dygn för att följa tid, spotpris, köppris, säljpris, aktivitet, laddningsnivå, energi och ekonomiskt utfall per prisintervall. Dygn med luckor märks som del av dygn. Positiva och negativa dygnsvärden är periodiserade ekonomiska flöden och visar inte en självständig dygnsbesparing när laddning och urladdning sker på olika dygn. Kvarvarande batterienergi har inte värderats. Jämför hela scenariot och slutlig laddningsnivå för att bedöma lönsamheten. Kostnaden för använd startenergi dras av.',
+      'Slitage beräknas per inladdad kWh när en kostnad är angiven i Inställningar. Ett tomt slitagefält ger okänt netto efter slitage. Diagrammet och tabellen visar simulerad laddningsnivå. Reglagen sparar inga nya batteriinställningar.',
+    ],
+    link: { path: '/batteri', label: 'Till batterisimulatorn' },
+  },
   battery: {
     title: 'Batteriet',
     text: [
@@ -167,6 +182,11 @@ export const glossary = {
   Batterikapacitet: 'Energimängd batteriet kan lagra, i kWh.',
   Urladdningsdjup:
     'Andelen av den nominella kapaciteten som används vid urladdning. Kallas också DoD.',
+  Referensscenario:
+    'Samma förbrukning och soleltillgång utan batterianvändning, som jämförelse i simulatorn.',
+  Alternativkostnad:
+    'Värdet av det du avstår från, exempelvis intäkten från direkt försäljning av solel.',
+  'Break-even': 'Det pris per levererad kWh som täcker scenariots energikostnader.',
   Referenscykel: 'En full genomströmning av batteriets användbara kapacitet i livslängdskalkylen.',
   Laddningsnivå: 'Hur stor del av batteriets kapacitet som är laddad.',
   Överskottsel: 'Producerad el som blir över och kan matas ut i elnätet.',

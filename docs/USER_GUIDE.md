@@ -67,3 +67,15 @@ I **Hjälp & guide → Uppdatera Solsmart** ser du vilken version den här enhet
 ## Kommande funktioner
 
 Batterisimulering, solprognos, utökad historik och energilogg är planerade. I Ekonomi kan du se aktuella beräkningar och vilka uppgifter du behöver inför framtida batteriberäkningar.
+
+## Batterisimulator
+
+Öppna **Batteri**, ange aktuell och önskad laddningsnivå och välj elnät eller solelöverskott som laddningskälla. Ange hushållets samtidiga effektbehov och, för solel, tillgängligt överskott. Välj laddningens start och slut följt av urladdningens start och slut i de visade priserna.
+
+Jämförelsen visar egen användning och försäljning, kostnader i kronor, förluster och slutnivå. Laddningskurvan har även en läsbar tabell. Om startnivåns energi används behövs dess kostnad per lagrad kWh för att beräkna netto. Slitage anges i Inställningar. Resultatet gäller dina valda perioder och antaganden. Försäljning av nätladdad batteriel är villkorad tills avtalet har bekräftats. Hjälp & guide har ett eget avsnitt om simulatorn.
+
+Under Hushållets förbrukning kan du ange uppvärmningsform. Standardprofilen har bergvärme. Värmepumpens övriga egenskaper är ännu okända.
+
+**Simulerad dygnsuppföljning** jämför valt användningssätt med samma hushåll utan batterianvändning. Angivet effektbehov gäller hela de visade dygnen. Tabellen visar förbrukning, laddning, urladdning, nätköp, elkostnad och ekonomisk förändring före och efter slitage detta dygn. Positiva och negativa dygnsvärden är periodiserade ekonomiska flöden och utgör inte en självständig dygnsbesparing när laddning och urladdning sker på olika dygn. Kostnad för använd startenergi visas separat. Referensen säljer solelöverskottet direkt vid solelsladdning. Kvarvarande batterienergi har inte värderats. Jämför hela scenariot och den slutliga laddningsnivån för att bedöma lönsamheten.
+
+Välj dygn under **Simulerade värden per prisintervall** för att följa spotpris, köp- och säljpris, batteriaktivitet, laddningsnivå, energiflöden och ekonomiskt utfall. Underlaget kan vara kvartsvärden eller timvärden. Uppmätta energivärden saknas i M4. Ett ofullständigt prisdygn märks som del av dygn och summerar bara visade intervall.

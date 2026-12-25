@@ -205,6 +205,7 @@ function emptySolarInstallation(): z.infer<typeof solarInstallationSchema> {
 }
 
 const householdSchema = z.object({
+  heating: z.enum(['unknown', 'groundSource', 'other']).default('unknown'),
   yearly: positive,
   daily: positive,
   pattern: z.enum(['unknown', 'even', 'morningEvening', 'daytime']),
@@ -335,7 +336,7 @@ export function emptyHome(): HomeSettings {
     inverter: { ...emptyInverter },
     solarInstallation: emptySolarInstallation(),
     panels: [],
-    household: { yearly: null, daily: null, pattern: 'unknown' },
+    household: { heating: 'unknown', yearly: null, daily: null, pattern: 'unknown' },
     guide: { step: 0, complete: false },
   }
 }

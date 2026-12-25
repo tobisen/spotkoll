@@ -1,6 +1,6 @@
 # Prioriterad roadmap och acceptanskriterier
 
-M1–M3 är publicerade. Den ändrade produktinriktningen kompletterar M3. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
+M1–M3 är publicerade. M4:s manuella batterisimulator förbereds för granskning. Varje ny funktion från M3 kräver begriplig hjälptext, relevanta ord i ordlistan och kontextuell hjälp. M4–M9 kompletterar Hjälp & guide när respektive funktion levereras. Definition of Done finns i AGENTS.md.
 
 Från M3 gäller samtliga milstolpar en villaägares anläggning i Växjö. Översikten är startpunkten. Fokusera på nyttan för den här anläggningen och behåll befintliga inställningar för de uppgifter som behöver ändras. Guiden är frivillig.
 
@@ -29,3 +29,7 @@ Kompletteringen för Växjö omfattar verifierade avtalsuppgifter från oktober 
 ## Utanför MVP
 
 Flera anläggningar, molnsynk, Home Assistant, fysisk batteristyrning, elbil/värmepump, push, avancerade effektavgifter och investeringskalkyl är framtida beslut. Inför inte dessa automatiskt.
+
+## Förberedd uppföljning efter M4
+
+M6 och M8 ska kunna använda M4:s simulerade intervall som jämförelseunderlag för manuell strategi och Emaldo AI. Verkliga mätserier behöver behålla egen proveniens, strategiidentitet och datatäckning, med jämförbara start- och slutnivåer. M4 levererar intervall- och dygnspresentation. Excelimport hör fortsatt till M8.

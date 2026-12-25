@@ -4,6 +4,8 @@ En personlig energi-PWA för en villaägares anläggning med solpaneler och batt
 
 [Den publicerade appen](https://tobisen.github.io/spotkoll/) kör **0.3.0 / Milestone 3**. [M2:s driftsverifiering](docs/RELEASE_0.2.0.md) dokumenterar uppgraderingen, riktiga prisfiler och offline.
 
+M4 / 0.4.0 förbereds för granskning med manuell batterisimulator, energibalans och jämförelse mellan egen användning och försäljning.
+
 ## Funktioner i 0.3.0
 
 - Spotpris från Elpriset just nu för SE1–SE4, idag, imorgon och historiska datum med tillgängliga priser. Diagram, pristabell, tidsviktad statistik, sammanhängande perioder och källmärkt offline-cache.
@@ -14,7 +16,7 @@ En personlig energi-PWA för en villaägares anläggning med solpaneler och batt
 
 Installationsstandarderna ligger i `src/config/installation.ts`. Giltiga lokalt sparade uppgifter har företräde. Obekräftade avtals- och utrustningsuppgifter lämnas tomma.
 
-Beräknade värden beskriver en ytterligare köpt eller såld kWh. Fasta avgifter, effekttariffer och framtida batteriberäkningar hanteras separat. Läs mer i [användarguiden](docs/USER_GUIDE.md).
+Beräknade värden beskriver en ytterligare köpt eller såld kWh. Fasta avgifter, effekttariffer och batteriscenarier hanteras separat. Läs mer i [användarguiden](docs/USER_GUIDE.md).
 
 ## Lokal utveckling
 

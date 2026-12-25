@@ -17,8 +17,13 @@ export const router = createRouter({
       component: () => import('../features/spot-prices/SpotPricesView.vue'),
       meta: { title: 'Elpriser' },
     },
+    {
+      path: '/batteri',
+      component: () => import('../features/battery/BatteryView.vue'),
+      meta: { title: 'Batteri' },
+    },
     ...Object.entries(plannedFeatures)
-      .filter(([path]) => path !== '/elpriser')
+      .filter(([path]) => path !== '/elpriser' && path !== '/batteri')
       .map(([path, feature]) => ({
         path,
         component: PlannedFeatureView,

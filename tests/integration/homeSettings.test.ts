@@ -127,6 +127,7 @@ describe('schema v3 and local settings', () => {
     Reflect.deleteProperty(data, 'batteryInstallation')
     Reflect.deleteProperty(data, 'inverter')
     Reflect.deleteProperty(data, 'solarInstallation')
+    Reflect.deleteProperty(data.household, 'heating')
     await database.homeSettings.put({ id: 'home', value: data })
     setActivePinia(createPinia())
     const store = useHomeSettingsStore()

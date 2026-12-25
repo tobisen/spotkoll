@@ -75,6 +75,7 @@ export const useHomeSettingsStore = defineStore('homeSettings', () => {
       },
       inverter: defaults.inverter,
       solarInstallation: defaults.solarInstallation,
+      household: { ...local.household, heating: defaults.household.heating },
     })
   }
 
