@@ -1,6 +1,7 @@
 import {
   emptyContract,
   emptyHome,
+  emptyPanel,
   type Charge,
   type Contract,
   type Measure,
@@ -129,6 +130,32 @@ home.inverter = {
   apparentPower: measured(10.8),
   phases: 3,
 }
+home.solarInstallation = {
+  supplier: 'E.ON',
+  panelManufacturer: 'JA Solar',
+  panelDesign: 'Svart',
+  originalInverter: 'Sungrow',
+  roofCovering: 'Betongpannor/tegel',
+  roofDeck: 'Råspont',
+  panelCount: 30,
+  panelWatts: 395,
+  capacityKwp: 11.85,
+  panelAreaM2: 59,
+  roofCount: 2,
+  fuseAmps: 16,
+  quote: {
+    validThrough: '2022-12-02',
+    roundedCapacityKwp: 11.9,
+    annualProductionKwh: 8464,
+    originalPriceIncludingVat: 222757,
+    discount: 5000,
+    discountedPrice: 217757,
+    greenDeduction: 31684,
+    netInvestment: 186073,
+    combinedNetInvestment: 250042.5,
+  },
+}
+home.panels = [emptyPanel(), emptyPanel()]
 
 export const installation = {
   location: {

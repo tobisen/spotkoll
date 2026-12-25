@@ -26,7 +26,9 @@ test('today follows Swedish midnight and a manually selected date stays fixed', 
   await expect(page.getByRole('row')).toHaveCount(24)
 })
 
-test('historical date, hour lengths, sorting and price units work together', async ({ page }) => {
+test('@critical historical date, hour lengths, sorting and price units work together', async ({
+  page,
+}) => {
   await page.goto('./#/elpriser')
   await expect(page.getByRole('row')).toHaveCount(97)
   await page.getByLabel('Välj datum').fill('2025-03-30')
@@ -107,7 +109,7 @@ test('static JSON fallback preserves the original update time', async ({ page })
   await expect(page.getByText(/Elpriset just nu · publicerad prisfil/).first()).toBeVisible()
   await expect(page.getByText(/13:09 GMT\+1/).first()).toBeVisible()
 })
-test('offline without cache and network failures have no invented replacement prices', async ({
+test('@critical offline without cache and network failures have no invented replacement prices', async ({
   page,
   context,
 }) => {
@@ -135,7 +137,7 @@ test('offline without cache and network failures have no invented replacement pr
   await expect(page.getByText(/Ingen internetanslutning/).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Inga priser att visa' })).toBeVisible()
 })
-test('both days and a cached offline reload retain exact date labels', async ({
+test('@critical both days and a cached offline reload retain exact date labels', async ({
   page,
   context,
 }) => {

@@ -52,6 +52,8 @@ Fakturan visar hur mycket el som köpts från nätet. Lägg till den egenproduce
 
 Under **Batteri** kan du redigera Power Core AI 2:s kalkylantaganden, installatör, garantier och offertbelopp. Produktuppgifter från Emaldos datablad finns under en egen rubrik. Investeringskalkylen använder offererat nettopris, användbar kapacitet och referenscykler. Fältet för uppskattat batterislitage har ett separat underlag.
 
+Under **Solpaneler** kan du redigera systemuppgifter och offertvärden. Årsproduktionen är offertens prognos. Fyll i panelantal, väderstreck och lutning separat för varje takyta när du har underlag. Läs in anläggningens standardvärden om du vill hämta de förifyllda systemuppgifterna i en tidigare sparad installation. Dina panelgrupper bevaras vid den åtgärden.
+
 Data stannar i den här webbläsaren och synkroniseras inte. Rensad webbläsardata kan ta bort allt. Backup tillkommer i M8. Om lagring blockeras varnar appen och använder giltiga priser i minnet.
 
 ## Installera och uppdatera appen

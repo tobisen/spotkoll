@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test'
 import { mockPrices } from './helpers'
 test.beforeEach(async ({ page }) => mockPrices(page))
 
-test('first visit shows real-source prices with an accessible price table', async ({ page }) => {
+test('@critical first visit shows real-source prices with an accessible price table', async ({
+  page,
+}) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Din energi, i balans.' })).toBeVisible()
   await expect(page.getByText('Verkliga spotpriser', { exact: true })).toBeVisible()
@@ -31,7 +33,10 @@ test('saves preferences, changes units and survives reload', async ({ page }) =>
   await expect(page.getByText('kr/kWh', { exact: true }).first()).toBeVisible()
 })
 
-test('all main views can be reached through responsive navigation', async ({ page, isMobile }) => {
+test('@critical all main views can be reached through responsive navigation', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('./')
   const views = [
     'Elpriser',
@@ -77,7 +82,10 @@ test('manifest, icons and worker use the spotkoll base path', async ({ page, req
   expect(scope).toBe('http://127.0.0.1:4173/spotkoll/')
 })
 
-test('cached app shell and all routes work after an offline reload', async ({ page, context }) => {
+test('@critical cached app shell and all routes work after an offline reload', async ({
+  page,
+  context,
+}) => {
   await page.goto('./')
   await page.evaluate(async () => navigator.serviceWorker.ready)
   await page.reload()

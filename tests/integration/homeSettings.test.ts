@@ -92,7 +92,23 @@ describe('schema v3 and local settings', () => {
       apparentPower: { amount: 10.8 },
       phases: 3,
     })
-    expect(store.settings.panels).toEqual([])
+    expect(store.settings.solarInstallation).toMatchObject({
+      supplier: 'E.ON',
+      panelManufacturer: 'JA Solar',
+      panelCount: 30,
+      panelWatts: 395,
+      capacityKwp: 11.85,
+      roofCount: 2,
+      originalInverter: 'Sungrow',
+      quote: {
+        validThrough: '2022-12-02',
+        roundedCapacityKwp: 11.9,
+        annualProductionKwh: 8464,
+        netInvestment: 186073,
+        combinedNetInvestment: 250042.5,
+      },
+    })
+    expect(store.settings.panels).toEqual([emptyPanel(), emptyPanel()])
     expect(store.settings.household.yearly).toBeNull()
     expect(await database.homeSettings.count()).toBe(0)
   })
@@ -110,6 +126,7 @@ describe('schema v3 and local settings', () => {
     data.battery.chargePower = { amount: 3, quality: 'manual' }
     Reflect.deleteProperty(data, 'batteryInstallation')
     Reflect.deleteProperty(data, 'inverter')
+    Reflect.deleteProperty(data, 'solarInstallation')
     await database.homeSettings.put({ id: 'home', value: data })
     setActivePinia(createPinia())
     const store = useHomeSettingsStore()
@@ -132,7 +149,9 @@ describe('schema v3 and local settings', () => {
     data.battery.currentSoc = { amount: 50, quality: 'manual' }
     data.battery.wear = { amount: 0.2, quality: 'estimated' }
     data.batteryInstallation.commissionedOn = '2026-10-12'
+    data.solarInstallation.panelCount = null
     data.panels = [emptyPanel()]
+    data.panels[0]!.orientation = 'Sydväst'
     data.household.daily = { amount: 0, quality: 'estimated' }
     data.guide.step = 4
     const { intervals, ...snapshot } = fixtureSnapshot()
@@ -150,6 +169,7 @@ describe('schema v3 and local settings', () => {
     expect(datedContract(store.settings.contracts, '2026-12-25')?.retail.provider).toBe(
       'Eget elbolag',
     )
+    expect(store.settings.solarInstallation.panelCount).toBeNull()
     expect(await store.restoreInstallation('2026-12-25')).toBe(true)
     setActivePinia(createPinia())
     const restored = useHomeSettingsStore()
@@ -169,6 +189,7 @@ describe('schema v3 and local settings', () => {
       wear: data.battery.wear,
     })
     expect(restored.settings.batteryInstallation.commissionedOn).toBe('2026-10-12')
+    expect(restored.settings.solarInstallation).toEqual(installation.home.solarInstallation)
     expect(restored.settings.panels).toEqual(data.panels)
     expect(restored.settings.household).toEqual(data.household)
     expect(restored.settings.guide).toEqual(data.guide)
