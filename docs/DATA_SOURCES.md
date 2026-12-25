@@ -86,3 +86,7 @@ Emaldos datablad anger 70 % kvarvarande användbar energi vid villkorad garanti 
 ### Uppvärmning
 
 Anläggningsägaren har bekräftat bergvärme för M4. Värmepumpens modell, effekt, verkningsgrad och förbrukning är okända. Simulatorns hushållseffekt och solelöverskott anges manuellt som scenarioantaganden.
+
+### E.ON och mätvärden
+
+Undersökt 25 december 2026. E.ON beskriver ett lokalt HAN-gränssnitt för kompatibel utrustning som kan ge mätvärden var tionde sekund och aktiveras av kunden. Det är en lokal anslutning och kräver lämplig utrustning. Något publicerat och verifierat direkt API för privatkunders historiska mätvärden har inte identifierats i denna undersökning. Ei beskriver rätt till mätvärden och möjligheten att ge en berättigad part tillgång. Behörighet, villkor och tekniskt gränssnitt behöver kontrolleras med E.ON innan en eventuell integration. [E.ON om elmätaren](https://www.eon.se/el/elnat/sa-fungerar-din-smarta-elmatare) · [Ei om tillgång till mätvärden](https://ei.se/bransch/matning-av-el/tillgang-till-matvarden)

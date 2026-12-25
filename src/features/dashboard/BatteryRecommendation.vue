@@ -7,6 +7,7 @@ import { number } from '../../utils/format'
 import { useHomeSettingsStore } from '../../stores/homeSettings'
 import { useSpotPriceStore } from '../../stores/spotPrices'
 import { useEconomics } from '../../composables/useEconomics'
+import { saveRecommendation } from '../../services/history/storage'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 
 const home = useHomeSettingsStore()
@@ -89,6 +90,38 @@ function activity(value: string) {
 function change(event: Event) {
   const value = (event.target as HTMLInputElement).valueAsNumber
   return Number.isFinite(value) ? value : null
+}
+const saveMessage = ref('')
+async function savePlan() {
+  const value = selected.value
+  if (!value.ok || !value.plan || value.plan.beforeWear === null || daily.value === null) return
+  const savedAt = new Date().toISOString()
+  try {
+    await saveRecommendation({
+      id: crypto.randomUUID(),
+      savedAt,
+      area: prices.area,
+      destination: mode.value,
+      startSoc: value.current,
+      endSoc: value.plan.finalSoc,
+      dailyKwh: daily.value,
+      beforeWear: value.plan.beforeWear,
+      afterWear: value.plan.afterWear,
+      rows: value.plan.rows.map((row) => ({
+        start: row.start,
+        end: row.end,
+        buy: row.buy,
+        sell: row.sell,
+        activity: row.activity,
+        soc: row.soc,
+        input: row.input,
+        output: row.output,
+      })),
+    })
+    saveMessage.value = 'Rekommendationen har sparats lokalt som en simulering.'
+  } catch {
+    saveMessage.value = 'Rekommendationen kunde inte sparas. Försök igen.'
+  }
 }
 </script>
 
@@ -212,6 +245,10 @@ function change(event: Event) {
           </div>
           <p v-if="!todayRows.length">Inga kommande prisintervall idag.</p>
         </details>
+        <button v-if="selected.plan" type="button" class="button subtle" @click="savePlan">
+          Spara rekommendationen i historiken
+        </button>
+        <p v-if="saveMessage" role="status">{{ saveMessage }}</p>
         <p v-if="selected.plan">
           I Emaldo-appen kan du lägga in tiderna manuellt. Kontrollera aktuell nivå och
           förutsättningarna innan du ändrar ett schema.

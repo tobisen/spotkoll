@@ -80,6 +80,16 @@ export const help = {
     ],
     link: { path: '/installningar', label: 'Till inställningarna' },
   },
+  history: {
+    title: 'Historik och mätvärden',
+    text: [
+      'Välj ett historiskt prisdatum eller en period för att hämta priser. Registrera köpt och såld el manuellt eller importera CSV eller XLSX med rubrikrad, valda kolumner och en bestämd intervallängd.',
+      'Mätvärden och batteristrategi lagras på enheten. Tomma energifält är okända. Identiska intervall hoppas över vid import och motstridiga överlapp avvisas. Vid vintertid behövs tidszon för tvetydiga klockslag.',
+      'Sammanställ per dag, vecka, månad eller år och filtrera på strategi. Kostnad och intäkt beräknas med historiska priser och daterade avtal. Vid olika tidsupplösning fördelas energin jämnt inom mätintervallet. Saknade priser ger okänt resultat. Jämförelser kan påverkas av väder och förbrukning.',
+      'Batterirekommendationer kan sparas från översikten som simulerade förslag. De är separata från uppmätta mätvärden och deras beräknade ekonomi.',
+    ],
+    link: { path: '/historik', label: 'Till historiken' },
+  },
   strategy: {
     title: 'Batterirekommendation',
     text: [
@@ -191,6 +201,7 @@ export const glossary = {
   Batterikapacitet: 'Energimängd batteriet kan lagra, i kWh.',
   Urladdningsdjup:
     'Andelen av den nominella kapaciteten som används vid urladdning. Kallas också DoD.',
+  Mätintervall: 'Perioden som ett uppmätt energivärde gäller, exempelvis 15 eller 60 minuter.',
   Referensscenario:
     'Samma förbrukning och soleltillgång utan batterianvändning, som jämförelse i simulatorn.',
   Alternativkostnad:
