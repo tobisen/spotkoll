@@ -27,8 +27,19 @@ export const router = createRouter({
       component: () => import('../features/history/HistoryView.vue'),
       meta: { title: 'Historik' },
     },
+    {
+      path: '/solprognos',
+      component: () => import('../features/solar/SolarForecastView.vue'),
+      meta: { title: 'Solprognos' },
+    },
     ...Object.entries(plannedFeatures)
-      .filter(([path]) => path !== '/elpriser' && path !== '/batteri' && path !== '/historik')
+      .filter(
+        ([path]) =>
+          path !== '/elpriser' &&
+          path !== '/batteri' &&
+          path !== '/historik' &&
+          path !== '/solprognos',
+      )
       .map(([path, feature]) => ({
         path,
         component: PlannedFeatureView,

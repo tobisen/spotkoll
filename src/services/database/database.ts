@@ -14,6 +14,7 @@ export class SolsmartDatabase extends Dexie {
   spotPrices!: Table<SpotPriceInterval & { date: string }, string>
   measurements!: Table<Measurement, string>
   recommendations!: Table<SavedRecommendation, string>
+  solarForecast!: Table<{ id: 'vaxjo'; value: unknown }, string>
   priceDays!: Table<Omit<PriceSnapshot, 'intervals'> & { id: string }, string>
 
   constructor(name = 'spotkoll') {
@@ -26,6 +27,7 @@ export class SolsmartDatabase extends Dexie {
     })
     this.version(3).stores({ homeSettings: '&id' })
     this.version(4).stores({ measurements: '&id,start', recommendations: '&id,savedAt' })
+    this.version(5).stores({ solarForecast: '&id' })
   }
 }
 

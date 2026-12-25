@@ -9,6 +9,7 @@ import {
   ChartNoAxesCombined,
 } from '@lucide/vue'
 import BatteryRecommendation from './BatteryRecommendation.vue'
+import SolarSummary from '../solar/SolarSummary.vue'
 import ContextHelp from '../../components/common/ContextHelp.vue'
 import PriceBreakdown from '../economics/PriceBreakdown.vue'
 import { useEconomics } from '../../composables/useEconomics'
@@ -75,6 +76,7 @@ const periodTime = (time: number) => intervalTime(new Date(time).toISOString())
     <span class="tag">Verkliga spotpriser</span>
   </header>
   <BatteryRecommendation @periods="chargePeriods = $event" />
+  <SolarSummary />
   <details class="advanced-panel">
     <summary>Ändra visning av elpriser</summary>
     <PriceControls />

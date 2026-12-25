@@ -128,6 +128,19 @@ const battery = installation.home.battery
       </p>
     </section>
   </div>
+  <section class="guide-card">
+    <h2>Så fungerar solprognosen</h2>
+    <p>
+      Moln och regn minskar ofta solinstrålningen. På sommaren är dagarna längre än på vintern.
+      Takets riktning och lutning påverkar när och hur mycket ljus som når panelerna; snö och
+      skuggning kan minska produktionen ytterligare.
+    </p>
+    <p>
+      Solprognosen är en uppskattning från väderdata, inte en mätning. Om takets uppgifter saknas
+      används tydliga antaganden. Uppdatera panelgrupperna i Inställningar när du vet mer.
+    </p>
+    <RouterLink to="/solprognos">Se solprognosen</RouterLink>
+  </section>
 </template>
 <style scoped>
 .illustrated-guide {
